@@ -9,7 +9,11 @@
  */
 
 import type { MiniGameDefinition } from '../types';
-import { WreathMakingGame } from './WreathMakingGame';
+import { lazyMiniGame } from '../lazyMiniGame';
+
+const WreathMakingGame = lazyMiniGame(() =>
+  import('./WreathMakingGame').then((m) => m.WreathMakingGame)
+);
 
 export const wreathMakingDefinition: MiniGameDefinition = {
   id: 'wreath-making',

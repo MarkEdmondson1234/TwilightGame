@@ -449,7 +449,7 @@ and root causes (coordinate pipeline, click detection, audio lifecycle, z-index 
 | `maps/` | `MapManager` (SSoT), `index.ts` (registry + daily procedural seeds), `gridParser`, `colorSchemes`, `procedural.ts`, `definitions/` |
 | `data/` | Items (`data/items/<category>.ts`), tiles (`tiles.ts`), sprite metadata, recipes, shops, cutscenes, quests |
 | `components/` | React UI: `HUD`, `TouchControls`, `RadialMenu`, `dialogue/UnifiedDialogueBox`, `HelpBrowser` (F1), `DebugOverlay` (F3), … |
-| `minigames/` | Self-contained mini-games (`add-minigame` skill) |
+| `minigames/` | Self-contained mini-games (`add-minigame` skill), each loaded on demand through `lazyMiniGame()` — a definition must never import its component directly |
 | `firebase/`, `multiplayer/` | Cloud saves and shared world (see above) |
 
 ### Game Systems
@@ -694,10 +694,16 @@ add a keyword are in [`docs/ASSETS.md`](docs/ASSETS.md#image-optimisation).
 **Re-running the optimiser must not rewrite files nobody changed.** PNG output is lossless and
 reproducible on every platform — but only with `palette: false`, which every PNG path sets; the
 colormap clean-up step that would otherwise catch a palette PNG shells out to `find` and does
-nothing on Windows. JPEG output (opaque room backgrounds) is lossy and is *not* bit-identical
-across platforms, so it is only re-encoded when its source art or settings change, tracked in
-`scripts/jpeg-source-manifest.json` — commit that file with the JPEGs. Guarded by
+nothing on Windows. JPEG output (opaque room backgrounds) and WebP output (cutscene and title
+art) are lossy and *not* bit-identical across platforms, so they are only re-encoded when the source art or settings change, tracked in
+`scripts/jpeg-source-manifest.json` — commit that file with the images. Guarded by
 `tests/animationSheets.test.ts` and `tests/jpegSourceManifest.test.ts`.
+
+**Originals are not published.** `scripts/prune-dist-assets.mjs` runs after `vite build` and
+deletes from `dist/assets/` every original the built game does not name (~550 MB; GitHub Pages
+refuses sites over 1 GB). It reads the references from the bundle, so an original used by a full
+path or a template literal under `/TwilightGame/assets/` is kept automatically, and the build
+fails if the game names a file that does not exist.
 
 Always reference `/assets-optimized/` in `assets.ts`. If an asset must bypass the optimiser,
 that is a bug in the optimiser, not a reason to reference `/assets/`: the original is what the

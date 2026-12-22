@@ -120,7 +120,11 @@ Only proceed to code after user confirms.
 
 ```typescript
 import type { MiniGameDefinition } from '../types';
-import { MyGame } from './MyGame';
+import { lazyMiniGame } from '../lazyMiniGame';
+
+// Loaded on first play — never import the component directly, or its code
+// goes back into the download every player waits for at the title screen.
+const MyGame = lazyMiniGame(() => import('./MyGame').then((m) => m.MyGame));
 
 export const myGameDefinition: MiniGameDefinition = {
   id: 'my-game',                    // kebab-case, unique

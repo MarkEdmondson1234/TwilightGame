@@ -1,4 +1,92 @@
 {
+  "cutscenes/cutscene_autumn_background.webp": {
+    "source": "1f233466db84a19389e4615bfe191a812a4ca58cc193bb836aa50d90db5e168d",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_autumn_foreground.webp": {
+    "source": "f3bd8c01e9bf5a5d0985ab53115bda8c7fd71921dbe1291da9c743faa861794a",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_autumn_middleground.webp": {
+    "source": "2d2d99c1a52a493f5d197d1bbfa2118cc9d278747ef36e8f94845ed193f68236",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_spring_background.webp": {
+    "source": "2775069a6e0be4d1c59f16d9b8360e943ed70a85012bdec3e3f9e3cf3633e169",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_spring_left.webp": {
+    "source": "f401330ed4db08c5cc0f879b09f8fc6c34c022e06c687ea6ea914f35c5a97708",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_spring_middleground.webp": {
+    "source": "b3adcc7a69378159b8ee273789592472d1c1558f99ff0eff8a3539dd719fe205",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_spring_right.webp": {
+    "source": "28c22333712c5c4859dbe948c52ec397931176fb6447d10a0751f3d55c9113c8",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_summer_background.webp": {
+    "source": "68786bb4f0d51f74dea8e520d42b930823382bc93b3e9e84d51ebeb291695039",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_summer_front_left.webp": {
+    "source": "097bdbb46b4b66c324c00b4ce1bbb157cfd982d034e1799da477e7aa7ab41945",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_summer_front_right.webp": {
+    "source": "e60063d19f7dc3623075f611ff283a28a5d6fad6e10bcd6914792010c135b6b0",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_winter_background.webp": {
+    "source": "601f3f5a7a6ae72795e1a9538928e19f069d18380c29ca30d4506176ba61f739",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_winter_foreground.webp": {
+    "source": "a7997f3dc1ebe11e5dd31bea41d30b8e4ce1f098269b173b231522e48db29636",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_winter_sky.webp": {
+    "source": "4b4bc327cd1b433656f7a610e908230a0cba4e500f90ecef7ed62d4580e9d066",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/cutscene_winter_village.webp": {
+    "source": "f38ceb12c8f3296ec8c7363b1ef1f2e6ed2285f0c8c475d48d31a6e53dafbc3d",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/fox_picnic1.webp": {
+    "source": "880d0047932aa5578612b7164adce91e2a5a2d7c75ef861098c572ad750f8454",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/fox_picnic2.webp": {
+    "source": "f549090db2efe576ea6d7ced11491832ffbba69cf8dfbacb021aba868c752e4a",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/picnic_meadow.webp": {
+    "source": "a643694c1f0f1b679ae16f7c20a2bf4557efce93300dca8fa1573e8451dfb12e",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/summer_just_cherry.webp": {
+    "source": "d3d2ce8062f87cbc8056695d01d35951d63e056d954b655a7cf0ea4d68df1102",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/summer_just_green.webp": {
+    "source": "70dfb4aa517a3fcdf925a0135641eafc12229a86a253d19846a609891bf9f151",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/summer_just_hill.webp": {
+    "source": "bf585ca1cba08228b33458de6677ef90528f308d29a8189f02ca46f2c4fcce5e",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/summer_just_hills.webp": {
+    "source": "b4c427dbf779213c0577744890d4b2c169e076274c17a939f14c2ecf6bf15aea",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
+  "cutscenes/summer_sky_cutscene.webp": {
+    "source": "2b528dede2457df397275b92751d966dafc305fc8273d6c74d6c0c9fa68e7929",
+    "settings": "{\"webp\":{\"quality\":92,\"alphaQuality\":100,\"smartSubsample\":true,\"effort\":5}}"
+  },
   "rooms/bear_den/bear_den.jpg": {
     "source": "89b3936ce55cace6c57e7946e4f5c998b0bd0c56d0129c8303b6d2c392248acc",
     "settings": "{\"size\":1920,\"jpeg\":{\"quality\":92,\"mozjpeg\":true,\"chromaSubsampling\":\"4:4:4\"},\"half\":{\"quality\":92,\"mozjpeg\":true,\"chromaSubsampling\":\"4:4:4\"}}"

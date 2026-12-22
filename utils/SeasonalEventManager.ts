@@ -45,15 +45,10 @@ const SEASON_DECORATIONS: Partial<Record<Season, { itemId: string; image: string
     itemId: 'seasonal_bonfire',
     image: '/TwilightGame/assets/seasonal/bonfire.png',
   },
-  [Season.AUTUMN]: {
-    itemId: 'seasonal_harvest_table',
-    image: '/TwilightGame/assets/seasonal/harvest_table.png',
-  },
-  // Winter's day-42 decoration is the Yule celebration — a richer, shared
+  // Autumn's is the Harvest Feast (HarvestFeastManager). Winter's day-42 decoration is the Yule celebration — a richer, shared
   // community event owned by YuleCelebrationManager, which places its own
   // tree at the same village tile on its own schedule. This manager stays
-  // out of Winter entirely so the two never collide (same carve-out Autumn
-  // already has for the Harvest Feast).
+  // out of both seasons entirely so they never collide.
 };
 
 // ============================================================================

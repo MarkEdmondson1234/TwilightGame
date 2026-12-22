@@ -23,28 +23,28 @@ export const CUTSCENE_DIR = '/TwilightGame/assets-optimized/cutscenes/';
 
 export const SEASON_SCENES: Record<Season, SplashLayer[]> = {
   [Season.SPRING]: [
-    { image: 'cutscene_spring_background.png', zIndex: 0 },
-    { image: 'cutscene_spring_middleground.png', zIndex: 1 },
-    { image: 'cutscene_spring_left.png', zIndex: 2 },
-    { image: 'cutscene_spring_right.png', zIndex: 3 },
+    { image: 'cutscene_spring_background.webp', zIndex: 0 },
+    { image: 'cutscene_spring_middleground.webp', zIndex: 1 },
+    { image: 'cutscene_spring_left.webp', zIndex: 2 },
+    { image: 'cutscene_spring_right.webp', zIndex: 3 },
   ],
   [Season.SUMMER]: [
-    { image: 'cutscene_summer_background.png', zIndex: 0 },
-    { image: 'cutscene_summer_front_left.png', zIndex: 1 },
-    { image: 'cutscene_summer_front_right.png', zIndex: 2 },
+    { image: 'cutscene_summer_background.webp', zIndex: 0 },
+    { image: 'cutscene_summer_front_left.webp', zIndex: 1 },
+    { image: 'cutscene_summer_front_right.webp', zIndex: 2 },
   ],
   [Season.AUTUMN]: [
-    { image: 'cutscene_autumn_background.png', zIndex: 0 },
-    { image: 'cutscene_autumn_middleground.png', zIndex: 1 },
-    { image: 'cutscene_autumn_foreground.png', zIndex: 2 },
+    { image: 'cutscene_autumn_background.webp', zIndex: 0 },
+    { image: 'cutscene_autumn_middleground.webp', zIndex: 1 },
+    { image: 'cutscene_autumn_foreground.webp', zIndex: 2 },
   ],
   [Season.WINTER]: [
     // NB: winter's stack starts with sky + village — its "background" file is
     // a mid-stack hill layer, not the backdrop (mirrors winter_snowfall).
-    { image: 'cutscene_winter_sky.png', zIndex: 0 },
-    { image: 'cutscene_winter_village.png', zIndex: 1 },
-    { image: 'cutscene_winter_background.png', zIndex: 2 },
-    { image: 'cutscene_winter_foreground.png', zIndex: 3 },
+    { image: 'cutscene_winter_sky.webp', zIndex: 0 },
+    { image: 'cutscene_winter_village.webp', zIndex: 1 },
+    { image: 'cutscene_winter_background.webp', zIndex: 2 },
+    { image: 'cutscene_winter_foreground.webp', zIndex: 3 },
   ],
 };
 

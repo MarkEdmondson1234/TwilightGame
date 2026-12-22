@@ -197,6 +197,8 @@ export const TIMING = {
   // Player animation
   PLAYER_FRAME_MS: 150, // Player walk cycle frame duration
   PLAYER_SPEED: 5.0, // Player movement speed (tiles per second)
+  // Wait after entering the world before fetching the mini-games' code in the background
+  MINI_GAME_PRELOAD_DELAY_MS: 8000,
   // How often React learns where the player is while they walk. The position
   // itself lives in a ref and moves every frame; React only needs it for the
   // HUD, indicators and menus, and an App render costs ~19 ms on an iPad.

@@ -318,7 +318,7 @@ requirements: {
 
 ### Image Guidelines
 - **Resolution**: 1920x1080 (or higher for better quality)
-- **Format**: PNG (supports transparency for layering)
+- **Format**: draw as PNG (supports transparency for layering); the optimiser ships it as WebP, so cutscene definitions reference `name.webp`
 - **Aspect Ratio**: 16:9 recommended
 - **File Size**: Optimize images for web (use image compression tools)
 

@@ -1,5 +1,5 @@
 import type { MiniGameDefinition } from '../types';
-import { MineCartGame } from './MineCartGame';
+import { lazyMiniGame } from '../lazyMiniGame';
 
 /**
  * Test of Agility mini-game definition.
@@ -19,6 +19,8 @@ import { MineCartGame } from './MineCartGame';
  * itself once all six boulders are cleared — otherwise a player could skip the
  * Strength Trial entirely by walking straight to this tile.
  */
+const MineCartGame = lazyMiniGame(() => import('./MineCartGame').then((m) => m.MineCartGame));
+
 export const testOfAgilityDefinition: MiniGameDefinition = {
   id: 'test-of-agility',
   displayName: 'Test of Agility',

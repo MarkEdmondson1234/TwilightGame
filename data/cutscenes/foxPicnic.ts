@@ -7,9 +7,9 @@
 
 import { type CutsceneDefinition } from '../../types';
 
-const MEADOW = '/TwilightGame/assets/cutscenes/picnic_meadow.jpg';
-const SCENE1 = '/TwilightGame/assets/cutscenes/fox_picnic1.png';
-const SCENE2 = '/TwilightGame/assets/cutscenes/fox_picnic2.png';
+const MEADOW = '/TwilightGame/assets-optimized/cutscenes/picnic_meadow.webp';
+const SCENE1 = '/TwilightGame/assets-optimized/cutscenes/fox_picnic1.webp';
+const SCENE2 = '/TwilightGame/assets-optimized/cutscenes/fox_picnic2.webp';
 
 export const foxPicnicCutscene: CutsceneDefinition = {
   id: 'fox_picnic',

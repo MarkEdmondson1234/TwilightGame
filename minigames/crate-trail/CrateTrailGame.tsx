@@ -1,4 +1,4 @@
-import type { MiniGameDefinition, MiniGameComponentProps } from '../types';
+import type { MiniGameComponentProps } from '../types';
 import { SlidingCratePuzzleGame } from '../sliding-crate-puzzle/SlidingCratePuzzleGame';
 import { gameState } from '../../GameState';
 import { eventBus, GameEvent } from '../../utils/EventBus';
@@ -24,16 +24,3 @@ export function CrateTrailGame(props: MiniGameComponentProps) {
     />
   );
 }
-
-/** Separate identity and completion path: no Wizard Trials cutscene or unlock. */
-export const crateTrailDefinition: MiniGameDefinition = {
-  id: 'crate-trail',
-  displayName: 'Play Crate Trail',
-  description:
-    'Help the village child clear a tiny delivery path. Undo and try again whenever you like.',
-  icon: '📦',
-  colour: '#a16207',
-  component: CrateTrailGame,
-  triggers: { npcId: 'child' },
-  customBackdrop: true,
-};
