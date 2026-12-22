@@ -36,6 +36,8 @@ let reportDue = false;
 let timer: ReturnType<typeof setInterval> | undefined;
 let startupTimer: ReturnType<typeof setInterval> | undefined;
 let worldReady = false;
+// How the player left the title screen, and when (performance.now()).
+let titleExit: { kind: 'continue' | 'new'; at: number } | null = null;
 let residentMemory: (() => number) | undefined;
 const lastOperation = new Map<string, number>();
 let device: Fields = {};
@@ -279,6 +281,11 @@ export function setDiagnosticView(next: {
   safely(() => Sentry.setContext('game_view', view));
 }
 
+/** The player pressed Continue (a saved game) or Play (a new one). */
+export function markTitleExit(kind: 'continue' | 'new'): void {
+  titleExit = { kind, at: performance.now() };
+}
+
 /** Snapshot the loaded world before a short session can disappear without an exception. */
 export function reportDiagnosticWorldReady(): void {
   if (!active || worldReady) return;
@@ -286,6 +293,12 @@ export function reportDiagnosticWorldReady(): void {
   safely(() => {
     const details: Fields = { ...view };
     if (residentMemory) details['performance.resident_texture_mb'] = Math.round(residentMemory());
+    details['startup.boot_to_world_ms'] = Math.round(performance.now());
+    // Absent on desktop when the world was already warm behind the title.
+    if (titleExit) {
+      details['startup.entry'] = titleExit.kind;
+      details['startup.tap_to_world_ms'] = Math.round(performance.now() - titleExit.at);
+    }
     log('game.world_ready', details);
   });
   // Anchor early reports to Play/world readiness, not time spent on the title.
@@ -414,6 +427,7 @@ export function stopSessionDiagnostics(): void {
   if (startupTimer) clearInterval(startupTimer);
   startupTimer = undefined;
   worldReady = false;
+  titleExit = null;
   contextLossReported = false;
   slowMinuteContext = undefined;
   inFlight = null;

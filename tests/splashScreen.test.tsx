@@ -25,6 +25,17 @@ describe('SplashScreen', () => {
     expect(screen.getByRole('heading', { name: 'Mushroom Forest' })).toBeInTheDocument();
   });
 
+  it('offers Continue in place of Play to a player with a saved game', () => {
+    const onPlay = vi.fn();
+    const resume = { detail: 'Sanne · Spring, day 6', portrait: '/portrait.png' };
+    render(<SplashScreen onPlay={onPlay} resume={resume} />);
+
+    expect(screen.queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Continue.*Sanne · Spring, day 6/ }));
+
+    expect(onPlay).toHaveBeenCalledTimes(1);
+  });
+
   it('calls onPlay when the Play button is clicked', () => {
     const onPlay = vi.fn();
     render(<SplashScreen onPlay={onPlay} />);

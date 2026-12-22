@@ -24,6 +24,8 @@ let peakInFlight = 0;
 let loadCalls: string[] = [];
 /** URLs that should reject rather than resolve. */
 const failing = new Set<string>();
+/** URLs that hang until released, like a request lost to a network change. */
+const hanging = new Map<string, Promise<void>>();
 
 function fakeTexture(width = 512, height = 512) {
   return {
@@ -40,6 +42,7 @@ vi.mock('pixi.js', () => ({
       peakInFlight = Math.max(peakInFlight, inFlight);
       // Yield so overlapping loads actually overlap.
       await new Promise((resolve) => setTimeout(resolve, 1));
+      await hanging.get(url);
       inFlight--;
       if (failing.has(url)) throw new Error(`boom: ${url}`);
       return fakeTexture();
@@ -70,6 +73,7 @@ beforeEach(() => {
   peakInFlight = 0;
   loadCalls = [];
   failing.clear();
+  hanging.clear();
   vi.clearAllMocks();
   vi.doMock('../utils/performanceTier', () => ({
     getCachedPerformanceSettings: () => ({
@@ -289,6 +293,35 @@ it('protects dynamic textures attached to the scene, then evicts them after deta
   stage.children = [];
   // Add another texture to exceed the tiny budget again.
   await manager.loadUrls(['/tex/new-map.png']);
-  expect(manager.evictExcept(['/tex/new-map.png'], stage as unknown as import('pixi.js').Container)).toBe(1);
+  expect(
+    manager.evictExcept(['/tex/new-map.png'], stage as unknown as import('pixi.js').Container)
+  ).toBe(1);
   expect(Assets.unload).toHaveBeenCalledWith('/tex/furniture.png');
+});
+
+it('stops waiting for a texture that never arrives, and draws it if it does', async () => {
+  vi.useFakeTimers();
+  try {
+    const manager = await freshManager();
+    const { BATCH_STALL_MS } = await import('../utils/TextureManager');
+    let release = () => {};
+    hanging.set('/tex/lost.png', new Promise((resolve) => (release = resolve)));
+    const onLoaded = vi.fn();
+    manager.onTextureLoaded(onLoaded);
+    let done = false;
+    void manager.loadUrls(['/tex/lost.png', '/tex/ok.png']).then(() => (done = true));
+
+    await vi.advanceTimersByTimeAsync(BATCH_STALL_MS - 1);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(10);
+    expect(done).toBe(true);
+    expect(manager.hasTexture('/tex/ok.png')).toBe(true);
+
+    release();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(manager.hasTexture('/tex/lost.png')).toBe(true);
+    expect(onLoaded).toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
 });

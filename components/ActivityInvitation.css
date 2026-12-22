@@ -117,3 +117,13 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* All of it, buttons included, has to fit the 180px a phone in landscape leaves. */
+.activity-invitation.save-reminder {
+  padding: 8px 14px;
+}
+.save-reminder p {
+  margin: 2px 0 4px;
+  font-size: 14px;
+  line-height: 1.3;
+}
