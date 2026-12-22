@@ -35,6 +35,8 @@ const MAX_ON_DEMAND_ATTEMPTS = 2;
  * leaving the sprite missing for the rest of the session (issue #107), while the
  * render loop still cannot storm a permanently-dead URL at frame rate. */
 const ON_DEMAND_RETRY_COOLDOWN_MS = 30_000;
+/** Stop waiting for a batch once nothing in it has arrived for this long. */
+export const BATCH_STALL_MS = 15_000;
 
 class TextureManager {
   private textures = new Map<string, Texture>();
@@ -176,7 +178,10 @@ class TextureManager {
 
   /**
    * Load a list of URLs (keyed by URL) with bounded concurrency.
-   * Returns once every URL has either loaded or definitively failed.
+   * Returns once every URL has either loaded or definitively failed — or once
+   * the batch has stalled: a request that never settles (a phone changing
+   * networks) otherwise held the player on the black loading screen for good.
+   * The rest keep loading, and layers re-render as they arrive.
    */
   async loadUrls(
     urls: string[],
@@ -197,6 +202,20 @@ class TextureManager {
     let loadedCount = 0;
     const failures: Array<{ url: string; reason: unknown }> = [];
 
+    let stalled = false;
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
+    let giveUp = (): void => {};
+    const stall = new Promise<void>((resolve) => {
+      giveUp = () => {
+        stalled = true;
+        resolve();
+      };
+    });
+    const restartStallTimer = (): void => {
+      clearTimeout(stallTimer);
+      if (!stalled) stallTimer = setTimeout(giveUp, BATCH_STALL_MS);
+    };
+
     // Fixed pool of workers pulling from a shared cursor. Simpler than chunking
     // and it keeps every worker busy when load times vary wildly (a 4KB icon
     // and a 1MB background are in the same queue).
@@ -205,21 +224,37 @@ class TextureManager {
         const url = pending[cursor++]!;
         try {
           await this.loadTexture(url, url);
+          if (stalled) this.loadListeners.forEach((listener) => listener());
         } catch (reason) {
           failures.push({ url, reason });
         }
         loadedCount++;
+        if (stalled) continue;
+        restartStallTimer();
         onProgress?.(loadedCount, total);
       }
     };
 
     const finishDiagnostic = startDiagnosticOperation('texture_batch');
     try {
-      await Promise.all(Array.from({ length: Math.min(limit, total) }, worker));
-      finishDiagnostic(failures.length === 0);
+      restartStallTimer();
+      await Promise.race([
+        Promise.all(Array.from({ length: Math.min(limit, total) }, worker)),
+        stall,
+      ]);
+      finishDiagnostic(failures.length === 0 && !stalled);
     } catch (error) {
       finishDiagnostic(false);
       throw error;
+    } finally {
+      clearTimeout(stallTimer);
+    }
+
+    if (stalled) {
+      console.warn(
+        `[TextureManager] ${loadedCount}/${total} textures after ${BATCH_STALL_MS}ms without progress — continuing without the rest`
+      );
+      return;
     }
 
     const loadTime = (performance.now() - startTime).toFixed(0);

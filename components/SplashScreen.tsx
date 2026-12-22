@@ -16,12 +16,15 @@ import { TimeManager, Season } from '../utils/TimeManager';
 import { audioManager } from '../utils/AudioManager';
 import { CUTSCENE_DIR, SEASON_SCENES } from '../utils/splashScenes';
 import { SPLASH_HOME_TITLE } from '../utils/splashLocation';
+import type { SplashResume } from '../utils/splashResume';
 import { Z_SPLASH_SCREEN, zClass } from '../zIndex';
 
 interface SplashScreenProps {
   onPlay: () => void;
   /** Where the player will resume — see utils/splashLocation.ts. */
   title?: string;
+  /** Set for a player with a saved game: Play becomes a Continue card. */
+  resume?: SplashResume | null;
 }
 
 // Reuses the same village theme (and seasonal variants) the village map
@@ -39,7 +42,11 @@ const SEASON_MUSIC: Record<Season, string> = {
 
 const TITLE_FONT = 'Georgia, "Times New Roman", serif';
 
-const SplashScreen: React.FC<SplashScreenProps> = ({ onPlay, title = SPLASH_HOME_TITLE }) => {
+const SplashScreen: React.FC<SplashScreenProps> = ({
+  onPlay,
+  title = SPLASH_HOME_TITLE,
+  resume,
+}) => {
   const [showHelp, setShowHelp] = useState(false);
   const [helpTab, setHelpTab] = useState('getting-started');
 
@@ -123,12 +130,22 @@ const SplashScreen: React.FC<SplashScreenProps> = ({ onPlay, title = SPLASH_HOME
             <div className="splash-actions">
               <button
                 onClick={onPlay}
-                className="px-10 py-3 text-lg text-amber-100 bg-amber-800/70 border border-amber-600/60 rounded-lg
+                className="splash-play px-10 py-3 text-lg text-amber-100 bg-amber-800/70 border border-amber-600/60 rounded-lg
             hover:bg-amber-700/80 hover:border-amber-500/70 transition-all duration-300
             cursor-pointer shadow-lg"
                 style={{ fontFamily: TITLE_FONT }}
               >
-                Play
+                {resume ? (
+                  <>
+                    <img src={resume.portrait} alt="" />
+                    <span>
+                      <strong>Continue</strong>
+                      <small>{resume.detail}</small>
+                    </span>
+                  </>
+                ) : (
+                  'Play'
+                )}
               </button>
 
               <button

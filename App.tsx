@@ -63,6 +63,9 @@ import { getMobileInteriorFraming, getRoomHeightFitZoom } from './utils/mobileIn
 import { getCameraOverscroll, getTouchLayout, getWorldMinZoom, isCompactTouchLayout } from './utils/touchLayout';
 import { useDpadHidden } from './utils/dpadPreference';
 import { useHomeScreenTip } from './hooks/useHomeScreenTip';
+import { useSaveReminder } from './hooks/useSaveReminder';
+import SaveReminder from './components/SaveReminder';
+import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
 import { getPortraitSprite } from './utils/portraitSprites';
 import { handleDialogueAction } from './utils/dialogueHandlers';
@@ -121,7 +124,7 @@ import { snowmanManager } from './utils/SnowmanManager';
 import FarmActionAnimation from './components/FarmActionAnimation';
 import SplashEffect from './components/SplashEffect';
 import { ALL_CUTSCENES, getCutsceneById } from './data/cutscenes';
-import { recordSessionFrame } from './utils/sessionDiagnostics';
+import { markTitleExit, recordSessionFrame } from './utils/sessionDiagnostics';
 import { performanceMonitor } from './utils/PerformanceMonitor';
 import AmbientClouds from './components/AmbientClouds';
 import BrewingInterface from './components/BrewingInterface';
@@ -1089,7 +1092,7 @@ const App: React.FC = () => {
     []
   );
 
-  // Title screen "Play" — the point where the game actually begins.
+  // Title screen "Play" or "Continue" — the point where the game actually begins.
   //
   // This is where the season cutscene starts, not the mount effect below: the
   // splash is what covers loading now, so a cutscene started on mount would
@@ -1102,6 +1105,15 @@ const App: React.FC = () => {
   // starts and the effect further down enters the world as soon as it's ready.
   const handlePlay = useCallback(() => {
     setShowSplashScreen(false);
+
+    // Continuing a saved game goes straight back in: one tap, no opening scene.
+    const isResuming = gameState.hasSelectedCharacter();
+    markTitleExit(isResuming ? 'continue' : 'new');
+    if (isResuming) {
+      gameState.setLastSeasonTriggered(cutsceneManager.skipSeasonCutscene());
+      loadingCutsceneDoneRef.current = true;
+      return;
+    }
 
     const playerLocation = gameState.getPlayerLocation();
     const startedId = cutsceneManager.startSeasonCutsceneIfDue({
@@ -2321,6 +2333,7 @@ const App: React.FC = () => {
 
   const villageNews = useVillageNews(isInWorld);
   useHomeScreenTip(isInWorld, showToast);
+  const saveReminder = useSaveReminder(isTouchDevice);
   const [activityInvitationVisible, setActivityInvitationVisible] = useState(false);
   /** In-world prompts (quest cues, "Cook here") hide while anything else wants attention. */
   const worldPromptsBlocked =
@@ -2329,12 +2342,14 @@ const App: React.FC = () => {
     !!activeChainPopup ||
     radialMenuVisible ||
     activityInvitationVisible ||
+    saveReminder.showing ||
     villageNews.showing;
 
   const splashOverlay = showSplashScreen ? (
     <SplashScreen
       onPlay={handlePlay}
       title={getSplashLocationName(currentMapId, (id) => mapManager.getMap(id)?.name)}
+      resume={getSplashResume(gameState.getSelectedCharacter(), TimeManager.getCurrentTime())}
     />
   ) : null;
 
@@ -2820,14 +2835,23 @@ const App: React.FC = () => {
       )}
       <VillageNews key={villageNews.uid ?? 'offline'} news={villageNews} blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible} onJournal={() => openUI('journal')} />
       <PinnedQuest
-        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible || activityInvitationVisible || villageNews.showing}
+        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible || activityInvitationVisible || saveReminder.showing || villageNews.showing}
         onJournal={() => openUI('journal')}
       />
+      {saveReminder.showing && isInWorld && !isUIActive && !activeChainPopup && !radialMenuVisible && (
+        <SaveReminder
+          onOpenAccount={() => {
+            saveReminder.dismiss();
+            uiControlActions.openAccount();
+          }}
+          onLater={saveReminder.dismiss}
+        />
+      )}
       <ActivityInvitation
         onVisibilityChange={setActivityInvitationVisible}
         mapId={currentMapId}
         playerPosition={playerPosRef}
-        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible || villageNews.showing}
+        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible || saveReminder.showing || villageNews.showing}
         onTalk={setActiveNPC}
         onSki={() => {
           if (

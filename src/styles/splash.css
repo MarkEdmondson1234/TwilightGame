@@ -36,6 +36,32 @@
 .splash-actions button {
   min-height: 48px;
 }
+.splash-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.splash-play:has(img) {
+  padding: 8px 16px;
+  text-align: left;
+}
+.splash-play img {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  /* The figure fills about half of its frame; crop to it. */
+  object-fit: cover;
+  scale: 1.7;
+}
+.splash-play strong,
+.splash-play small {
+  display: block;
+  line-height: 1.3;
+}
+.splash-play small {
+  font-size: 14px;
+}
 @media (pointer: coarse), (max-width: 767px) {
   .splash-layout {
     display: grid;

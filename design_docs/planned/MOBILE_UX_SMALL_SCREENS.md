@@ -94,6 +94,9 @@ Tests: `smallTouchScreen`, `touchSelectionDisabled`, `guidanceCardClearance`, pl
 
 ## Phase 1: straight back into play (highest value)
 
+**Status (2026-12-22):** the Continue button, the sign-in card (`hooks/useSaveReminder.ts`) and
+the timing fields on `game.world_ready` are built. Skipping the title in the installed app is not.
+
 The owner's own priority. Today `showSplashScreen` starts `true` on every load. A signed-in
 player sees the title and taps Play, and on mobile the world renderer only starts after that
 tap. That is correct for memory (see `MOBILE_UI_PLAN.md`), but it adds a wait to every return.
