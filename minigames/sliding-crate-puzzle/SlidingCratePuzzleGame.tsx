@@ -13,7 +13,14 @@
 
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import type { MiniGameComponentProps, MiniGameResult } from '../types';
-import { CRATE_LEVELS, CRATE_PRACTICE_LEVEL, CellKind, type GridPosition } from './levels';
+import {
+  CRATE_LEVELS,
+  CRATE_PRACTICE_LEVEL,
+  CellKind,
+  type CrateLevel,
+  type GridPosition,
+} from './levels';
+import { DPAD_GAP, getCrateLayout, type CrateLayout } from './layout';
 import { Direction } from '../../types';
 import { gameState } from '../../GameState';
 import { generateCharacterSprites, DEFAULT_CHARACTER } from '../../utils/characterSprites';
@@ -21,8 +28,6 @@ import { useTouchDevice } from '../../hooks/useTouchDevice';
 import { Z_MINI_GAME, zClass } from '../../zIndex';
 import { tileAssets } from '../../assets';
 
-// Cell size is computed responsively (see useResponsiveCellSize below) so the board fills
-// most of the full-screen viewport on desktop but still shrinks to fit a tablet in portrait.
 const PRACTICE_BUTTON: React.CSSProperties = {
   minHeight: 44,
   padding: '0 14px',
@@ -32,15 +37,6 @@ const PRACTICE_BUTTON: React.CSSProperties = {
   color: '#fff',
   cursor: 'pointer',
 };
-const MIN_CELL_SIZE = 32;
-const MAX_CELL_SIZE = 120;
-// Rough space reserved for the header row and margins around the board — subtracted from
-// the viewport before dividing up what's left between the grid cells. The D-pad (tablet
-// only) floats over the board's bottom-right corner rather than living in the layout flow,
-// so it gets its own extra bottom reserve only when it's actually going to be shown.
-const HEADER_RESERVE = 96;
-const MARGIN_RESERVE = 64;
-const DPAD_RESERVE = 200;
 // The rock_wall texture reads as noisy/busy if it repeats once per tile at small cell
 // sizes, so one image spans a 4x4 area instead — matching the real game's lava floor
 // tiles (data/tiles.ts's TileType.LAVA_FLOOR uses the same "bigger repeat unit" fix).
@@ -49,12 +45,8 @@ const WALL_TEXTURE_TILE_SPAN = 4;
 // (see cellStyle's CellKind.Wall case for the full explanation).
 const WALL_OVERLAP = 1;
 
-function useResponsiveCellSize(
-  gridWidth: number,
-  gridHeight: number,
-  reserveForDPad: boolean,
-  practice = false
-): number {
+/** The layout for the current window size — see layout.ts. */
+function useCrateLayout(level: CrateLevel, touch: boolean, practice: boolean): CrateLayout {
   const [viewport, setViewport] = useState(() => ({
     width: window.innerWidth,
     height: window.innerHeight,
@@ -70,16 +62,10 @@ function useResponsiveCellSize(
     };
   }, []);
 
-  return useMemo(() => {
-    const availableWidth = viewport.width - MARGIN_RESERVE;
-    const availableHeight =
-      viewport.height -
-      (practice ? 130 : HEADER_RESERVE) -
-      MARGIN_RESERVE -
-      (reserveForDPad ? DPAD_RESERVE : 0);
-    const raw = Math.min(availableWidth / gridWidth, availableHeight / gridHeight);
-    return Math.max(MIN_CELL_SIZE, Math.min(MAX_CELL_SIZE, Math.floor(raw)));
-  }, [viewport, gridWidth, gridHeight, reserveForDPad, practice]);
+  return useMemo(
+    () => getCrateLayout(viewport, level, { touch, practice }),
+    [viewport, level, touch, practice]
+  );
 }
 
 const DIRECTION_BY_KEY: Record<string, GridPosition> = {
@@ -113,8 +99,9 @@ export const SlidingCratePuzzleGame: React.FC<MiniGameComponentProps & { practic
 }) => {
   const level = practice ? CRATE_PRACTICE_LEVEL : CRATE_LEVELS[0];
   const isTouchDevice = useTouchDevice();
-  const reserveDPad = isTouchDevice && (!practice || window.innerWidth < 600);
-  const cellSize = useResponsiveCellSize(level.width, level.height, reserveDPad, practice);
+  const layout = useCrateLayout(level, isTouchDevice, practice);
+  const { cellSize } = layout;
+  const beside = layout.dpad === 'beside';
   const [showHint, setShowHint] = useState(false);
   const reported = useRef(false);
 
@@ -298,7 +285,8 @@ export const SlidingCratePuzzleGame: React.FC<MiniGameComponentProps & { practic
           display: 'flex',
           width: '100%',
           boxSizing: 'border-box',
-          padding: '16px 24px',
+          height: layout.headerHeight,
+          padding: '0 24px',
           justifyContent: 'space-between',
           alignItems: 'center',
           flexShrink: 0,
@@ -324,186 +312,194 @@ export const SlidingCratePuzzleGame: React.FC<MiniGameComponentProps & { practic
         </button>
       </div>
 
-      {practice && (
-        <div
-          style={{
-            width: '100%',
-            maxWidth: 640,
-            padding: '0 16px 8px',
-            boxSizing: 'border-box',
-            textAlign: 'center',
-            fontSize: 14,
-          }}
-        >
-          <p style={{ margin: '0 0 6px' }}>
-            {won
-              ? '“You cleared the delivery path!” The child cheers.'
-              : showHint
-                ? 'Go up twice, right three times (push the crate twice), then down to the door.'
-                : '“A delivery crate is in the way! Can you clear a path to the golden door?” Use arrow keys, WASD or the arrow buttons.'}
-          </p>
-          <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>
-            {won ? (
-              <button
-                style={PRACTICE_BUTTON}
-                onClick={() => {
-                  if (reported.current) return;
-                  reported.current = true;
-                  onComplete({
-                    success: true,
-                    message: 'You cleared the Crate Trail!',
-                    messageType: 'success',
-                  });
-                }}
-              >
-                Back to the village
-              </button>
-            ) : (
-              <>
-                <button
-                  style={PRACTICE_BUTTON}
-                  disabled={!board.history.length}
-                  onClick={() =>
-                    setBoard((prev) => {
-                      const last = prev.history.at(-1);
-                      return last ? { ...last, history: prev.history.slice(0, -1) } : prev;
-                    })
-                  }
-                >
-                  Undo
-                </button>
-                <button
-                  style={PRACTICE_BUTTON}
-                  onClick={() =>
-                    setBoard({ playerPos: level.playerStart, crates: initialCrates, history: [] })
-                  }
-                >
-                  Restart
-                </button>
-                <button
-                  style={PRACTICE_BUTTON}
-                  aria-pressed={showHint}
-                  onClick={() => setShowHint(!showHint)}
-                >
-                  {showHint ? 'Hide hint' : 'Hint'}
-                </button>
-              </>
-            )}
-          </div>
-        </div>
-      )}
       <div
         style={{
           flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
+          minHeight: 0,
           width: '100%',
-          boxSizing: 'border-box',
-          // Matches the sizing hook's reserveForDPad budget — without this, the board would
-          // still center across the full flex area and could sit under the D-pad's corner.
-          paddingBottom: reserveDPad ? DPAD_RESERVE : 0,
-          paddingRight: practice && isTouchDevice && !reserveDPad ? DPAD_RESERVE : 0,
+          display: 'flex',
+          flexDirection: beside ? 'row' : 'column',
+          alignItems: 'center',
         }}
       >
-        <div
-          style={{
-            position: 'relative',
-            width: boardWidth,
-            height: boardHeight,
-            borderRadius: 8,
-            overflow: 'hidden',
-            backgroundImage: `url(${tileAssets.mine_floor})`,
-            backgroundSize: `${cellSize}px ${cellSize}px`,
-            backgroundRepeat: 'repeat',
-          }}
-        >
-          {staticGrid.map((row, y) =>
-            row.map((kind, x) => {
-              const style = cellStyle(kind, x, y);
-              if (!style) return null;
-              return (
-                <div
-                  key={`bg-${x}-${y}`}
-                  style={{
-                    position: 'absolute',
-                    left: x * cellSize,
-                    top: y * cellSize,
-                    width: cellSize,
-                    height: cellSize,
-                    ...style,
-                  }}
-                />
-              );
-            })
-          )}
-
-          {board.crates.map((crate) => (
-            <div
-              key={crate.id}
-              style={{
-                position: 'absolute',
-                left: crate.x * cellSize,
-                top: crate.y * cellSize,
-                width: cellSize,
-                height: cellSize,
-                backgroundImage: `url(${tileAssets.crate})`,
-                backgroundSize: 'cover',
-                transition: 'left 120ms ease, top 120ms ease',
-              }}
-            />
-          ))}
-
+        {practice && (
           <div
             style={{
-              position: 'absolute',
-              left: board.playerPos.x * cellSize,
-              top: board.playerPos.y * cellSize,
-              width: cellSize,
-              height: cellSize,
-              transition: 'left 120ms ease, top 120ms ease',
-              backgroundImage: playerSprite ? `url(${playerSprite})` : undefined,
-              backgroundSize: practice ? '230%' : 'contain',
-              backgroundRepeat: 'no-repeat',
-              backgroundPosition: 'center',
+              width: beside ? layout.panelWidth : '100%',
+              flexShrink: 0,
+              maxWidth: 640,
+              padding: beside ? '0 0 8px 12px' : '0 16px 8px',
+              boxSizing: 'border-box',
+              textAlign: 'center',
+              fontSize: beside ? 13 : 14,
             }}
-          />
-        </div>
-      </div>
-
-      {/* Tap-to-move-once on-screen D-pad, tablet/touch only — desktop uses the keyboard
-          handler above exclusively. Floats over the board's bottom-right corner (like
-          minigames/skiing's touch buttons) rather than sitting in the layout flow, so it
-          doesn't eat into the board's own size budget except via the sizing hook's
-          reserveForDPad flag. */}
-      {isTouchDevice && (
+          >
+            <p style={{ margin: '0 0 6px' }}>
+              {won
+                ? '“You cleared the delivery path!” The child cheers.'
+                : showHint
+                  ? 'Go up twice, right three times (push the crate twice), then down to the door.'
+                  : `“A delivery crate is in the way! Can you clear a path to the golden door?” ${isTouchDevice ? 'Use the arrow buttons.' : 'Use arrow keys or WASD.'}`}
+            </p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'center' }}>
+              {won ? (
+                <button
+                  style={PRACTICE_BUTTON}
+                  onClick={() => {
+                    if (reported.current) return;
+                    reported.current = true;
+                    onComplete({
+                      success: true,
+                      message: 'You cleared the Crate Trail!',
+                      messageType: 'success',
+                    });
+                  }}
+                >
+                  Back to the village
+                </button>
+              ) : (
+                <>
+                  <button
+                    style={PRACTICE_BUTTON}
+                    disabled={!board.history.length}
+                    onClick={() =>
+                      setBoard((prev) => {
+                        const last = prev.history.at(-1);
+                        return last ? { ...last, history: prev.history.slice(0, -1) } : prev;
+                      })
+                    }
+                  >
+                    Undo
+                  </button>
+                  <button
+                    style={PRACTICE_BUTTON}
+                    onClick={() =>
+                      setBoard({ playerPos: level.playerStart, crates: initialCrates, history: [] })
+                    }
+                  >
+                    Restart
+                  </button>
+                  <button
+                    style={PRACTICE_BUTTON}
+                    aria-pressed={showHint}
+                    onClick={() => setShowHint(!showHint)}
+                  >
+                    {showHint ? 'Hide hint' : 'Hint'}
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )}
         <div
           style={{
-            position: 'absolute',
-            right: 24,
-            bottom: 24,
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 56px)',
-            gridTemplateRows: 'repeat(3, 56px)',
-            gap: 4,
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            minHeight: 0,
           }}
         >
-          <div />
-          <DPadButton label="▲" onPress={() => attemptMove(0, -1)} />
-          <div />
-          <DPadButton label="◀" onPress={() => attemptMove(-1, 0)} />
-          <div />
-          <DPadButton label="▶" onPress={() => attemptMove(1, 0)} />
-          <div />
-          <DPadButton label="▼" onPress={() => attemptMove(0, 1)} />
-          <div />
+          <div
+            style={{
+              position: 'relative',
+              width: boardWidth,
+              height: boardHeight,
+              borderRadius: 8,
+              overflow: 'hidden',
+              backgroundImage: `url(${tileAssets.mine_floor})`,
+              backgroundSize: `${cellSize}px ${cellSize}px`,
+              backgroundRepeat: 'repeat',
+            }}
+          >
+            {staticGrid.map((row, y) =>
+              row.map((kind, x) => {
+                const style = cellStyle(kind, x, y);
+                if (!style) return null;
+                return (
+                  <div
+                    key={`bg-${x}-${y}`}
+                    style={{
+                      position: 'absolute',
+                      left: x * cellSize,
+                      top: y * cellSize,
+                      width: cellSize,
+                      height: cellSize,
+                      ...style,
+                    }}
+                  />
+                );
+              })
+            )}
+
+            {board.crates.map((crate) => (
+              <div
+                key={crate.id}
+                style={{
+                  position: 'absolute',
+                  left: crate.x * cellSize,
+                  top: crate.y * cellSize,
+                  width: cellSize,
+                  height: cellSize,
+                  backgroundImage: `url(${tileAssets.crate})`,
+                  backgroundSize: 'cover',
+                  transition: 'left 120ms ease, top 120ms ease',
+                }}
+              />
+            ))}
+
+            <div
+              style={{
+                position: 'absolute',
+                left: board.playerPos.x * cellSize,
+                top: board.playerPos.y * cellSize,
+                width: cellSize,
+                height: cellSize,
+                transition: 'left 120ms ease, top 120ms ease',
+                backgroundImage: playerSprite ? `url(${playerSprite})` : undefined,
+                backgroundSize: '230%', // the frames have wide transparent margins
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'center',
+              }}
+            />
+          </div>
         </div>
-      )}
+
+        {/* Tap-to-move-once arrow buttons, touch only — desktop uses the keyboard handler
+          above. In the layout flow, so they can never cover the board or the hints. */}
+        {isTouchDevice && (
+          <div
+            style={{
+              flexShrink: 0,
+              alignSelf: 'flex-end',
+              margin: layout.dpadMargin,
+              display: 'grid',
+              gridTemplateColumns: `repeat(3, ${layout.dpadButton}px)`,
+              gridTemplateRows: `repeat(3, ${layout.dpadButton}px)`,
+              gap: DPAD_GAP,
+            }}
+          >
+            <div />
+            <DPadButton label="▲" size={layout.dpadButton} onPress={() => attemptMove(0, -1)} />
+            <div />
+            <DPadButton label="◀" size={layout.dpadButton} onPress={() => attemptMove(-1, 0)} />
+            <div />
+            <DPadButton label="▶" size={layout.dpadButton} onPress={() => attemptMove(1, 0)} />
+            <div />
+            <DPadButton label="▼" size={layout.dpadButton} onPress={() => attemptMove(0, 1)} />
+            <div />
+          </div>
+        )}
+      </div>
     </div>
   );
 };
 
-const DPadButton: React.FC<{ label: string; onPress: () => void }> = ({ label, onPress }) => (
+const DPadButton: React.FC<{ label: string; size: number; onPress: () => void }> = ({
+  label,
+  size,
+  onPress,
+}) => (
   <button
     aria-label={
       label === '▲'
@@ -516,8 +512,8 @@ const DPadButton: React.FC<{ label: string; onPress: () => void }> = ({ label, o
     }
     onClick={onPress}
     style={{
-      width: 56,
-      height: 56,
+      width: size,
+      height: size,
       borderRadius: '50%',
       border: '2px solid rgba(255,255,255,0.6)',
       background: 'rgba(255,255,255,0.1)',
