@@ -75,6 +75,8 @@ export class GameStateManager {
    */
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
   private savePending = false;
+  /** Set once a replacement save is on disk and the page is about to reload onto it. */
+  private savesFrozen = false;
 
   /** @internal — debounced save; call notify() after a change instead. */
   saveState(): void {
@@ -89,7 +91,9 @@ export class GameStateManager {
     }, 1000);
   }
 
-  flushSave(): void {
+  /** Returns whether the save reached localStorage (false when full, blocked or frozen). */
+  flushSave(): boolean {
+    if (this.savesFrozen) return false;
     performanceMonitor.count('saveFlushes');
     const finishDiagnostic = startDiagnosticOperation('local_save');
     this.savePending = false;
@@ -99,10 +103,23 @@ export class GameStateManager {
       localStorage.setItem('twilight_last_save', Date.now().toString());
       eventBus.emit(GameEvent.LOCAL_SAVE_FLUSHED, { timestamp: Date.now() });
       finishDiagnostic();
+      return true;
     } catch (error) {
       finishDiagnostic(false);
       console.error('[GameState] Failed to save state:', error);
+      return false;
     }
+  }
+
+  /**
+   * Write the current state, then refuse every later write. For swapping in a
+   * different save just before a reload: the managers still hold the old bag
+   * and garden, and their unload handlers would write those back over it.
+   * If the write fails nothing is frozen and the caller must not reload.
+   */
+  flushAndFreezeSaves(): boolean {
+    this.savesFrozen = this.flushSave();
+    return this.savesFrozen;
   }
 
   /**
