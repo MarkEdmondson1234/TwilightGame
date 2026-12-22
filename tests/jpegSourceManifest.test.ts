@@ -38,14 +38,20 @@ function jpegsUnder(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-/** The source a JPEG was made from: an opaque PNG, or a JPEG kept as JPEG. */
+/**
+ * The source an image was made from: a PNG, or a JPEG kept as JPEG. Any case —
+ * artists' files arrive as `.PNG`, which only a case-sensitive disk (CI) notices.
+ */
 function sourceFor(key: string): string | null {
-  const stem = key.replace(/\.(jpe?g|webp)$/i, '');
-  for (const ext of ['.png', '.jpg', '.jpeg']) {
-    const candidate = join(SOURCE_DIR, stem + ext);
-    if (existsSync(candidate)) return candidate;
-  }
-  return null;
+  const stem = key.replace(/\.(jpe?g|webp)$/i, '').toLowerCase();
+  const dir = join(SOURCE_DIR, dirname(key));
+  if (!existsSync(dir)) return null;
+  const name = readdirSync(dir).find(
+    (file) =>
+      /\.(png|jpe?g)$/i.test(file) &&
+      join(dirname(key), file.replace(/\.\w+$/, '')).replace(/\\/g, '/').toLowerCase() === stem
+  );
+  return name ? join(dir, name) : null;
 }
 
 const sha256 = (file: string) => createHash('sha256').update(readFileSync(file)).digest('hex');
