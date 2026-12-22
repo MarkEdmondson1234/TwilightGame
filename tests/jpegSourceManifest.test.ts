@@ -23,8 +23,8 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCE_DIR = join(REPO_ROOT, 'public', 'assets');
 const OPTIMIZED_DIR = join(REPO_ROOT, 'public', 'assets-optimized');
 const MANIFEST_PATH = join(REPO_ROOT, 'scripts', 'jpeg-source-manifest.json');
-/** The optimiser passes that write JPEGs through the manifest. */
-const JPEG_DIRS = ['rooms'];
+/** The optimiser passes that write lossy files (room JPEGs, cutscene WebPs) through the manifest. */
+const JPEG_DIRS = ['rooms', 'cutscenes'];
 
 type Manifest = Record<string, { source: string; settings: string }>;
 
@@ -33,14 +33,14 @@ function jpegsUnder(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, entry.name);
     if (entry.isDirectory()) jpegsUnder(p, out);
-    else if (/\.jpe?g$/i.test(entry.name) && !/@half\.jpe?g$/i.test(entry.name)) out.push(p);
+    else if (/\.(jpe?g|webp)$/i.test(entry.name) && !/@half\./i.test(entry.name)) out.push(p);
   }
   return out;
 }
 
 /** The source a JPEG was made from: an opaque PNG, or a JPEG kept as JPEG. */
 function sourceFor(key: string): string | null {
-  const stem = key.replace(/\.jpe?g$/i, '');
+  const stem = key.replace(/\.(jpe?g|webp)$/i, '');
   for (const ext of ['.png', '.jpg', '.jpeg']) {
     const candidate = join(SOURCE_DIR, stem + ext);
     if (existsSync(candidate)) return candidate;

@@ -6,7 +6,9 @@
  */
 
 import type { MiniGameDefinition } from '../types';
-import CombatEncounter from './CombatEncounter';
+import { lazyMiniGame } from '../lazyMiniGame';
+
+const CombatEncounter = lazyMiniGame(() => import('./CombatEncounter').then((m) => m.default));
 
 export const goblinCombatDefinition: MiniGameDefinition = {
   id: 'combat-encounter-goblin',

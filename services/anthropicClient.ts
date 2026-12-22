@@ -8,7 +8,7 @@
  * Stored in localStorage for persistence across sessions.
  */
 
-import Anthropic from '@anthropic-ai/sdk';
+import type Anthropic from '@anthropic-ai/sdk';
 import { debugLog } from '../utils/debugLog';
 
 const HAIKU_MODEL = 'claude-haiku-4-5-20251001';
@@ -59,7 +59,11 @@ interface AIResponse {
   error?: string;
 }
 
-let client: Anthropic | null = null;
+/**
+ * Returns the client, downloading the SDK the first time it is needed: most
+ * players have no API key and never use it. Null until a key is configured.
+ */
+let getClient: (() => Promise<Anthropic>) | null = null;
 
 /**
  * Get API key from localStorage
@@ -101,7 +105,7 @@ export function clearStoredApiKey(): void {
  * Returns true if client was successfully initialized
  */
 export function reinitializeClient(): boolean {
-  client = null;
+  getClient = null;
   return initAnthropicClient();
 }
 
@@ -120,10 +124,14 @@ export function initAnthropicClient(): boolean {
 
   // User-provided key from in-game settings
   // dangerouslyAllowBrowser is acceptable since it's the user's own key
-  client = new Anthropic({
-    apiKey,
-    dangerouslyAllowBrowser: true,
-  });
+  let client: Anthropic | null = null;
+  getClient = async () => {
+    if (!client) {
+      const { default: AnthropicClient } = await import('@anthropic-ai/sdk');
+      client = new AnthropicClient({ apiKey, dangerouslyAllowBrowser: true });
+    }
+    return client;
+  };
 
   debugLog('AI', 'Anthropic client initialized');
   return true;
@@ -133,7 +141,7 @@ export function initAnthropicClient(): boolean {
  * Check if AI dialogue is available
  */
 export function isAIAvailable(): boolean {
-  return client !== null;
+  return getClient !== null;
 }
 
 /**
@@ -144,7 +152,7 @@ export async function generateResponse(
   conversationHistory: { role: 'user' | 'assistant'; content: string }[],
   userMessage: string
 ): Promise<AIResponse> {
-  if (!client) {
+  if (!getClient) {
     return { text: '', suggestions: [], error: 'AI not available' };
   }
 
@@ -163,6 +171,7 @@ After your in-character response, include 2-4 suggested player responses on new 
 These suggestions should be SHORT (max 6 words each) natural follow-up responses the player might say.
 IMPORTANT: Keep suggestions brief and punchy. Always include one farewell option (e.g., "Farewell", "I must go").`;
 
+    const client = await getClient();
     const response = await client.messages.create({
       model: HAIKU_MODEL,
       max_tokens: MAX_TOKENS,
@@ -280,7 +289,7 @@ export async function generateStructuredResponse(
   conversationHistory: { role: 'user' | 'assistant'; content: string }[],
   userMessage: string
 ): Promise<StructuredAIResponse> {
-  if (!client) {
+  if (!getClient) {
     return { ...getDefaultStructuredResponse(), error: 'AI not available' };
   }
 
@@ -288,6 +297,7 @@ export async function generateStructuredResponse(
     const messages = [...conversationHistory, { role: 'user' as const, content: userMessage }];
 
     // Use beta API with native structured output
+    const client = await getClient();
     const response = await client.beta.messages.create({
       model: HAIKU_MODEL,
       max_tokens: MAX_TOKENS,
@@ -389,7 +399,7 @@ export async function generateStreamingResponse(
   userMessage: string,
   callbacks: StreamingDialogueCallbacks
 ): Promise<void> {
-  if (!client) {
+  if (!getClient) {
     callbacks.onError(new Error('AI not available'));
     return;
   }
@@ -421,6 +431,7 @@ Rules:
   const messages = [...conversationHistory, { role: 'user' as const, content: userMessage }];
 
   try {
+    const client = await getClient();
     const stream = client.messages.stream({
       model: HAIKU_MODEL,
       max_tokens: MAX_TOKENS,

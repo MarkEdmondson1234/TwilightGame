@@ -1,5 +1,5 @@
 import type { MiniGameDefinition } from '../types';
-import { SkiingGame } from './SkiingGame';
+import { lazyMiniGame } from '../lazyMiniGame';
 
 /**
  * Launched directly from App.tsx's inventory radial menu when the player selects
@@ -7,6 +7,8 @@ import { SkiingGame } from './SkiingGame';
  * not via the generic inventoryItemId trigger consumer, which doesn't exist yet.
  * `triggers`/`availability` below are kept for documentation/registry validation only.
  */
+const SkiingGame = lazyMiniGame(() => import('./SkiingGame').then((m) => m.SkiingGame));
+
 export const skiingDefinition: MiniGameDefinition = {
   id: 'skiing',
   displayName: 'Skiing',

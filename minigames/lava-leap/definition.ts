@@ -1,6 +1,8 @@
 import type { MiniGameDefinition } from '../types';
-import { LavaLeapGame } from './LavaLeapGame';
+import { lazyMiniGame } from '../lazyMiniGame';
 import { LAVA_LEAP_GUIDE_NAME } from '../../utils/npcs/mine/lavaLeapGuide';
+
+const LavaLeapGame = lazyMiniGame(() => import('./LavaLeapGame').then((m) => m.LavaLeapGame));
 
 export const lavaLeapDefinition: MiniGameDefinition = {
   id: 'lava-leap',

@@ -4,7 +4,7 @@ import { useVillageNews } from './hooks/useVillageNews';
 import ActivityInvitation from './components/ActivityInvitation';
 import { canSkiHere } from './utils/activityDiscovery';
 import { getPlayerBodyFraction, playerGroundingOffset, isOutsideMobileShopFloor } from './utils/playerGrounding';
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, lazy } from 'react';
 import {
   TILE_SIZE,
   PLAYER_SIZE,
@@ -25,7 +25,6 @@ import { getSplashLocationName } from './utils/splashLocation';
 import TouchControls from './components/TouchControls';
 import UnifiedDialogueBox from './components/dialogue/UnifiedDialogueBox';
 import HelpBrowser from './components/HelpBrowser';
-import DevTools from './components/DevTools';
 import SpriteMetadataEditor from './components/SpriteMetadataEditor/SpriteMetadataEditor';
 import Bookshelf from './components/Bookshelf';
 import { initializeGameCore, initializeGameAssets } from './utils/gameInitializer';
@@ -129,6 +128,8 @@ import BrewingInterface from './components/BrewingInterface';
 import MiniGameHost from './components/MiniGameHost';
 import ConfirmMiniGameModal from './components/ConfirmMiniGameModal';
 import { miniGameManager } from './minigames/MiniGameManager';
+import { useMiniGamePreload } from './hooks/useMiniGamePreload';
+import type DevToolsPanel from './components/DevTools';
 import { CottageBook } from './components/book';
 import Toast, { useToast } from './components/Toast';
 import CameraOverlay from './components/CameraOverlay';
@@ -174,6 +175,13 @@ import { YULE_NPC_CONFIGS } from './data/yuleCelebration';
 import { useProximityQuestTriggers } from './hooks/useProximityQuestTriggers';
 import { debugLog } from './utils/debugLog';
 import { reportMessageOnce } from './utils/errorReporting';
+
+// Developer panel (F4): fetched when opened. A failed fetch (a tab left open across
+// a deploy) shows nothing rather than taking the game down.
+const DevTools = lazy(() =>
+  import('./components/DevTools').catch(() => ({ default: (() => null) as typeof DevToolsPanel }))
+);
+
 
 /**
  * Find the nearest clear MINE_FLOOR tile to an origin position.
@@ -2229,6 +2237,8 @@ const App: React.FC = () => {
     }
   }, [showSplashScreen, isGameReady]);
 
+  useMiniGamePreload(!showSplashScreen && !isLoadingCutscene);
+
   // Combined NPCs: npcManager NPCs + layer NPCs (for background-image rooms)
   // Used for interactions, indicators, and rendering
   const allNPCs = useMemo(() => {
@@ -2866,6 +2876,7 @@ const App: React.FC = () => {
         />
       )}
       {ui.devTools && (
+        <Suspense fallback={null}>
         <DevTools
           onClose={() => {
             debugLog('App', 'Closing DevTools');
@@ -2904,6 +2915,7 @@ const App: React.FC = () => {
             });
           }}
         />
+        </Suspense>
       )}
       {import.meta.env.DEV && ui.spriteEditor && (
         <SpriteMetadataEditor

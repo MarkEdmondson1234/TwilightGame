@@ -7,7 +7,11 @@
 
 import { COMMUNAL_EASEL } from '../../data/communalEasel';
 import type { MiniGameDefinition } from '../types';
-import DecorationCraftingGame from './DecorationCraftingGame';
+import { lazyMiniGame } from '../lazyMiniGame';
+
+const DecorationCraftingGame = lazyMiniGame(() =>
+  import('./DecorationCraftingGame').then((m) => m.default)
+);
 
 export const decorationCraftingDefinition: MiniGameDefinition = {
   id: 'decoration-crafting',

@@ -77,9 +77,9 @@ const WITCH_HUT_QUALITY = 98; // Very high quality for witch hut (large building
 const SHEET_FRAME_SIZE = 256; // Each frame is drawn at 64–250 px; the dragonfly at up to 1000 px is the outlier
 const SHEET_MAX_FRAMES = 48; // Sheet = 8 × 6 × 256² = 12.6 MB of GPU memory at most, counted per map by the budget test
 const SHEET_COLUMNS = 8;
-const CUTSCENE_WIDTH = 1920; // Cutscene images: 1920x1080 (16:9 aspect ratio)
-const CUTSCENE_HEIGHT = 1080;
-const CUTSCENE_QUALITY = 92; // High quality for cutscenes (visible compression artifacts would be distracting)
+const CUTSCENE_WEBP = { quality: 92, alphaQuality: 100, smartSubsample: true, effort: 5 }; // Full-screen art: high quality, compared side by side with the PNGs
+const UI_HUD_BUTTONS = new Set(['satchel.png', 'wallet.png']);
+const UI_HUD_BUTTON_MAX = 384; // Sharp on a 3x phone at twice the size they are shown
 const ITEM_SIZE = 256; // Resize item sprites to 256x256 (inventory icons, tool sprites)
 const ROOM_SIZE = 1920; // Room backgrounds fill the whole viewport — keep native 1920x1080.
                         // Downscaling these is upscaling on any desktop display, and they are
@@ -727,7 +727,7 @@ async function optimizeCutscenes() {
     // Calculate relative path to preserve directory structure
     // Normalize to lowercase for cross-platform compatibility (Windows creates mixed-case files)
     const relativePath = path.relative(cutscenesDir, inputPath);
-    const outputPath = normalizePathCase(path.join(OPTIMIZED_DIR, 'cutscenes', relativePath.replace(/\.jpeg$/i, '.png')));
+    const outputPath = normalizePathCase(path.join(OPTIMIZED_DIR, 'cutscenes', relativePath)).replace(/\.(png|jpe?g)$/, '.webp');
 
     // Ensure output subdirectory exists
     const outputDir = path.dirname(outputPath);
@@ -737,27 +737,21 @@ async function optimizeCutscenes() {
 
     const originalSize = fs.statSync(inputPath).size;
 
-    // Delete output file if it exists (handles case-sensitivity issues on Windows)
-    deleteIfExists(outputPath);
-
-    // Get image metadata to check dimensions
-    const metadata = await sharp(inputPath).metadata();
-
-    // If image is already larger than 1920x1080, keep it larger for panning/zooming
-    // Otherwise resize to 1920x1080 minimum
-    const shouldUpscale = metadata.width < CUTSCENE_WIDTH || metadata.height < CUTSCENE_HEIGHT;
-    const targetWidth = shouldUpscale ? CUTSCENE_WIDTH : metadata.width;
-    const targetHeight = shouldUpscale ? CUTSCENE_HEIGHT : metadata.height;
-
-    // Resize with high quality (or keep original size if larger)
-    await sharp(inputPath)
-      .resize(targetWidth, targetHeight, {
-        fit: shouldUpscale ? 'cover' : 'inside', // Cover if upscaling, inside if preserving larger size
-        position: 'centre',
-        withoutEnlargement: !shouldUpscale // Don't enlarge if already large enough
-      })
-      .png({ palette: false, quality: CUTSCENE_QUALITY, compressionLevel: 6 }) // High quality, moderate compression
-      .toFile(outputPath);
+    // WebP, not PNG: the title screen composites a whole season's layers before
+    // the player can tap Play, and as PNGs that was 6-10 MB. Lossy output is not
+    // bit-identical across platforms, so it goes through the source manifest
+    // (see JPEG_MANIFEST_PATH). Kept at the source size: CSS scales it to cover
+    // the screen, and enlarging here would only add bytes.
+    const manifestKey = jpegManifestKey(outputPath);
+    const settings = JSON.stringify({ webp: CUTSCENE_WEBP });
+    const sourceHash = sha256File(inputPath);
+    const entry = jpegManifest[manifestKey];
+    if (entry?.source === sourceHash && entry?.settings === settings && fs.existsSync(outputPath)) {
+      console.log(`  ⏭️  ${file}: unchanged, keeping the existing WebP`);
+      continue;
+    }
+    await sharp(inputPath).webp(CUTSCENE_WEBP).toFile(outputPath);
+    jpegManifest[manifestKey] = { source: sourceHash, settings };
 
     const optimizedSize = fs.statSync(outputPath).size;
     const savings = ((1 - optimizedSize / originalSize) * 100).toFixed(1);
@@ -1126,8 +1120,11 @@ async function optimizeUI() {
     deleteIfExists(outputPath);
 
     // UI sprites: Preserve original dimensions and aspect ratio
-    // Only compress - do NOT resize to avoid stretching artwork
-    await sharp(inputPath)
+    // Only compress - do NOT resize to avoid stretching artwork. The exceptions are
+    // the HUD buttons: square art shown at ~60px, which was 2 MB of the first load.
+    await (UI_HUD_BUTTONS.has(file)
+      ? sharp(inputPath).resize(UI_HUD_BUTTON_MAX, UI_HUD_BUTTON_MAX, { fit: 'inside', withoutEnlargement: true })
+      : sharp(inputPath))
       .png({ palette: false, quality: HIGH_QUALITY, compressionLevel: 6 })
       .toFile(outputPath);
 
@@ -1491,7 +1488,7 @@ function jpegOptions(quality) {
 const ROOM_JPEG_QUALITY = 92;
 
 /**
- * Source fingerprints of every JPEG the optimiser writes, committed so that a
+ * Source fingerprints of every JPEG and WebP the optimiser writes, committed so that a
  * JPEG is only re-encoded when its source art (or the encoder settings) change.
  *
  * Lossy encoding is not bit-identical across platforms: the same sharp version

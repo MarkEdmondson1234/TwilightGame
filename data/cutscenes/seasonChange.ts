@@ -53,7 +53,7 @@ export const springCutscene: CutsceneDefinition = {
         // house reads as distant; only a very gentle zoom (can't go below 1.0 without letterboxing,
         // since that's the native "cover" framing of the source art)
         {
-          image: 'cutscene_spring_background.png',
+          image: 'cutscene_spring_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -65,7 +65,7 @@ export const springCutscene: CutsceneDefinition = {
         },
         // Daffodil meadow foreground — sits above the background, zooms in slightly faster for parallax depth
         {
-          image: 'cutscene_spring_middleground.png',
+          image: 'cutscene_spring_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -77,7 +77,7 @@ export const springCutscene: CutsceneDefinition = {
         },
         // Blossom tree flush against the left edge — pans further left/off-canvas to open the view
         {
-          image: 'cutscene_spring_left.png',
+          image: 'cutscene_spring_left.webp',
           zIndex: 2,
           animation: {
             type: 'pan',
@@ -90,7 +90,7 @@ export const springCutscene: CutsceneDefinition = {
         },
         // Blossom tree flush against the right edge — pans further right/off-canvas to open the view
         {
-          image: 'cutscene_spring_right.png',
+          image: 'cutscene_spring_right.webp',
           zIndex: 3,
           animation: {
             type: 'pan',
@@ -124,7 +124,7 @@ export const springCutscene: CutsceneDefinition = {
       id: 'spring_village',
       backgroundLayers: [
         {
-          image: 'cutscene_spring_background.png',
+          image: 'cutscene_spring_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -136,7 +136,7 @@ export const springCutscene: CutsceneDefinition = {
         },
         // Continues the parallax zoom from scene 1
         {
-          image: 'cutscene_spring_middleground.png',
+          image: 'cutscene_spring_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -148,7 +148,7 @@ export const springCutscene: CutsceneDefinition = {
         },
         // Held static at the resting position it lands on at the end of slide 1's pan (translateX -20%)
         {
-          image: 'cutscene_spring_left.png',
+          image: 'cutscene_spring_left.webp',
           zIndex: 2,
           offsetX: -20,
           animation: {
@@ -158,7 +158,7 @@ export const springCutscene: CutsceneDefinition = {
         },
         // Held static at the resting position it lands on at the end of slide 1's pan (translateX +20%)
         {
-          image: 'cutscene_spring_right.png',
+          image: 'cutscene_spring_right.webp',
           zIndex: 3,
           offsetX: 20,
           animation: {
@@ -232,7 +232,7 @@ export const summerCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Meadow and cottage backdrop — gentle zoom, mirrors spring's background treatment
         {
-          image: 'cutscene_summer_background.png',
+          image: 'cutscene_summer_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -244,7 +244,7 @@ export const summerCutscene: CutsceneDefinition = {
         },
         // Fence post flush against the left edge — pans further left/off-canvas to open the view
         {
-          image: 'cutscene_summer_front_left.png',
+          image: 'cutscene_summer_front_left.webp',
           zIndex: 1,
           animation: {
             type: 'pan',
@@ -257,7 +257,7 @@ export const summerCutscene: CutsceneDefinition = {
         },
         // Fence post flush against the right edge — pans further right/off-canvas to open the view
         {
-          image: 'cutscene_summer_front_right.png',
+          image: 'cutscene_summer_front_right.webp',
           zIndex: 2,
           animation: {
             type: 'pan',
@@ -287,7 +287,7 @@ export const summerCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Continues the parallax zoom from scene 1
         {
-          image: 'cutscene_summer_background.png',
+          image: 'cutscene_summer_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -299,7 +299,7 @@ export const summerCutscene: CutsceneDefinition = {
         },
         // Held static at the resting position it lands on at the end of slide 1's pan (translateX -20%)
         {
-          image: 'cutscene_summer_front_left.png',
+          image: 'cutscene_summer_front_left.webp',
           zIndex: 1,
           offsetX: -20,
           animation: {
@@ -309,7 +309,7 @@ export const summerCutscene: CutsceneDefinition = {
         },
         // Held static at the resting position it lands on at the end of slide 1's pan (translateX +20%)
         {
-          image: 'cutscene_summer_front_right.png',
+          image: 'cutscene_summer_front_right.webp',
           zIndex: 2,
           offsetX: 20,
           animation: {
@@ -382,7 +382,7 @@ export const autumnCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Stays subtly in place — same gentle zoom pacing as spring/summer's background layer
         {
-          image: 'cutscene_autumn_background.png',
+          image: 'cutscene_autumn_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -394,7 +394,7 @@ export const autumnCutscene: CutsceneDefinition = {
         },
         // Zooms in faster than the background for parallax depth (mirrors spring's middleground)
         {
-          image: 'cutscene_autumn_middleground.png',
+          image: 'cutscene_autumn_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -407,7 +407,7 @@ export const autumnCutscene: CutsceneDefinition = {
         // Drifts left throughout, giving the sense of walking past it towards the mushroom house
         // NB: panTo: 'right' maps to negative translateX — see getPanOffset — so this drifts left
         {
-          image: 'cutscene_autumn_foreground.png',
+          image: 'cutscene_autumn_foreground.webp',
           zIndex: 2,
           animation: {
             type: 'pan',
@@ -441,7 +441,7 @@ export const autumnCutscene: CutsceneDefinition = {
       id: 'autumn_village',
       backgroundLayers: [
         {
-          image: 'cutscene_autumn_background.png',
+          image: 'cutscene_autumn_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -452,7 +452,7 @@ export const autumnCutscene: CutsceneDefinition = {
           },
         },
         {
-          image: 'cutscene_autumn_middleground.png',
+          image: 'cutscene_autumn_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -464,7 +464,7 @@ export const autumnCutscene: CutsceneDefinition = {
         },
         // Carries forward the -20% resting position from scene 1, then continues drifting left to -40%
         {
-          image: 'cutscene_autumn_foreground.png',
+          image: 'cutscene_autumn_foreground.webp',
           zIndex: 2,
           offsetX: -20,
           animation: {
@@ -547,7 +547,7 @@ export const winterCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Winter sky
         {
-          image: 'cutscene_winter_sky.png',
+          image: 'cutscene_winter_sky.webp',
           zIndex: 0,
           animation: {
             type: 'static',
@@ -556,7 +556,7 @@ export const winterCutscene: CutsceneDefinition = {
         },
         // Village rooftops — sits behind the hill layers, peeking out as they drift
         {
-          image: 'cutscene_winter_village.png',
+          image: 'cutscene_winter_village.webp',
           zIndex: 1,
           animation: {
             type: 'static',
@@ -565,7 +565,7 @@ export const winterCutscene: CutsceneDefinition = {
         },
         // Distant snowy background — zooms in (hill draws closer) while drifting down/left to reveal more village
         {
-          image: 'cutscene_winter_background.png',
+          image: 'cutscene_winter_background.webp',
           zIndex: 2,
           animation: {
             type: 'pan-and-zoom',
@@ -579,7 +579,7 @@ export const winterCutscene: CutsceneDefinition = {
         },
         // Snowy foreground — closest layer, same zoom-in + down/left drift
         {
-          image: 'cutscene_winter_foreground.png',
+          image: 'cutscene_winter_foreground.webp',
           zIndex: 3,
           animation: {
             type: 'pan-and-zoom',
@@ -614,7 +614,7 @@ export const winterCutscene: CutsceneDefinition = {
       id: 'winter_village',
       backgroundLayers: [
         {
-          image: 'cutscene_winter_sky.png',
+          image: 'cutscene_winter_sky.webp',
           zIndex: 0,
           animation: {
             type: 'static',
@@ -622,7 +622,7 @@ export const winterCutscene: CutsceneDefinition = {
           },
         },
         {
-          image: 'cutscene_winter_village.png',
+          image: 'cutscene_winter_village.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -636,7 +636,7 @@ export const winterCutscene: CutsceneDefinition = {
         // of slide 1's zoom + down/left drift (scale 1.1, translate(-5%, 5%)), so the hill still
         // partially obscures the village here rather than sitting behind it
         {
-          image: 'cutscene_winter_background.png',
+          image: 'cutscene_winter_background.webp',
           zIndex: 2,
           offsetX: -5,
           offsetY: 5,
@@ -651,7 +651,7 @@ export const winterCutscene: CutsceneDefinition = {
         // slide 1's zoom + down/left drift (scale 1.12, translate(-6%, 6%)), so the village
         // still reads as partially obscured by the hill here
         {
-          image: 'cutscene_winter_foreground.png',
+          image: 'cutscene_winter_foreground.webp',
           zIndex: 3,
           offsetX: -6,
           offsetY: 6,

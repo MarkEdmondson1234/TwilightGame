@@ -24,7 +24,8 @@ vi.mock('../utils/characterSprites', () => ({
   DEFAULT_CHARACTER: {},
   generateCharacterSprites: () => ({}),
 }));
-import { CrateTrailGame, crateTrailDefinition } from '../minigames/crate-trail/definition';
+import { crateTrailDefinition } from '../minigames/crate-trail/definition';
+import { CrateTrailGame } from '../minigames/crate-trail/CrateTrailGame';
 import { SlidingCratePuzzleGame } from '../minigames/sliding-crate-puzzle/SlidingCratePuzzleGame';
 import { eventBus, GameEvent } from '../utils/EventBus';
 const solution = ['ArrowUp', 'ArrowUp', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowDown'];

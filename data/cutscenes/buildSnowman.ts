@@ -32,17 +32,17 @@ export const buildSnowmanCutscene: CutsceneDefinition = {
       id: 'build_snowman_scene',
       backgroundLayers: [
         {
-          image: 'cutscene_winter_sky.png',
+          image: 'cutscene_winter_sky.webp',
           zIndex: 0,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_village.png',
+          image: 'cutscene_winter_village.webp',
           zIndex: 1,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_background.png',
+          image: 'cutscene_winter_background.webp',
           zIndex: 2,
           animation: {
             type: 'zoom',
@@ -55,7 +55,7 @@ export const buildSnowmanCutscene: CutsceneDefinition = {
         // Pinned at winter's own resting frame — see seasonChange.ts's winterCutscene
         // scene 2 and seasonalEvents.ts's yule_gathering, which both settle here
         {
-          image: 'cutscene_winter_foreground.png',
+          image: 'cutscene_winter_foreground.webp',
           zIndex: 3,
           offsetX: -6,
           animation: {

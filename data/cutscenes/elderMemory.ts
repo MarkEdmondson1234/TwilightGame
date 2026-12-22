@@ -31,7 +31,7 @@ export const elderMemoryCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Sky - simple pan
         {
-          image: 'summer_sky_cutscene.png',
+          image: 'summer_sky_cutscene.webp',
           zIndex: 0,
           animation: {
             type: 'pan',
@@ -56,7 +56,7 @@ export const elderMemoryCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Sky
         {
-          image: 'summer_sky_cutscene.png',
+          image: 'summer_sky_cutscene.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -68,7 +68,7 @@ export const elderMemoryCutscene: CutsceneDefinition = {
         },
         // Cherry tree - foreground (solid)
         {
-          image: 'summer_just_cherry.PNG',
+          image: 'summer_just_cherry.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -104,7 +104,7 @@ export const elderMemoryCutscene: CutsceneDefinition = {
       backgroundLayers: [
         // Sky - zoom out
         {
-          image: 'summer_sky_cutscene.png',
+          image: 'summer_sky_cutscene.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -116,7 +116,7 @@ export const elderMemoryCutscene: CutsceneDefinition = {
         },
         // Hills in distance (solid)
         {
-          image: 'summer_just_hills.PNG',
+          image: 'summer_just_hills.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',

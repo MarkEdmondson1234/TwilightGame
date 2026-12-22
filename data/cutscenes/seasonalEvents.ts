@@ -62,7 +62,7 @@ export const maydayCutscene: CutsceneDefinition = {
       id: 'mayday_greeting',
       backgroundLayers: [
         {
-          image: 'cutscene_spring_background.png',
+          image: 'cutscene_spring_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -73,7 +73,7 @@ export const maydayCutscene: CutsceneDefinition = {
           },
         },
         {
-          image: 'cutscene_spring_middleground.png',
+          image: 'cutscene_spring_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -86,13 +86,13 @@ export const maydayCutscene: CutsceneDefinition = {
         // Pinned at spring's own scene-2 resting offset — the establishing pan has already
         // happened, so the tree reads as settled rather than mid-reveal
         {
-          image: 'cutscene_spring_left.png',
+          image: 'cutscene_spring_left.webp',
           zIndex: 2,
           offsetX: -20,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_spring_right.png',
+          image: 'cutscene_spring_right.webp',
           zIndex: 3,
           offsetX: 20,
           animation: { type: 'static', duration: 0 },
@@ -147,7 +147,7 @@ export const summerSolsticeCutscene: CutsceneDefinition = {
       id: 'solstice_greeting',
       backgroundLayers: [
         {
-          image: 'cutscene_summer_background.png',
+          image: 'cutscene_summer_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -159,13 +159,13 @@ export const summerSolsticeCutscene: CutsceneDefinition = {
         },
         // Pinned at summer's own scene-2 resting offset — see mayday_greeting above
         {
-          image: 'cutscene_summer_front_left.png',
+          image: 'cutscene_summer_front_left.webp',
           zIndex: 1,
           offsetX: -20,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_summer_front_right.png',
+          image: 'cutscene_summer_front_right.webp',
           zIndex: 2,
           offsetX: 20,
           animation: { type: 'static', duration: 0 },
@@ -220,7 +220,7 @@ export const harvestFestivalCutscene: CutsceneDefinition = {
       id: 'harvest_greeting',
       backgroundLayers: [
         {
-          image: 'cutscene_autumn_background.png',
+          image: 'cutscene_autumn_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -231,7 +231,7 @@ export const harvestFestivalCutscene: CutsceneDefinition = {
           },
         },
         {
-          image: 'cutscene_autumn_middleground.png',
+          image: 'cutscene_autumn_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -245,7 +245,7 @@ export const harvestFestivalCutscene: CutsceneDefinition = {
         // end of its two-scene leftward pan — the reveal (and the walk to the mushroom house)
         // has already happened
         {
-          image: 'cutscene_autumn_foreground.png',
+          image: 'cutscene_autumn_foreground.webp',
           zIndex: 2,
           offsetX: -40,
           animation: { type: 'static', duration: 0 },
@@ -301,17 +301,17 @@ export const yuleCutscene: CutsceneDefinition = {
       soundEffect: 'sfx_yule_bells',
       backgroundLayers: [
         {
-          image: 'cutscene_winter_sky.png',
+          image: 'cutscene_winter_sky.webp',
           zIndex: 0,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_village.png',
+          image: 'cutscene_winter_village.webp',
           zIndex: 1,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_background.png',
+          image: 'cutscene_winter_background.webp',
           zIndex: 2,
           animation: {
             type: 'zoom',
@@ -325,7 +325,7 @@ export const yuleCutscene: CutsceneDefinition = {
         // zero-duration zoom-hold — the reveal has already happened, so the foreground reads
         // as settled rather than mid-pan
         {
-          image: 'cutscene_winter_foreground.png',
+          image: 'cutscene_winter_foreground.webp',
           zIndex: 3,
           offsetX: -6,
           animation: {
@@ -395,7 +395,7 @@ export const harvestFeastCutscene: CutsceneDefinition = {
       id: 'harvest_feast_morning',
       backgroundLayers: [
         {
-          image: 'cutscene_autumn_background.png',
+          image: 'cutscene_autumn_background.webp',
           zIndex: 0,
           animation: {
             type: 'zoom',
@@ -406,7 +406,7 @@ export const harvestFeastCutscene: CutsceneDefinition = {
           },
         },
         {
-          image: 'cutscene_autumn_middleground.png',
+          image: 'cutscene_autumn_middleground.webp',
           zIndex: 1,
           animation: {
             type: 'zoom',
@@ -474,12 +474,12 @@ export const harvestFeastCatchupCutscene: CutsceneDefinition = {
       id: 'harvest_feast_catchup',
       backgroundLayers: [
         {
-          image: 'cutscene_autumn_background.png',
+          image: 'cutscene_autumn_background.webp',
           zIndex: 0,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_autumn_middleground.png',
+          image: 'cutscene_autumn_middleground.webp',
           zIndex: 1,
           animation: { type: 'static', duration: 0 },
         },
@@ -541,12 +541,12 @@ export const harvestFeastGatheringCutscene: CutsceneDefinition = {
       id: 'harvest_feast_gathering',
       backgroundLayers: [
         {
-          image: 'cutscene_autumn_background.png',
+          image: 'cutscene_autumn_background.webp',
           zIndex: 0,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_autumn_middleground.png',
+          image: 'cutscene_autumn_middleground.webp',
           zIndex: 1,
           animation: { type: 'static', duration: 0 },
         },
@@ -597,12 +597,12 @@ function makeHarvestFeastClosingCutscene(tier: 1 | 2 | 3): CutsceneDefinition {
         id: `harvest_feast_closing_tier${tier}`,
         backgroundLayers: [
           {
-            image: 'cutscene_autumn_background.png',
+            image: 'cutscene_autumn_background.webp',
             zIndex: 0,
             animation: { type: 'static', duration: 0 },
           },
           {
-            image: 'cutscene_autumn_middleground.png',
+            image: 'cutscene_autumn_middleground.webp',
             zIndex: 1,
             animation: { type: 'static', duration: 0 },
           },
@@ -656,17 +656,17 @@ export const yuleCelebrationOpeningCutscene: CutsceneDefinition = {
       id: 'yule_gathering',
       backgroundLayers: [
         {
-          image: 'cutscene_winter_sky.png',
+          image: 'cutscene_winter_sky.webp',
           zIndex: 0,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_village.png',
+          image: 'cutscene_winter_village.webp',
           zIndex: 1,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_background.png',
+          image: 'cutscene_winter_background.webp',
           zIndex: 2,
           animation: {
             type: 'zoom',
@@ -678,7 +678,7 @@ export const yuleCelebrationOpeningCutscene: CutsceneDefinition = {
         },
         // Pinned at winter's own scene-2 resting frame — see yule_greeting above
         {
-          image: 'cutscene_winter_foreground.png',
+          image: 'cutscene_winter_foreground.webp',
           zIndex: 3,
           offsetX: -6,
           animation: {
@@ -734,12 +734,12 @@ export const yuleCatchupCutscene: CutsceneDefinition = {
       id: 'yule_catchup',
       backgroundLayers: [
         {
-          image: 'cutscene_winter_sky.png',
+          image: 'cutscene_winter_sky.webp',
           zIndex: 0,
           animation: { type: 'static', duration: 0 },
         },
         {
-          image: 'cutscene_winter_village.png',
+          image: 'cutscene_winter_village.webp',
           zIndex: 1,
           animation: { type: 'static', duration: 0 },
         },

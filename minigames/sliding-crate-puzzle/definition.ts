@@ -8,7 +8,11 @@
  */
 
 import type { MiniGameDefinition } from '../types';
-import { SlidingCratePuzzleGame } from './SlidingCratePuzzleGame';
+import { lazyMiniGame } from '../lazyMiniGame';
+
+const SlidingCratePuzzleGame = lazyMiniGame(() =>
+  import('./SlidingCratePuzzleGame').then((m) => m.SlidingCratePuzzleGame)
+);
 
 export const slidingCratePuzzleDefinition: MiniGameDefinition = {
   id: 'sliding-crate-puzzle',

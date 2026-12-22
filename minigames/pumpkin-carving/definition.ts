@@ -8,7 +8,11 @@
  */
 
 import type { MiniGameDefinition } from '../types';
-import { PumpkinCarvingGame } from './PumpkinCarvingGame';
+import { lazyMiniGame } from '../lazyMiniGame';
+
+const PumpkinCarvingGame = lazyMiniGame(() =>
+  import('./PumpkinCarvingGame').then((m) => m.PumpkinCarvingGame)
+);
 
 export const pumpkinCarvingDefinition: MiniGameDefinition = {
   id: 'pumpkin-carving',
