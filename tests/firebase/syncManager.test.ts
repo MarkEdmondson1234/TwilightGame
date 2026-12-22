@@ -153,38 +153,3 @@ describe('SyncMetadata', () => {
     expect(mockSyncMeta).toHaveProperty('version');
   });
 });
-
-describe('Sync Conflict Resolution', () => {
-  it('should prefer cloud when cloud timestamp is newer', () => {
-    const localTimestamp = 1000;
-    const cloudTimestamp = 2000;
-
-    const shouldDownload = cloudTimestamp > localTimestamp;
-    const shouldUpload = localTimestamp > cloudTimestamp;
-
-    expect(shouldDownload).toBe(true);
-    expect(shouldUpload).toBe(false);
-  });
-
-  it('should prefer local when local timestamp is newer', () => {
-    const localTimestamp = 2000;
-    const cloudTimestamp = 1000;
-
-    const shouldDownload = cloudTimestamp > localTimestamp;
-    const shouldUpload = localTimestamp > cloudTimestamp;
-
-    expect(shouldDownload).toBe(false);
-    expect(shouldUpload).toBe(true);
-  });
-
-  it('should do nothing when timestamps are equal', () => {
-    const localTimestamp = 1000;
-    const cloudTimestamp = 1000;
-
-    const shouldDownload = cloudTimestamp > localTimestamp;
-    const shouldUpload = localTimestamp > cloudTimestamp;
-
-    expect(shouldDownload).toBe(false);
-    expect(shouldUpload).toBe(false);
-  });
-});

@@ -107,6 +107,8 @@ export enum GameEvent {
 
   // Save events
   LOCAL_SAVE_FLUSHED = 'save:local_flushed',
+  /** Quest flags, fruit trees or mini-game progress changed — see utils/localProgress.ts */
+  LOCAL_PROGRESS_SAVED = 'save:local_progress',
   CLOUD_SYNC_STARTED = 'save:cloud_sync_started',
   CLOUD_SYNC_COMPLETED = 'save:cloud_sync_completed',
 
@@ -306,6 +308,7 @@ export interface EventPayloads {
   [GameEvent.LOCAL_SAVE_FLUSHED]: {
     timestamp: number;
   };
+  [GameEvent.LOCAL_PROGRESS_SAVED]: Record<string, never>;
   [GameEvent.CLOUD_SYNC_STARTED]: Record<string, never>;
   [GameEvent.CLOUD_SYNC_COMPLETED]: {
     success: boolean;

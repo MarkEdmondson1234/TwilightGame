@@ -15,6 +15,7 @@ import { gameState } from '../GameState';
 import { friendshipManager } from '../utils/FriendshipManager';
 import { TimeManager } from '../utils/TimeManager';
 import { getItem } from '../data/items';
+import { removeProgress, writeProgress } from '../utils/localProgress';
 
 const STORAGE_PREFIX = 'twilight_minigame_';
 
@@ -175,7 +176,7 @@ class MiniGameManagerClass {
   /** Save progress for a mini-game. */
   saveProgress<T>(gameId: string, data: T): void {
     try {
-      localStorage.setItem(`${STORAGE_PREFIX}${gameId}`, JSON.stringify(data));
+      writeProgress(`${STORAGE_PREFIX}${gameId}`, JSON.stringify(data));
     } catch (error) {
       console.error(`[MiniGameManager] Failed to save progress for ${gameId}:`, error);
     }
@@ -183,7 +184,7 @@ class MiniGameManagerClass {
 
   /** Clear saved progress for a mini-game. */
   clearProgress(gameId: string): void {
-    localStorage.removeItem(`${STORAGE_PREFIX}${gameId}`);
+    removeProgress(`${STORAGE_PREFIX}${gameId}`);
   }
 }
 

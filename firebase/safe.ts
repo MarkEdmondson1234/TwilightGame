@@ -13,6 +13,7 @@ import type { VillageNewsResult } from '../utils/villageNews';
 // Re-export types that don't need the package at runtime
 export type { AuthState } from './authService';
 import type { AuthState } from './authService';
+import type { SaveConflictInfo } from './syncManager';
 import type { FarmPlot, PlacedItem } from '../types';
 import type { SharedConversationSummary, SharedWorldEvent, SaveSlot } from './types';
 import type { SharedPlotDoc } from './communityGardenService';
@@ -79,7 +80,9 @@ export interface SyncState {
   lastSyncTime: number | null;
   pendingChanges: boolean;
   error: string | null;
+  conflict: SaveConflictInfo | null;
 }
+export type { SaveConflictInfo };
 
 /** Stub syncManager when Firebase is not available */
 const stubSyncManager = {
@@ -91,9 +94,17 @@ const stubSyncManager = {
     lastSyncTime: null,
     pendingChanges: false,
     error: null,
+    conflict: null,
   }),
+  resolveConflict: async (_keep: 'cloud' | 'local') => {},
   onStateChange: (cb: (state: SyncState) => void) => {
-    cb({ status: 'offline', lastSyncTime: null, pendingChanges: false, error: null });
+    cb({
+      status: 'offline',
+      lastSyncTime: null,
+      pendingChanges: false,
+      error: null,
+      conflict: null,
+    });
     return () => {};
   },
   markPendingChanges: () => {},

@@ -37,11 +37,13 @@ import {
   type StatsSaveData,
   type DecorationSaveData,
   type ConversationsSaveData,
+  type SyncMetadata,
   FIRESTORE_PATHS,
   SAVE_DATA_DOCS,
 } from './types';
 import { getAllConversationData, restoreConversationData } from '../services/aiChatHistory';
 import { debugLog } from '../utils/debugLog';
+import { collectProgress, type ProgressBundle } from '../utils/localProgress';
 
 // ============================================
 // Constants
@@ -129,9 +131,15 @@ class CloudSaveService {
   }
 
   /**
-   * Save game state to a slot
+   * Save game state to a slot. `syncMeta` goes in the same batch, so other
+   * devices can never see a new save without its new version.
    */
-  async saveGame(slotId: string, state: GameState, playTimeSeconds: number): Promise<void> {
+  async saveGame(
+    slotId: string,
+    state: GameState,
+    playTimeSeconds: number,
+    syncMeta?: Omit<SyncMetadata, 'lastCloudSave'>
+  ): Promise<void> {
     this.ensureAuthenticated();
 
     const userId = authService.getUserId()!;
@@ -239,6 +247,7 @@ class CloudSaveService {
       cutscenes: state.cutscenes,
       harvestFeast: state.harvestFeast,
       yule: state.yule,
+      localProgress: collectProgress(),
     };
     batch.set(
       doc(db, FIRESTORE_PATHS.saveData(userId, slotId, 'world')),
@@ -289,6 +298,14 @@ class CloudSaveService {
       );
     }
 
+    if (syncMeta) {
+      batch.set(
+        doc(db, FIRESTORE_PATHS.syncMeta(userId)),
+        { ...syncMeta, lastCloudSave: serverTimestamp() },
+        { merge: true }
+      );
+    }
+
     // Commit all writes atomically
     await batch.commit();
     debugLog('CloudSave', `Saved to slot ${slotId} successfully`);
@@ -297,7 +314,7 @@ class CloudSaveService {
   /**
    * Load game state from a slot
    */
-  async loadGame(slotId: string): Promise<GameState> {
+  async loadGame(slotId: string): Promise<{ state: GameState; progress?: ProgressBundle }> {
     this.ensureAuthenticated();
 
     const userId = authService.getUserId()!;
@@ -431,7 +448,7 @@ class CloudSaveService {
     };
 
     debugLog('CloudSave', `Loaded from slot ${slotId} successfully`);
-    return gameState;
+    return { state: gameState, progress: world?.localProgress };
   }
 
   /**

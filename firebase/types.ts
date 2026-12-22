@@ -122,6 +122,11 @@ export interface WorldSaveData {
   deskContents: DeskContents[];
   forageCooldowns: Record<string, number>;
   appliedWallpapers?: Record<string, string>;
+  /**
+   * Quests, fruit trees and mini-games (utils/localProgress.ts). Lives here
+   * because a document type of its own is rejected until the rules are deployed.
+   */
+  localProgress?: Record<string, string>;
   cutscenes: {
     completed: string[];
     lastSeasonTriggered?: string;

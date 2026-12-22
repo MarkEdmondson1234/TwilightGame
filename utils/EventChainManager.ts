@@ -3,7 +3,7 @@
  *
  * Loads YAML event chains, tracks player progress through them,
  * publishes global events at each stage, and injects dialogue into NPCs.
- * Chain progress is saved to localStorage and synced via Firebase.
+ * Chain progress is saved to localStorage and included in the cloud save (localProgress.ts).
  *
  * Extended features:
  * - TypeScript handler execution on stage entry
@@ -26,6 +26,7 @@ import { loadAllEventChains } from './eventChainLoader';
 import { globalEventManager } from './GlobalEventManager';
 import { eventBus, GameEvent } from './EventBus';
 import { debugLog } from './debugLog';
+import { writeProgress } from './localProgress';
 import { TimeManager, Season } from './TimeManager';
 import { handlerRegistry } from './EventChainHandlers';
 import { inventoryManager } from './inventoryManager';
@@ -555,7 +556,7 @@ class EventChainManager {
       for (const [id, p] of this.progress) {
         data[id] = p;
       }
-      localStorage.setItem('twilight_event_chains', JSON.stringify(data));
+      writeProgress('twilight_event_chains', JSON.stringify(data));
     } catch (err) {
       console.warn(`${LOG_PREFIX} Failed to save progress:`, err);
     }

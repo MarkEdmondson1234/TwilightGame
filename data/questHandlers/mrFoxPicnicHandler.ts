@@ -14,6 +14,7 @@ import { eventBus, GameEvent } from '../../utils/EventBus';
 import { gameState } from '../../GameState';
 import { itemAssets } from '../../assets';
 import { debugLog } from '../../utils/debugLog';
+import { writeProgress } from '../../utils/localProgress';
 
 // ============================================================================
 // Constants
@@ -101,7 +102,7 @@ export function hasDeclinedPicnicOffer(): boolean {
 
 export function markPicnicOfferDeclined(): void {
   try {
-    localStorage.setItem(DECLINED_OFFER_KEY, '1');
+    writeProgress(DECLINED_OFFER_KEY, '1');
     debugLog('MrFoxPicnic', 'Offer permanently declined');
   } catch {
     // localStorage not available — ignore

@@ -65,6 +65,8 @@ import { useDpadHidden } from './utils/dpadPreference';
 import { useHomeScreenTip } from './hooks/useHomeScreenTip';
 import { useSaveReminder } from './hooks/useSaveReminder';
 import SaveReminder from './components/SaveReminder';
+import SaveConflict from './components/SaveConflict';
+import { startPlayTracking } from './utils/playActivity';
 import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
 import { getPortraitSprite } from './utils/portraitSprites';
@@ -1109,6 +1111,7 @@ const App: React.FC = () => {
     // Continuing a saved game goes straight back in: one tap, no opening scene.
     const isResuming = gameState.hasSelectedCharacter();
     markTitleExit(isResuming ? 'continue' : 'new');
+    startPlayTracking();
     if (isResuming) {
       gameState.setLastSeasonTriggered(cutsceneManager.skipSeasonCutscene());
       loadingCutsceneDoneRef.current = true;
@@ -2345,6 +2348,8 @@ const App: React.FC = () => {
     saveReminder.showing ||
     villageNews.showing;
 
+  // Over the title as well as the world, but never in the middle of a fight or a conversation.
+  const saveConflict = (showSplashScreen || (isInWorld && !isUIActive)) && <SaveConflict />;
   const splashOverlay = showSplashScreen ? (
     <SplashScreen
       onPlay={handlePlay}
@@ -3557,6 +3562,7 @@ const App: React.FC = () => {
         />
       )}
       {splashOverlay}
+      {saveConflict}
     </div>
   );
 };
