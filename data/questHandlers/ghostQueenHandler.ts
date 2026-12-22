@@ -13,6 +13,7 @@ import { eventChainManager } from '../../utils/EventChainManager';
 import { inventoryManager } from '../../utils/inventoryManager';
 import { friendshipManager } from '../../utils/FriendshipManager';
 import { debugLog } from '../../utils/debugLog';
+import { writeProgress } from '../../utils/localProgress';
 
 // ============================================================================
 // Constants
@@ -81,7 +82,7 @@ export function hasMetGhost(): boolean {
 
 export function setHasMetGhost(): void {
   try {
-    localStorage.setItem(HAS_MET_GHOST_KEY, '1');
+    writeProgress(HAS_MET_GHOST_KEY, '1');
     debugLog('GhostQueen', 'hasMetGhost flag set');
   } catch {
     // localStorage not available — ignore
@@ -106,7 +107,7 @@ export function wasRudeToGhost(): boolean {
 
 export function setWasRudeToGhost(): void {
   try {
-    localStorage.setItem(WAS_RUDE_KEY, '1');
+    writeProgress(WAS_RUDE_KEY, '1');
     debugLog('GhostQueen', 'wasRudeToGhost flag set');
   } catch {
     // localStorage not available — ignore

@@ -62,6 +62,12 @@ You get **3 save slots** with your account. Each slot can hold a different chara
 - **Cloud sync**: Click the cloud icon in Settings to sync to the cloud
 - **Load from cloud**: Your latest cloud save loads when you sign in on a new device
 
+### Playing on Two Devices
+
+Open the game on another device and it loads your newest save, then restarts once.
+
+If you played on both before they could sync, the game asks **"Which game do you want to keep?"** Pick the one you want carefully: the other one is lost.
+
 ### Migrating Local Saves
 
 If you've been playing as a guest and create an account:
@@ -108,6 +114,7 @@ When you sync, almost everything is saved:
 - **Cooking** — Unlocked recipes and cooking progress
 - **Friendships** — NPC friendship levels and history
 - **Quests** — Active and completed quest chains
+- **Fruit trees and mini-games** — How your trees are doing, and mini-game progress
 - **NPC Conversations** — AI chat history, memories, and core memories (so NPCs remember you across devices!)
 - **World state** — Weather, placed items, forage cooldowns
 - **Stats** — Gold, stamina, potion effects, play time

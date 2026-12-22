@@ -6,16 +6,18 @@ import { startDiagnosticOperation } from '../utils/sessionDiagnostics';
  *
  * Strategy:
  * - localStorage: Primary for speed, always available, immediate saves
- * - Firestore: Cloud backup, sync on login/logout/periodic, canonical on conflicts
+ * - Firestore: Cloud backup, sync on login/logout/periodic
+ * - A device never uploads over a save another device made. If both were
+ *   played, the player chooses (SyncState.conflict, components/SaveConflict.tsx)
  *
  * Sync triggers:
- * - On login: Compare timestamps, download newer cloud save or upload local
+ * - On login: syncDecision.ts decides whether to upload, download or ask
  * - On logout: Final backup to cloud
  * - Periodic: Every 5 minutes while playing (if signed in)
  * - Manual: User-triggered save to cloud
  */
 
-import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { doc, getDoc, onSnapshot } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
 import { cloudSaveService } from './cloudSaveService';
@@ -25,6 +27,13 @@ import { FIRESTORE_PATHS, type SyncMetadata } from './types';
 import { eventBus, GameEvent } from '../utils/EventBus';
 import { reportError, reportMessageOnce } from '../utils/errorReporting';
 import { debugLog } from '../utils/debugLog';
+import { hasUnsyncedPlay, setUnsyncedPlay } from '../utils/playActivity';
+import {
+  clearProgressForNewAccount,
+  markProgressExchanged,
+  restoreProgress,
+} from '../utils/localProgress';
+import { decideSignInSync, LOCAL_SAVE_OWNER_SIGNED_OUT } from './syncDecision';
 
 // ============================================
 // Constants
@@ -43,14 +52,13 @@ const DEFAULT_SLOT = 'slot_1';
  * previous player's inventory and garden over your own cloud save.
  */
 const LOCAL_SAVE_OWNER_KEY = 'twilight_last_save_owner';
-export const LOCAL_SAVE_OWNER_SIGNED_OUT = 'local';
 
 /**
- * The cloud save this device last loaded, as `<uid>:<lastCloudSync>`. Cloud
- * times come from the uploading device's clock; if that runs fast, the save we
- * have just loaded still looks "newer than local" on the next start.
+ * The cloud save this device last uploaded or loaded, as `<uid>:<version>`.
+ * The version is SyncMetadata.lastCloudSync: compared only for equality, never
+ * against this device's clock.
  */
-const APPLIED_CLOUD_SAVE_KEY = 'twilight_applied_cloud_save';
+const SYNCED_SAVE_KEY = 'twilight_applied_cloud_save';
 /** The cloud save this tab last reloaded for. One reload each, whatever goes wrong. */
 const RELOADED_FOR_KEY = 'twilight_reloaded_for_cloud_save';
 
@@ -75,47 +83,13 @@ export interface SyncState {
   lastSyncTime: number | null;
   pendingChanges: boolean;
   error: string | null;
+  /** Another device saved this game too, and only the player can say which to keep. */
+  conflict: SaveConflictInfo | null;
 }
 
-export type SignInSyncDecision =
-  | 'upload'
-  | 'download'
-  | 'in-sync'
-  /** Local save is someone else's (or signed-out play) and a cloud save exists */
-  | 'download-foreign'
-  /** Local save is another account's and this account has nothing in the cloud */
-  | 'reset-foreign';
-
-/**
- * What to do with the local save when an account signs in. Pure, so the
- * shared-laptop cases can be pinned by tests/localSaveOwner.test.ts.
- *
- * The timestamp race only means anything when the local save is this
- * account's own. Anyone else's game — another account's, or a signed-out
- * session's — never wins on age: the cloud does, or, for a brand-new account,
- * an empty game does. A signed-out session with no cloud save to protect is
- * the one "adopt it" case: that is offline play being signed up to keep.
- */
-export function decideSignInSync(input: {
-  uid: string;
-  localOwner: string | null;
-  localTimestamp: number;
-  cloudTimestamp: number;
-  /** This exact cloud save is already loaded here, so local can only be ahead of it. */
-  cloudAlreadyApplied?: boolean;
-}): SignInSyncDecision {
-  const { uid, localOwner, localTimestamp, cloudTimestamp, cloudAlreadyApplied } = input;
-  const own = localOwner === null || localOwner === uid;
-  if (!own) {
-    if (cloudTimestamp > 0) return 'download-foreign';
-    if (localOwner === LOCAL_SAVE_OWNER_SIGNED_OUT)
-      return localTimestamp > 0 ? 'upload' : 'in-sync';
-    return localTimestamp > 0 ? 'reset-foreign' : 'in-sync';
-  }
-  if (cloudAlreadyApplied && localTimestamp > 0) return 'upload';
-  if (localTimestamp > cloudTimestamp) return 'upload';
-  if (cloudTimestamp > localTimestamp) return 'download';
-  return 'in-sync';
+export interface SaveConflictInfo {
+  /** When the other device saved (its clock) */
+  cloudSavedAt: number;
 }
 
 // ============================================
@@ -129,10 +103,17 @@ class SyncManager {
     lastSyncTime: null,
     pendingChanges: false,
     error: null,
+    conflict: null,
   };
   private listeners: Set<(state: SyncState) => void> = new Set();
   /** The page is reloading onto another save; what is in memory must not be uploaded. */
   private reloading = false;
+  /** The account whose local and cloud saves have been compared. No uploads before that. */
+  private reconciledUid: string | null = null;
+  private reconciling = false;
+  /** Latest version known to be in the cloud. */
+  private cloudVersion = 0;
+  private stopWatchingCloud: (() => void) | null = null;
 
   /**
    * Initialize sync manager
@@ -149,6 +130,10 @@ class SyncManager {
         // is nobody's: whatever is played signed out must not be mistaken
         // for this account's progress when they next sign in.
         this.stopPeriodicSync();
+        this.stopWatchingCloud?.();
+        this.stopWatchingCloud = null;
+        this.reconciledUid = null;
+        this.updateState({ conflict: null });
         this.setLocalSaveOwner(LOCAL_SAVE_OWNER_SIGNED_OUT);
       }
     });
@@ -156,17 +141,31 @@ class SyncManager {
     // Mark pending changes whenever local state is saved, and stamp whose
     // game it is.
     eventBus.on(GameEvent.LOCAL_SAVE_FLUSHED, () => {
-      this.markPendingChanges();
-      // Until Firebase has restored the session, "no user" is not "signed out":
-      // stamping it so made a player's own unsynced game look like a stranger's.
+      if (hasUnsyncedPlay()) this.markPendingChanges();
+      // Until Firebase has restored the session, "no user" is not "signed out";
+      // and until the sign-in check is done, the game here may be someone else's.
+      // Tagging it either way early uploads or discards the wrong player's game.
       if (authService.getState().isLoading) return;
-      this.setLocalSaveOwner(authService.getUserId() ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
+      const uid = authService.getUserId();
+      if (uid && this.reconciledUid !== uid) return;
+      this.setLocalSaveOwner(uid ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
     });
+
+    eventBus.on(GameEvent.LOCAL_PROGRESS_SAVED, () => {
+      if (hasUnsyncedPlay()) this.markPendingChanges();
+    });
+
+    // A sign-in check that failed for want of a connection should not wait five minutes.
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        if (authService.isAuthenticated()) void this.onSignIn();
+      });
+    }
 
     // Best-effort cloud save when page is hidden (tab switch, close, navigate away)
     if (typeof document !== 'undefined') {
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden' && this.state.pendingChanges) {
+        if (document.visibilityState === 'hidden' && hasUnsyncedPlay()) {
           this.attemptExitSave();
         }
       });
@@ -176,52 +175,49 @@ class SyncManager {
   }
 
   /**
-   * Handle user sign in - compare and sync saves
+   * Handle user sign in - compare and sync saves. Runs once per account; again
+   * only if it failed, in which case nothing is uploaded in the meantime.
    */
   private async onSignIn(): Promise<void> {
+    const uid = authService.getUserId();
+    if (!uid || this.reconciling || this.reloading || this.reconciledUid === uid) return;
+    this.reconciling = true;
     debugLog('SyncManager', 'User signed in, checking for sync...');
 
     try {
       this.updateState({ status: 'syncing' });
 
-      // Get local save timestamp
-      const localTimestamp = this.getLocalSaveTimestamp();
-
-      // Get cloud save timestamp
       const cloudMeta = await this.getCloudSyncMeta();
-      const cloudTimestamp = cloudMeta?.lastCloudSync || 0;
-
-      debugLog(
-        'SyncManager',
-        'Local timestamp:',
-        localTimestamp,
-        'Cloud timestamp:',
-        cloudTimestamp
-      );
+      this.cloudVersion = cloudMeta?.lastCloudSync ?? 0;
+      const localOwner = this.getLocalSaveOwner();
 
       const decision = decideSignInSync({
-        uid: authService.getUserId() ?? '',
-        localOwner: this.getLocalSaveOwner(),
-        localTimestamp,
-        cloudTimestamp,
-        cloudAlreadyApplied:
-          localStorage.getItem(APPLIED_CLOUD_SAVE_KEY) === this.cloudSaveKey(cloudTimestamp),
+        uid,
+        localOwner,
+        hasLocalSave: gameState.hasSelectedCharacter(),
+        cloudVersion: this.cloudVersion,
+        cloudFromThisDevice: cloudMeta?.deviceId === getDeviceId(),
+        syncedVersion: this.getSyncedVersion(uid),
+        unsyncedPlay: hasUnsyncedPlay(),
+        localTimestamp: this.getLocalSaveTimestamp(),
       });
+      debugLog('SyncManager', 'Sign-in sync decision:', decision);
 
       if (decision === 'download-foreign') {
         // The local save is another account's (or was played signed out) and
-        // this account has a cloud save: the cloud is the truth. Said out
-        // loud and reported, because until now this uploaded the other
-        // person's game over yours and nothing recorded it.
+        // this account has a cloud save: the cloud is the truth.
         console.warn(
           '[SyncManager] The save on this device belongs to someone else — loading your cloud save instead.'
         );
         reportMessageOnce('Local save belonged to another account; cloud save loaded', 'sync', {
-          localOwner: this.getLocalSaveOwner() ?? 'unknown',
+          localOwner: localOwner ?? 'unknown',
         });
-        await this.downloadFromCloud();
-        if (this.reloadOntoDownloadedSave(cloudTimestamp)) return;
-      } else if (decision === 'reset-foreign') {
+      }
+      if (decision === 'download' || decision === 'download-foreign') {
+        await this.downloadAndReload(uid);
+        return;
+      }
+      if (decision === 'reset-foreign') {
         // Another account's game on this device, and this account has no
         // cloud save yet: a fresh account must start fresh, not inherit and
         // upload somebody else's inventory. Reload so the game starts from
@@ -230,51 +226,101 @@ class SyncManager {
           '[SyncManager] The save on this device belongs to another account and you have no cloud save — starting a new game.'
         );
         reportMessageOnce('Local save belonged to another account; new game started', 'sync', {
-          localOwner: this.getLocalSaveOwner() ?? 'unknown',
+          localOwner: localOwner ?? 'unknown',
         });
         gameState.resetState();
         gameState.flushAndFreezeSaves();
+        clearProgressForNewAccount(localOwner);
+        setUnsyncedPlay(false);
         this.reloading = true;
-        this.setLocalSaveOwner(authService.getUserId() ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
+        this.setLocalSaveOwner(uid);
         window.location.reload();
         return;
-      } else if (decision === 'upload') {
-        // Local is newer - upload to cloud
-        debugLog('SyncManager', 'Local save is newer, uploading to cloud...');
-        await this.uploadToCloud();
-      } else if (decision === 'download') {
-        // Cloud is newer - download to local
-        debugLog('SyncManager', 'Cloud save is newer, downloading...');
-        await this.downloadFromCloud();
-        if (this.reloadOntoDownloadedSave(cloudTimestamp)) return;
-      } else {
-        debugLog('SyncManager', 'Saves are in sync');
       }
+
+      this.reconciledUid = uid;
+      this.setLocalSaveOwner(uid);
+      if (decision === 'conflict') {
+        this.raiseConflict();
+      } else if (decision === 'upload') {
+        await this.uploadToCloud();
+      } else {
+        this.updateState({ status: 'idle', lastSyncTime: Date.now(), error: null });
+      }
+      this.watchCloud(uid);
 
       // Sync diary entries from Firestore (non-blocking)
       syncDiaryFromFirestore().catch((err) => {
         console.warn('[SyncManager] Diary sync failed:', err);
       });
-
-      this.updateState({
-        status: 'idle',
-        lastSyncTime: Date.now(),
-        error: null,
-      });
-
-      // Start periodic sync
-      this.startPeriodicSync();
     } catch (error) {
       console.error('[SyncManager] Sync failed:', error);
       this.updateState({
         status: 'error',
         error: error instanceof Error ? error.message : 'Sync failed',
       });
+    } finally {
+      this.reconciling = false;
+      // Started even after a failure: its tick is what tries again.
+      if (!this.reloading && authService.isAuthenticated()) this.startPeriodicSync();
     }
   }
 
-  private cloudSaveKey(cloudTimestamp: number): string {
-    return `${authService.getUserId() ?? ''}:${cloudTimestamp}`;
+  /**
+   * Notice when another device saves while this one is open. A laptop left on
+   * the table used to upload its old game over the tablet's every five minutes.
+   */
+  private watchCloud(uid: string): void {
+    this.stopWatchingCloud?.();
+    this.stopWatchingCloud = onSnapshot(
+      doc(getFirebaseDb(), FIRESTORE_PATHS.syncMeta(uid)),
+      (snapshot) => {
+        const meta = snapshot.data() as SyncMetadata | undefined;
+        if (!meta || this.reloading || meta.deviceId === getDeviceId()) return;
+        if (meta.lastCloudSync === this.cloudVersion) return;
+        this.cloudVersion = meta.lastCloudSync;
+        this.raiseConflict();
+      },
+      (error) => reportError(error, 'sync', { action: 'watchCloud' })
+    );
+  }
+
+  private raiseConflict(): void {
+    reportMessageOnce('Game played on two devices; asked which to keep', 'sync');
+    this.updateState({ status: 'idle', conflict: { cloudSavedAt: this.cloudVersion } });
+  }
+
+  /** The player's answer to SyncState.conflict. */
+  async resolveConflict(keep: 'cloud' | 'local'): Promise<void> {
+    const uid = authService.getUserId();
+    if (!uid || !this.state.conflict) return;
+    if (keep === 'cloud') {
+      try {
+        await this.downloadAndReload(uid, true);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Download failed';
+        this.updateState({ status: 'error', error: message });
+        throw error;
+      }
+      return;
+    }
+    const { conflict } = this.state;
+    this.updateState({ conflict: null });
+    try {
+      await this.uploadToCloud();
+    } catch (error) {
+      this.updateState({ conflict });
+      throw error;
+    }
+  }
+
+  private getSyncedVersion(uid: string): number | null {
+    const saved = localStorage.getItem(SYNCED_SAVE_KEY);
+    return saved?.startsWith(`${uid}:`) ? Number(saved.slice(uid.length + 1)) : null;
+  }
+
+  private setSyncedVersion(uid: string, version: number): void {
+    localStorage.setItem(SYNCED_SAVE_KEY, `${uid}:${version}`);
   }
 
   /**
@@ -286,54 +332,84 @@ class SyncManager {
    * did nothing visible — and the next item picked up wrote the old bag back
    * over the downloaded one, which was then uploaded.
    *
-   * Returns whether the page is reloading.
+   * If it cannot finish, this device stays unreconciled and uploads nothing.
    */
-  private reloadOntoDownloadedSave(cloudTimestamp: number): boolean {
-    const key = this.cloudSaveKey(cloudTimestamp);
-    try {
-      if (sessionStorage.getItem(RELOADED_FOR_KEY) === key) {
-        reportMessageOnce('Cloud save downloaded twice in one tab; not reloading again', 'sync');
-        return false;
-      }
-      sessionStorage.setItem(RELOADED_FOR_KEY, key);
-    } catch {
-      return false; // No way to rule out a reload loop.
+  private async downloadAndReload(uid: string, askedFor = false): Promise<void> {
+    const version = this.cloudVersion;
+    const key = `${uid}:${version}`;
+    if (!askedFor && sessionStorage.getItem(RELOADED_FOR_KEY) === key) {
+      reportMessageOnce('Cloud save downloaded twice in one tab; not reloading again', 'sync');
+      throw new Error('Your cloud save could not be opened. Please reload the page.');
     }
+
+    const progress = await this.downloadFromCloud();
+    sessionStorage.setItem(RELOADED_FOR_KEY, key);
     if (!gameState.flushAndFreezeSaves()) {
       reportMessageOnce('Downloaded cloud save could not be stored on this device', 'sync');
-      return false;
+      this.reconciledUid = null;
+      throw new Error('There is no room on this device to store your saved game.');
     }
     this.reloading = true;
-    localStorage.setItem(APPLIED_CLOUD_SAVE_KEY, key);
+    restoreProgress(progress, uid, this.getLocalSaveOwner());
+    this.setLocalSaveOwner(uid);
+    this.setSyncedVersion(uid, version);
+    setUnsyncedPlay(false);
     window.location.reload();
-    return true;
+  }
+
+  /** Why this device may not upload right now, if it may not. */
+  private uploadBlock(): string | null {
+    if (this.reloading) return 'The game is reloading.';
+    if (this.state.conflict) return 'Choose which game to keep first.';
+    if (this.reconciledUid !== authService.getUserId()) {
+      return 'Your cloud save has not been checked yet. Please try again in a moment.';
+    }
+    return null;
   }
 
   /**
    * Upload current game state to cloud
    */
   async uploadToCloud(slotId: string = DEFAULT_SLOT): Promise<void> {
-    if (this.reloading) return;
-    if (!authService.isAuthenticated()) {
+    const uid = authService.getUserId();
+    if (!uid || !authService.isAuthenticated()) {
       debugLog('SyncManager', 'Not authenticated, skipping upload');
+      return;
+    }
+    const block = this.uploadBlock();
+    if (block) {
+      debugLog('SyncManager', 'Upload skipped:', block);
       return;
     }
 
     const finishDiagnostic = startDiagnosticOperation('cloud_upload');
     this.updateState({ status: 'syncing' });
     eventBus.emit(GameEvent.CLOUD_SYNC_STARTED, {});
+    // Cleared before the state is read, so anything played while the upload is
+    // in flight counts as new.
+    setUnsyncedPlay(false);
 
     try {
       const state = gameState.getFullState();
       const playTime = state.stats?.totalPlayTime || 0;
+      // Always above the version it replaces, whatever this device's clock says:
+      // devices still on an older build compare the two as times.
+      const version = Math.max(Date.now(), this.cloudVersion + 1);
 
-      await cloudSaveService.saveGame(slotId, state, playTime);
-      await this.updateCloudSyncMeta();
+      await cloudSaveService.saveGame(slotId, state, playTime, {
+        lastLocalSave: this.getLocalSaveTimestamp(),
+        lastCloudSync: version,
+        deviceId: getDeviceId(),
+        version: GAME_VERSION,
+      });
+      this.cloudVersion = Math.max(version, this.cloudVersion);
+      this.setSyncedVersion(uid, version);
+      markProgressExchanged(uid);
 
       this.updateState({
         status: 'idle',
         lastSyncTime: Date.now(),
-        pendingChanges: false,
+        pendingChanges: hasUnsyncedPlay(),
         error: null,
       });
 
@@ -341,6 +417,7 @@ class SyncManager {
       debugLog('SyncManager', 'Uploaded to cloud successfully');
       finishDiagnostic();
     } catch (error) {
+      setUnsyncedPlay(true);
       finishDiagnostic(false);
       console.error('[SyncManager] Upload failed:', error);
       this.updateState({
@@ -358,44 +435,18 @@ class SyncManager {
   }
 
   /**
-   * Download cloud save to local storage
+   * Load the cloud save into GameState. Only half the job: see
+   * downloadAndReload(), its one caller. Returns the save's quest progress.
    */
-  async downloadFromCloud(slotId: string = DEFAULT_SLOT): Promise<void> {
-    if (!authService.isAuthenticated()) {
-      debugLog('SyncManager', 'Not authenticated, skipping download');
-      return;
-    }
-
+  private async downloadFromCloud(slotId: string = DEFAULT_SLOT) {
     const finishDiagnostic = startDiagnosticOperation('cloud_download');
     this.updateState({ status: 'syncing' });
 
     try {
-      const cloudState = await cloudSaveService.loadGame(slotId);
-
-      // Update local game state
-      gameState.loadFromCloud(cloudState);
-
-      // Update local save timestamp to match cloud
-      this.setLocalSaveTimestamp(Date.now());
-      this.setLocalSaveOwner(authService.getUserId() ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
-
-      this.updateState({
-        status: 'idle',
-        lastSyncTime: Date.now(),
-        pendingChanges: false,
-        error: null,
-      });
-
-      // Notify game that state was updated
-      eventBus.emit(GameEvent.INVENTORY_CHANGED, { action: 'update' });
-
-      // Also sync diary entries (non-blocking)
-      syncDiaryFromFirestore().catch((err) => {
-        console.warn('[SyncManager] Diary sync during download failed:', err);
-      });
-
-      debugLog('SyncManager', 'Downloaded from cloud successfully');
+      const { state, progress } = await cloudSaveService.loadGame(slotId);
+      gameState.loadFromCloud(state);
       finishDiagnostic();
+      return progress;
     } catch (error) {
       finishDiagnostic(false);
       console.error('[SyncManager] Download failed:', error);
@@ -416,6 +467,9 @@ class SyncManager {
       throw new Error('Not authenticated');
     }
 
+    await this.onSignIn(); // A no-op unless the sign-in check has yet to succeed
+    const block = this.uploadBlock();
+    if (block) throw new Error(this.state.error ?? block);
     await this.uploadToCloud();
 
     // Also pull diary entries from other devices (non-blocking)
@@ -428,7 +482,7 @@ class SyncManager {
    * Sync before sign-out. Call BEFORE authService.signOut() so auth token is still valid.
    */
   async syncBeforeSignOut(): Promise<void> {
-    if (!authService.isAuthenticated() || !this.state.pendingChanges) return;
+    if (!authService.isAuthenticated() || !hasUnsyncedPlay()) return;
     try {
       await this.uploadToCloud();
       debugLog('SyncManager', 'Final sync before sign-out completed');
@@ -442,7 +496,7 @@ class SyncManager {
    * Fire-and-forget — may not complete if page is closed immediately.
    */
   private attemptExitSave(): void {
-    if (!authService.isAuthenticated() || !this.state.pendingChanges) return;
+    if (!authService.isAuthenticated() || !hasUnsyncedPlay()) return;
 
     debugLog('SyncManager', 'Attempting exit save...');
     this.uploadToCloud().catch((error) => {
@@ -483,9 +537,10 @@ class SyncManager {
 
     this.syncInterval = setInterval(async () => {
       if (!authService.isAuthenticated()) return;
+      await this.onSignIn(); // A no-op unless the sign-in check has yet to succeed
 
       // Upload game state if there are pending changes
-      if (this.state.pendingChanges) {
+      if (hasUnsyncedPlay()) {
         debugLog('SyncManager', 'Periodic sync triggered');
         try {
           await this.uploadToCloud();
@@ -530,46 +585,18 @@ class SyncManager {
         return metaDoc.data() as SyncMetadata;
       }
     } catch (error) {
-      console.warn('[SyncManager] Failed to get cloud sync meta:', error);
-      // Otherwise-invisible: a failed read here makes onSignIn() treat cloud
-      // as if it had never synced (cloudTimestamp 0), which can trigger an
-      // upload that overwrites cloud data with a stale local save — worth
-      // knowing about even though gameplay isn't blocked.
+      // Never treat "could not read" as "no cloud save": that answer uploaded
+      // whatever was on this device over the real one.
       reportError(error, 'sync', { action: 'getCloudSyncMeta' });
+      throw error;
     }
 
     return null;
   }
 
-  private async updateCloudSyncMeta(): Promise<void> {
-    if (!isFirebaseInitialized() || !authService.isAuthenticated()) {
-      return;
-    }
-
-    const userId = authService.getUserId()!;
-    const db = getFirebaseDb();
-    const metaRef = doc(db, FIRESTORE_PATHS.syncMeta(userId));
-
-    const meta: Omit<SyncMetadata, 'lastCloudSave'> & {
-      lastCloudSave: ReturnType<typeof serverTimestamp>;
-    } = {
-      lastLocalSave: this.getLocalSaveTimestamp(),
-      lastCloudSync: Date.now(),
-      lastCloudSave: serverTimestamp(),
-      deviceId: getDeviceId(),
-      version: GAME_VERSION,
-    };
-
-    await setDoc(metaRef, meta, { merge: true });
-  }
-
   private getLocalSaveTimestamp(): number {
     const saved = localStorage.getItem('twilight_last_save');
     return saved ? parseInt(saved, 10) : 0;
-  }
-
-  private setLocalSaveTimestamp(timestamp: number): void {
-    localStorage.setItem('twilight_last_save', timestamp.toString());
   }
 
   /** null on a save written before the owner tag existed. */
@@ -595,6 +622,7 @@ class SyncManager {
    */
   destroy(): void {
     this.stopPeriodicSync();
+    this.stopWatchingCloud?.();
     this.listeners.clear();
   }
 }

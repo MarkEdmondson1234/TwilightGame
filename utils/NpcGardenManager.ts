@@ -48,6 +48,7 @@ import { eventBus, GameEvent } from './EventBus';
 import { friendshipManager } from './FriendshipManager';
 import { getNpcGardenService } from '../firebase/safe';
 import { debugLog } from './debugLog';
+import { writeProgress } from './localProgress';
 
 /** One tile an NPC gardener should have planted. */
 export interface NpcGardenTarget {
@@ -528,7 +529,7 @@ class NpcGardenManager {
       const raw = localStorage.getItem(LOCAL_REQUESTS_KEY);
       const all = raw ? (JSON.parse(raw) as Record<string, string | null>) : {};
       all[npcId] = cropId;
-      localStorage.setItem(LOCAL_REQUESTS_KEY, JSON.stringify(all));
+      writeProgress(LOCAL_REQUESTS_KEY, JSON.stringify(all));
     } catch {
       // Safari private mode and friends — the in-memory value still works
       // for this session.

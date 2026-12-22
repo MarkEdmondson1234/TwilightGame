@@ -11,6 +11,7 @@
  */
 
 import { debugLog } from '../../utils/debugLog';
+import { writeProgress } from '../../utils/localProgress';
 
 export const WIZARD_TRIALS_MORDECAI_ID = 'wizard_trials_mordecai';
 
@@ -43,7 +44,7 @@ export function hasPassedWizardTrials(): boolean {
 
 export function setWizardTrialsPassed(): void {
   try {
-    localStorage.setItem(TRIALS_PASSED_KEY, '1');
+    writeProgress(TRIALS_PASSED_KEY, '1');
     debugLog('MordecaiTimebubble', 'Wizard Trials passed — time bubble unlocked');
   } catch {
     // localStorage not available — ignore
@@ -60,7 +61,7 @@ export function isBubblePopped(): boolean {
 
 export function setBubblePopped(): void {
   try {
-    localStorage.setItem(BUBBLE_POPPED_KEY, '1');
+    writeProgress(BUBBLE_POPPED_KEY, '1');
     debugLog('MordecaiTimebubble', 'Bubble popped — Mordecai freed');
   } catch {
     // localStorage not available — ignore
@@ -78,7 +79,7 @@ export function hasRevealedYear(): boolean {
 
 export function setHasRevealedYear(): void {
   try {
-    localStorage.setItem(REVEALED_YEAR_KEY, '1');
+    writeProgress(REVEALED_YEAR_KEY, '1');
     debugLog('MordecaiTimebubble', 'Reveal conversation complete');
   } catch {
     // localStorage not available — ignore

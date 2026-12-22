@@ -30,6 +30,17 @@ Firebase provides cloud saves via Firestore and cross-player features (NPC gossi
 
 **Without Firebase:** The game works fully offline. Firebase features silently disable when the package or env vars are missing.
 
+**Which save wins (easy to break):** decided by lineage, never by clocks. Each device remembers the
+cloud version it last matched and whether anyone has played since (`utils/playActivity.ts`), because
+the game saves while starting up, which made a stale device look newest. The rule is
+`firebase/syncDecision.ts`; a device never uploads over another device's save, and if both were played
+`components/SaveConflict.tsx` asks. After a download the page must reload (managers copy the save at
+startup). Guarded by `tests/cloudSyncDevices.test.ts` and `tests/localSaveOwner.test.ts`.
+
+**Progress outside GameState** (story quests, quest flags, fruit trees, mini-games) lives in its own
+localStorage keys. Write it with `writeProgress()` from `utils/localProgress.ts` and list the key
+there, or it silently stays on one device. `tests/localProgress.test.ts` fails on a direct write.
+
 **IMPORTANT — Safe imports:** Components must import from `firebase/safe` (not `firebase/index`) to avoid crashing when the `firebase` npm package is not installed:
 
 ```typescript

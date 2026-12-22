@@ -1,89 +1,96 @@
 /**
  * @vitest-environment node
  *
- * The local save is one slot per browser, not per account. On a family laptop
- * it is whoever played last, and "newer than the cloud" then means "somebody
- * else's game". Signing in used to upload that game — inventory, garden, the
- * lot — over the account's own cloud save: "her personal garden is completely
- * planted and she says she didn't do it".
+ * Which save wins at sign-in. Two real bugs are pinned here:
  *
- * decideSignInSync() is the whole rule. The timestamp race only applies to a
- * save the account made itself; anyone else's never wins on age.
+ * - The local save is one slot per browser, not per account. On a family laptop
+ *   it is whoever played last, and signing in used to upload that game over the
+ *   account's own: "her personal garden is completely planted and she says she
+ *   didn't do it".
+ * - "Newer" was judged by clock, but the game saves while starting up. Opening a
+ *   device with a week-old game made it the newest, and it was uploaded over the
+ *   game played elsewhere in the meantime.
  */
 import { describe, it, expect } from 'vitest';
-import { decideSignInSync, LOCAL_SAVE_OWNER_SIGNED_OUT } from '../firebase/syncManager';
+import {
+  decideSignInSync,
+  LOCAL_SAVE_OWNER_SIGNED_OUT,
+  type SignInSyncInput,
+} from '../firebase/syncDecision';
 
 const ME = 'uid-nomi';
 const SOMEONE_ELSE = 'uid-mark';
 
-describe('decideSignInSync', () => {
-  it('keeps the timestamp race for the account’s own save', () => {
-    expect(
-      decideSignInSync({ uid: ME, localOwner: ME, localTimestamp: 200, cloudTimestamp: 100 })
-    ).toBe('upload');
-    expect(
-      decideSignInSync({ uid: ME, localOwner: ME, localTimestamp: 100, cloudTimestamp: 200 })
-    ).toBe('download');
-    expect(
-      decideSignInSync({ uid: ME, localOwner: ME, localTimestamp: 100, cloudTimestamp: 100 })
-    ).toBe('in-sync');
+/** My own game, in step with the cloud, last saved there by another of my devices. */
+const decide = (changes: Partial<SignInSyncInput>) =>
+  decideSignInSync({
+    uid: ME,
+    localOwner: ME,
+    hasLocalSave: true,
+    cloudVersion: 100,
+    cloudFromThisDevice: false,
+    syncedVersion: 100,
+    unsyncedPlay: false,
+    localTimestamp: Date.now(),
+    ...changes,
   });
 
-  it('treats an untagged save (written before the tag existed) as the account’s own', () => {
-    expect(
-      decideSignInSync({ uid: ME, localOwner: null, localTimestamp: 200, cloudTimestamp: 100 })
-    ).toBe('upload');
+describe('decideSignInSync: my own game', () => {
+  it('takes the game played elsewhere, however recently this device wrote its old one', () => {
+    expect(decide({ cloudVersion: 200, localTimestamp: Number.MAX_SAFE_INTEGER })).toBe('download');
   });
 
-  it('lets the cloud win over another account’s game, however new it is', () => {
-    expect(
-      decideSignInSync({
-        uid: ME,
-        localOwner: SOMEONE_ELSE,
-        localTimestamp: Date.now(),
-        cloudTimestamp: 1,
-      })
-    ).toBe('download-foreign');
+  it('uploads what was played here when nobody else has saved since', () => {
+    expect(decide({ unsyncedPlay: true })).toBe('upload');
+    expect(decide({ unsyncedPlay: true, localTimestamp: 1 })).toBe('upload');
   });
 
-  it('lets the cloud win over a signed-out session’s game', () => {
-    expect(
-      decideSignInSync({
-        uid: ME,
-        localOwner: LOCAL_SAVE_OWNER_SIGNED_OUT,
-        localTimestamp: Date.now(),
-        cloudTimestamp: 1,
-      })
-    ).toBe('download-foreign');
+  it('does nothing when nothing was played on either side', () => {
+    expect(decide({})).toBe('in-sync');
+  });
+
+  it('asks when both devices were played', () => {
+    expect(decide({ cloudVersion: 200, unsyncedPlay: true })).toBe('conflict');
+  });
+
+  it('recognises its own upload even if the page closed before recording it', () => {
+    expect(decide({ cloudVersion: 200, cloudFromThisDevice: true, unsyncedPlay: true })).toBe(
+      'upload'
+    );
+  });
+
+  it('never uploads an empty game over a cloud save', () => {
+    expect(decide({ hasLocalSave: false, unsyncedPlay: true })).toBe('download');
+  });
+
+  it('uploads when the cloud is empty', () => {
+    expect(decide({ cloudVersion: 0, syncedVersion: null })).toBe('upload');
+  });
+
+  it('asks rather than guesses on the first start after this rule arrived', () => {
+    expect(decide({ syncedVersion: null, localTimestamp: 200 })).toBe('conflict');
+    expect(decide({ syncedVersion: null, localTimestamp: 50 })).toBe('download');
+    expect(decide({ syncedVersion: null, cloudFromThisDevice: true })).toBe('upload');
+  });
+});
+
+describe('decideSignInSync: somebody else’s game on this device', () => {
+  it('lets the cloud win, however new or played the local game is', () => {
+    for (const localOwner of [SOMEONE_ELSE, LOCAL_SAVE_OWNER_SIGNED_OUT])
+      expect(decide({ localOwner, unsyncedPlay: true })).toBe('download-foreign');
   });
 
   it('adopts signed-out play for an account with no cloud save yet', () => {
-    // Playing offline, then signing up to keep it: the one case a foreign
-    // save is welcome.
-    expect(
-      decideSignInSync({
-        uid: ME,
-        localOwner: LOCAL_SAVE_OWNER_SIGNED_OUT,
-        localTimestamp: 200,
-        cloudTimestamp: 0,
-      })
-    ).toBe('upload');
+    expect(decide({ localOwner: LOCAL_SAVE_OWNER_SIGNED_OUT, cloudVersion: 0 })).toBe('upload');
   });
 
   it('starts a new account fresh rather than inheriting another account’s game', () => {
-    expect(
-      decideSignInSync({
-        uid: ME,
-        localOwner: SOMEONE_ELSE,
-        localTimestamp: 200,
-        cloudTimestamp: 0,
-      })
-    ).toBe('reset-foreign');
+    expect(decide({ localOwner: SOMEONE_ELSE, cloudVersion: 0 })).toBe('reset-foreign');
   });
 
   it('does nothing when there is no save anywhere', () => {
-    expect(
-      decideSignInSync({ uid: ME, localOwner: SOMEONE_ELSE, localTimestamp: 0, cloudTimestamp: 0 })
-    ).toBe('in-sync');
+    expect(decide({ localOwner: SOMEONE_ELSE, cloudVersion: 0, hasLocalSave: false })).toBe(
+      'in-sync'
+    );
   });
 });

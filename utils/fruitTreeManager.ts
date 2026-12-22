@@ -22,6 +22,7 @@ import { TimeManager, Season } from './TimeManager';
 import { crossedSeasonStart, seasonsBetween } from './seasonReconcile';
 import { inventoryManager } from './inventoryManager';
 import { staminaManager } from './StaminaManager';
+import { writeProgress } from './localProgress';
 
 // ============================================================================
 // Types
@@ -275,7 +276,7 @@ class FruitTreeManager {
       lastKnownDay: TimeManager.getTotalGameDays(),
     };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      writeProgress(STORAGE_KEY, JSON.stringify(data));
     } catch (error) {
       console.error('[FruitTreeManager] Failed to save:', error);
     }
