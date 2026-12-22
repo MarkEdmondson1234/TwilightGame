@@ -45,6 +45,15 @@ const DEFAULT_SLOT = 'slot_1';
 const LOCAL_SAVE_OWNER_KEY = 'twilight_last_save_owner';
 export const LOCAL_SAVE_OWNER_SIGNED_OUT = 'local';
 
+/**
+ * The cloud save this device last loaded, as `<uid>:<lastCloudSync>`. Cloud
+ * times come from the uploading device's clock; if that runs fast, the save we
+ * have just loaded still looks "newer than local" on the next start.
+ */
+const APPLIED_CLOUD_SAVE_KEY = 'twilight_applied_cloud_save';
+/** The cloud save this tab last reloaded for. One reload each, whatever goes wrong. */
+const RELOADED_FOR_KEY = 'twilight_reloaded_for_cloud_save';
+
 // Generate a unique device ID (persisted in localStorage)
 function getDeviceId(): string {
   let deviceId = localStorage.getItem('twilight_device_id');
@@ -92,8 +101,10 @@ export function decideSignInSync(input: {
   localOwner: string | null;
   localTimestamp: number;
   cloudTimestamp: number;
+  /** This exact cloud save is already loaded here, so local can only be ahead of it. */
+  cloudAlreadyApplied?: boolean;
 }): SignInSyncDecision {
-  const { uid, localOwner, localTimestamp, cloudTimestamp } = input;
+  const { uid, localOwner, localTimestamp, cloudTimestamp, cloudAlreadyApplied } = input;
   const own = localOwner === null || localOwner === uid;
   if (!own) {
     if (cloudTimestamp > 0) return 'download-foreign';
@@ -101,6 +112,7 @@ export function decideSignInSync(input: {
       return localTimestamp > 0 ? 'upload' : 'in-sync';
     return localTimestamp > 0 ? 'reset-foreign' : 'in-sync';
   }
+  if (cloudAlreadyApplied && localTimestamp > 0) return 'upload';
   if (localTimestamp > cloudTimestamp) return 'upload';
   if (cloudTimestamp > localTimestamp) return 'download';
   return 'in-sync';
@@ -119,6 +131,8 @@ class SyncManager {
     error: null,
   };
   private listeners: Set<(state: SyncState) => void> = new Set();
+  /** The page is reloading onto another save; what is in memory must not be uploaded. */
+  private reloading = false;
 
   /**
    * Initialize sync manager
@@ -143,6 +157,9 @@ class SyncManager {
     // game it is.
     eventBus.on(GameEvent.LOCAL_SAVE_FLUSHED, () => {
       this.markPendingChanges();
+      // Until Firebase has restored the session, "no user" is not "signed out":
+      // stamping it so made a player's own unsynced game look like a stranger's.
+      if (authService.getState().isLoading) return;
       this.setLocalSaveOwner(authService.getUserId() ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
     });
 
@@ -187,6 +204,8 @@ class SyncManager {
         localOwner: this.getLocalSaveOwner(),
         localTimestamp,
         cloudTimestamp,
+        cloudAlreadyApplied:
+          localStorage.getItem(APPLIED_CLOUD_SAVE_KEY) === this.cloudSaveKey(cloudTimestamp),
       });
 
       if (decision === 'download-foreign') {
@@ -201,6 +220,7 @@ class SyncManager {
           localOwner: this.getLocalSaveOwner() ?? 'unknown',
         });
         await this.downloadFromCloud();
+        if (this.reloadOntoDownloadedSave(cloudTimestamp)) return;
       } else if (decision === 'reset-foreign') {
         // Another account's game on this device, and this account has no
         // cloud save yet: a fresh account must start fresh, not inherit and
@@ -213,7 +233,8 @@ class SyncManager {
           localOwner: this.getLocalSaveOwner() ?? 'unknown',
         });
         gameState.resetState();
-        gameState.flushSave();
+        gameState.flushAndFreezeSaves();
+        this.reloading = true;
         this.setLocalSaveOwner(authService.getUserId() ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
         window.location.reload();
         return;
@@ -225,6 +246,7 @@ class SyncManager {
         // Cloud is newer - download to local
         debugLog('SyncManager', 'Cloud save is newer, downloading...');
         await this.downloadFromCloud();
+        if (this.reloadOntoDownloadedSave(cloudTimestamp)) return;
       } else {
         debugLog('SyncManager', 'Saves are in sync');
       }
@@ -251,10 +273,47 @@ class SyncManager {
     }
   }
 
+  private cloudSaveKey(cloudTimestamp: number): string {
+    return `${authService.getUserId() ?? ''}:${cloudTimestamp}`;
+  }
+
+  /**
+   * Restart the game on the save just downloaded.
+   *
+   * The inventory, farm, friendship and other managers copy the save once at
+   * startup and are the source of truth from then on, and the player's map,
+   * position and character are read at mount. Replacing GameState under them
+   * did nothing visible — and the next item picked up wrote the old bag back
+   * over the downloaded one, which was then uploaded.
+   *
+   * Returns whether the page is reloading.
+   */
+  private reloadOntoDownloadedSave(cloudTimestamp: number): boolean {
+    const key = this.cloudSaveKey(cloudTimestamp);
+    try {
+      if (sessionStorage.getItem(RELOADED_FOR_KEY) === key) {
+        reportMessageOnce('Cloud save downloaded twice in one tab; not reloading again', 'sync');
+        return false;
+      }
+      sessionStorage.setItem(RELOADED_FOR_KEY, key);
+    } catch {
+      return false; // No way to rule out a reload loop.
+    }
+    if (!gameState.flushAndFreezeSaves()) {
+      reportMessageOnce('Downloaded cloud save could not be stored on this device', 'sync');
+      return false;
+    }
+    this.reloading = true;
+    localStorage.setItem(APPLIED_CLOUD_SAVE_KEY, key);
+    window.location.reload();
+    return true;
+  }
+
   /**
    * Upload current game state to cloud
    */
   async uploadToCloud(slotId: string = DEFAULT_SLOT): Promise<void> {
+    if (this.reloading) return;
     if (!authService.isAuthenticated()) {
       debugLog('SyncManager', 'Not authenticated, skipping upload');
       return;
