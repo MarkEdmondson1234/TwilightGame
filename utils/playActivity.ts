@@ -9,6 +9,25 @@
  * Persisted, because the upload may only happen the next time the game opens.
  */
 const UNSYNCED_PLAY_KEY = 'twilight_unsynced_play';
+/**
+ * `uid:version` of the cloud save this device last matched, for firebase/syncManager.ts.
+ * The version is SyncMetadata.lastCloudSync: compared only for equality, never
+ * against this device's clock.
+ */
+export const SYNCED_SAVE_KEY = 'twilight_applied_cloud_save';
+
+/**
+ * The game on this device is gone or unreadable, so it no longer matches any
+ * cloud save. Otherwise the empty game replacing it would pass for the player's.
+ */
+export function forgetCloudMatch(): void {
+  try {
+    localStorage.removeItem(SYNCED_SAVE_KEY);
+    localStorage.removeItem(UNSYNCED_PLAY_KEY);
+  } catch {
+    // Storage blocked: nothing was remembered either.
+  }
+}
 
 let tracking = false;
 

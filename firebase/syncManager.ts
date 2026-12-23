@@ -27,7 +27,7 @@ import { FIRESTORE_PATHS, type SyncMetadata } from './types';
 import { eventBus, GameEvent } from '../utils/EventBus';
 import { reportError, reportMessageOnce } from '../utils/errorReporting';
 import { debugLog } from '../utils/debugLog';
-import { hasUnsyncedPlay, setUnsyncedPlay } from '../utils/playActivity';
+import { hasUnsyncedPlay, setUnsyncedPlay, SYNCED_SAVE_KEY } from '../utils/playActivity';
 import {
   clearProgressForNewAccount,
   markProgressExchanged,
@@ -60,12 +60,6 @@ const DEFAULT_SLOT = 'slot_1';
  */
 const LOCAL_SAVE_OWNER_KEY = 'twilight_last_save_owner';
 
-/**
- * The cloud save this device last uploaded or loaded, as `<uid>:<version>`.
- * The version is SyncMetadata.lastCloudSync: compared only for equality, never
- * against this device's clock.
- */
-const SYNCED_SAVE_KEY = 'twilight_applied_cloud_save';
 /** The cloud save this tab last reloaded for. One reload each, whatever goes wrong. */
 const RELOADED_FOR_KEY = 'twilight_reloaded_for_cloud_save';
 
@@ -145,6 +139,8 @@ class SyncManager {
         this.stopWatchingCloud = null;
         this.reconciledUid = null;
         this.updateState({ conflict: null });
+        // Signing in again is the player's doing, not a reload going round in circles.
+        sessionStorage.removeItem(RELOADED_FOR_KEY);
         this.tagSignedOutSave();
       }
     });
@@ -206,7 +202,7 @@ class SyncManager {
       const decision = decideSignInSync({
         uid,
         localOwner,
-        hasLocalSave: gameState.hasSelectedCharacter(),
+        hasLocalSave: this.hasGameHere(uid, localOwner),
         cloudVersion: this.cloudVersion,
         cloudFromThisDevice: cloudMeta?.deviceId === getDeviceId(),
         syncedVersion: this.getSyncedVersion(uid),
@@ -637,11 +633,24 @@ class SyncManager {
   /** Nobody is signed in: is the game here a player's copy, or nobody's? */
   private tagSignedOutSave(): void {
     const tag = localStorage.getItem(LOCAL_SAVE_OWNER_KEY);
-    if (!tag || this.lastPlayerWasGuest || !gameState.hasSelectedCharacter()) {
+    const owner = tag?.replace(leftBehindBy(''), '');
+    if (!owner || this.lastPlayerWasGuest || !this.hasGameHere(owner, owner)) {
       this.setLocalSaveOwner(LOCAL_SAVE_OWNER_SIGNED_OUT);
-    } else if (!tag.startsWith(LOCAL_SAVE_OWNER_SIGNED_OUT)) {
-      this.setLocalSaveOwner(leftBehindBy(tag));
+    } else if (owner !== LOCAL_SAVE_OWNER_SIGNED_OUT) {
+      this.setLocalSaveOwner(leftBehindBy(owner));
     }
+  }
+
+  /**
+   * Is there a game here, rather than the empty save a first visit writes?
+   *
+   * Choosing a character is optional, so not having one proves nothing: such a
+   * game was taken for no game, downloaded over on every visit and never
+   * uploaded again. Having matched the cloud, or being another account's, does.
+   */
+  private hasGameHere(uid: string, owner: string | null): boolean {
+    if (gameState.hasSelectedCharacter() || this.getSyncedVersion(uid) !== null) return true;
+    return owner !== null && owner !== uid && owner !== LOCAL_SAVE_OWNER_SIGNED_OUT;
   }
 
   private setLocalSaveOwner(owner: string): void {
