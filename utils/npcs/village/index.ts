@@ -13,5 +13,4 @@ export { createVillageChildNPC } from './villageChild';
 export { createDuckNPC } from './duck';
 export { createSpringPeriwinkleNPC } from './springPeriwinkle';
 export { createGhostQueenNPC, createGhostNPC, createQueenAvericiaaNPC } from './queenAvaricia';
-export { createGeorgeNPC } from './george';
 export { createKittenNPC, createHomeKittenNPC } from './kitten';

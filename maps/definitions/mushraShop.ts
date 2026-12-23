@@ -57,6 +57,20 @@ const mushraShopLayers: RoomLayer[] = [
     centered: true,
   },
 
+  // Her portrait on the wall by the stairs. Drawn on a room-sized transparent
+  // canvas so it stays put on the wall however the room is scaled or cropped.
+  {
+    type: 'image',
+    image: '/TwilightGame/assets-optimized/rooms/mushra_shop/mushra_shop_portrait.png',
+    zIndex: Z_PARALLAX_FAR + 1,
+    parallaxFactor: 1.0,
+    opacity: 1.0,
+    width: 1200,
+    height: 675,
+    scale: 1.2, // Must match background scale
+    centered: true,
+  },
+
   // Layer 2: Mushra behind her counter
   {
     type: 'npc',

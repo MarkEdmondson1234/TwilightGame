@@ -20,7 +20,6 @@ export {
   createDuckNPC,
   createSpringPeriwinkleNPC,
   createKittenNPC,
-  createGeorgeNPC,
   createHomeKittenNPC,
   // Home/Family NPCs
   createMumNPC,
@@ -50,6 +49,8 @@ export {
   createGoblinNPC,
   createKingLavaFrogNPC,
   createLavaFrogWorkerNPC,
+  createNigelNPC,
+  createNigelNightNPC,
   // Sea Side NPCs
   createShellaNPC,
   SHELLA_NPC_ID,

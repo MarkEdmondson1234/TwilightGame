@@ -11,7 +11,7 @@ import {
   createDuckNPC,
   createSpringPeriwinkleNPC,
   createKittenNPC,
-  createGeorgeNPC,
+  createNigelNightNPC,
 } from '../../utils/npcFactories';
 import { createVillageMushraNPC } from '../../utils/npcs/forest/mushra';
 import { TIMING } from '../../constants';
@@ -258,8 +258,8 @@ export const village: MapDefinition = {
     // upstairs bedroom (homeUpstairs.ts); let go, she disappears.
     // Id must be 'kitten' — the chain's YAML injects its dialogue by that id.
     createKittenNPC('kitten', { x: 21, y: 18 }),
-    // George the bat - tool pedlar, beside the path to the mine entrance at (20, 3)
-    createGeorgeNPC('george', { x: 23, y: 5 }),
+    // Nigel the bat - tool pedlar, out of the mine (entrance at (20, 3)) at night only
+    createNigelNightNPC({ x: 23, y: 5 }),
     // Spring Periwinkle - visiting rabbit, present for 3 days every 8-day cycle
     // Follows the little girl in spring/summer; moves to house2 with her in autumn/winter
     createSpringPeriwinkleNPC('spring_periwinkle', { x: 18, y: 9 }),

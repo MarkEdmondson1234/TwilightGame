@@ -3,6 +3,7 @@
  * Handles buying, selling, and inventory filtering for the shop system
  */
 
+import { NIGELS_SHOP_ID } from '../data/shopIds';
 import { type ItemDefinition, getItem } from '../data/items';
 import {
   type ShopItem,
@@ -10,6 +11,7 @@ import {
   getMushrasShopInventory,
   getShellaShopInventory,
   getMagicShopInventory,
+  getNigelsShopInventory,
   MAGIC_SHOP_ID,
   getSellPrice,
   type Season as ShopSeason,
@@ -100,6 +102,9 @@ export class ShopManager {
     const season = this.convertSeason(currentTime.season);
     if (shopId === 'mushras_shop') {
       return this.filterUnlockedItems(getMushrasShopInventory(season));
+    }
+    if (shopId === NIGELS_SHOP_ID) {
+      return this.filterUnlockedItems(getNigelsShopInventory());
     }
     if (shopId === 'seaSide') {
       return this.filterUnlockedItems(getShellaShopInventory(season));

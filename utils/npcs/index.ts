@@ -17,7 +17,6 @@ export {
   createDuckNPC,
   createSpringPeriwinkleNPC,
   createKittenNPC,
-  createGeorgeNPC,
   createHomeKittenNPC,
 } from './villageNPCs';
 
@@ -59,6 +58,8 @@ export {
   createGoblinNPC,
   createKingLavaFrogNPC,
   createLavaFrogWorkerNPC,
+  createNigelNPC,
+  createNigelNightNPC,
 } from './mineNPCs';
 
 // Sea Side NPCs

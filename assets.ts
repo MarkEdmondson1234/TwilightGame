@@ -497,6 +497,7 @@ export const magicalAssets = {
   red_berries: '/TwilightGame/assets-optimized/items/decoration/red_berries.png',
   spruce_sprig: '/TwilightGame/assets-optimized/items/decoration/spruce_sprig.png',
   maple_leaf: '/TwilightGame/assets-optimized/items/decoration/maple_leaf.png',
+  woodland_wreath: '/TwilightGame/assets-optimized/items/decoration/woodland_wreath.png',
   mushras_wreath: '/TwilightGame/assets-optimized/items/decoration/mushras_wreath.png',
   history_book: '/TwilightGame/assets-optimized/items/magical/quest/history_book.png',
   golden_apple: '/TwilightGame/assets-optimized/items/magical/quest/golden_apple.png',
@@ -658,12 +659,12 @@ export const npcAssets = {
   sparrow_flight_wings_down:
     '/TwilightGame/assets-optimized/npcs/sparrow/sparrow_flight_wings_down.png',
   sparrow_portrait: '/TwilightGame/assets-optimized/npcs/sparrow/sparrow_sitting.png',
-  // George the bat (tool pedlar by the village mine)
-  george_left_1: '/TwilightGame/assets-optimized/npcs/george/george_left_1.png',
-  george_left_2: '/TwilightGame/assets-optimized/npcs/george/george_left_2.png',
-  george_right_1: '/TwilightGame/assets-optimized/npcs/george/george_right_1.png',
-  george_right_2: '/TwilightGame/assets-optimized/npcs/george/george_right_2.png',
-  george_portrait: '/TwilightGame/assets-optimized/npcs/george/george_left_1.png',
+  // Nigel the bat (tool pedlar - in the cave, or the village at night)
+  nigel_left_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_1.png',
+  nigel_left_2: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_2.png',
+  nigel_right_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_1.png',
+  nigel_right_2: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_2.png',
+  nigel_portrait: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_1.png',
   // Eugene the owl (forest bird - asleep by day, awake at night)
   eugene_asleep_1: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_1.png',
   eugene_asleep_2: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_2.png',

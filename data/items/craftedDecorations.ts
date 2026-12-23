@@ -141,6 +141,23 @@ export const CRAFTED_DECORATION_ITEMS: Record<string, ItemDefinition> = {
     placedOnSurface: true,
   },
 
+  decoration_wreath_woodland: {
+    id: 'decoration_wreath_woodland',
+    name: 'decoration_wreath_woodland',
+    displayName: 'Woodland Wreath',
+    category: ItemCategory.DECORATION,
+    description:
+      'Leaves, roses and toadstools, with a tiny mushroom house tucked in at the top. Hang it anywhere you like.',
+    stackable: false,
+    buyPrice: 120,
+    sellPrice: 50,
+    image: magicalAssets.woodland_wreath,
+    placedScale: 1.0,
+    allowOutdoorPlacement: true,
+    allowAnyTilePlacement: true,
+    placedOnSurface: true,
+  },
+
   // Craftable wreaths — made at the wreath workshop crafting table
   decoration_wreath_rustic: {
     id: 'decoration_wreath_rustic',

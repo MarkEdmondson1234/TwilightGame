@@ -9,6 +9,9 @@ import { npcManager } from '../NPCManager';
 import { rememberActivityLead } from './activityLeadStorage';
 import { cookingManager } from './CookingManager';
 import { debugLog } from './debugLog';
+import { eventBus, GameEvent } from './EventBus';
+import { NIGEL_SHOP_NODE } from './npcs/mine/nigel';
+import { NIGELS_SHOP_ID } from '../data/shopIds';
 import { startFairyQueenQuest, markPotionReceived } from '../data/questHandlers/fairyQueenHandler';
 import {
   setQuestOffered,
@@ -109,6 +112,10 @@ export function handleDialogueAction(npcId: string, nodeId: string): string | vo
 
   if (triggeredCutscene) {
     debugLog('dialogueHandlers', `Triggered cutscene from dialogue: ${triggeredCutscene}`);
+  }
+
+  if (nodeId === NIGEL_SHOP_NODE) {
+    eventBus.emit(GameEvent.NPC_SHOP_OPENED, { shopId: NIGELS_SHOP_ID });
   }
 
   // Handle seed pickup from seed shed NPCs
