@@ -728,6 +728,22 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     collisionOffsetY: -2.2, // Just the bottom area (player can walk behind roof)
   },
   {
+    tileType: TileType.MINE_LIFT,
+    spriteWidth: 3,
+    spriteHeight: 3,
+    offsetX: -0.5, // Centred on the two tiles it stands on
+    offsetY: -2, // Stands on its anchor row, up against the wall behind
+    image: tileAssets.mine_lift,
+    enableFlip: false,
+    enableRotation: false,
+    enableScale: false,
+    enableBrightness: false,
+    collisionWidth: 2,
+    collisionHeight: 1,
+    collisionOffsetX: 0,
+    collisionOffsetY: 0,
+  },
+  {
     tileType: TileType.MINE_ENTRANCE,
     spriteWidth: 4, // 4 tiles wide (mine entrance with rocks)
     spriteHeight: 4, // 4 tiles tall

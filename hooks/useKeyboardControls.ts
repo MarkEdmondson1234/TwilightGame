@@ -3,6 +3,7 @@
  * Handles all keyboard input for the game
  */
 
+import { openLiftNearby } from '../utils/mineLift';
 import { mineNearby } from '../utils/mineNearby';
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { type Position, TileType } from '../types';
@@ -346,6 +347,8 @@ export function useKeyboardControls(config: KeyboardControlsConfig) {
           'Keyboard Action',
           `Using tool: ${currentTool} (selected slot: ${selectedItemSlotRef.current})`
         );
+
+        if (openLiftNearby(playerPosRef.current, currentMapId)) return;
 
         // A rock within reach of the pickaxe. Null when there is a door or somebody to talk to.
         const swing = mineNearby(playerPosRef.current, currentMapId);

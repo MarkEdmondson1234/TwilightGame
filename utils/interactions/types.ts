@@ -44,6 +44,7 @@ export type InteractionType =
   | 'harvest_hazelnut'
   | 'forage'
   | 'mine_rock'
+  | 'use_mine_lift'
   | 'prune_tree'
   | 'mulch_tree'
   | 'harvest_fruit_tree'

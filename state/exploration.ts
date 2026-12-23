@@ -53,6 +53,12 @@ export const explorationMethods = {
     this.notify();
   },
 
+  /** As setForestDepth, for the mine lift. */
+  setCaveDepth(this: GameStateManager, depth: number): void {
+    this.state.caveDepth = Math.max(0, Math.floor(depth));
+    this.notify();
+  },
+
   resetForestDepth(this: GameStateManager): void {
     this.state.forestDepth = 0;
     this.notify();

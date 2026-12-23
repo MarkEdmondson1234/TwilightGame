@@ -154,6 +154,8 @@ import { convertInventoryToUI } from './utils/inventoryUIHelper';
 import ShopUI from './components/ShopUI';
 import FurnitureCatalogueUI from './components/FurnitureCatalogueUI';
 import GiftModal, { type GiftResult } from './components/GiftModal';
+import MineLift from './components/MineLift';
+import { useMineLift } from './hooks/useMineLift';
 import BasketModal from './components/BasketModal';
 import HarvestFeastModal from './components/HarvestFeastModal';
 import GlamourModal from './components/GlamourModal';
@@ -992,6 +994,15 @@ const App: React.FC = () => {
     npcGardenManager.setActiveMap(map.id);
     return spawn;
   };
+
+  const closeMineLift = useCallback(() => closeUI('mineLift'), [closeUI]);
+  const rideMineLift = useMineLift({
+    currentMapId,
+    onOpen: useCallback(() => openUI('mineLift'), [openUI]),
+    onClose: closeMineLift,
+    onMapTransition: handleMapTransition,
+    onShowToast: showToast,
+  });
 
   // Farm update handler - no-op since EventBus handles this now
   const handleFarmUpdate = useCallback(() => {
@@ -3231,6 +3242,14 @@ const App: React.FC = () => {
           onShowToast={showToast}
         />
       )}
+      {ui.mineLift && (
+        <MineLift
+          currentDepth={gameState.getCaveDepth()}
+          onRide={rideMineLift}
+          onClose={closeMineLift}
+        />
+      )}
+
       {ui.basketModal && (
         <BasketModal
           onClose={() => closeUI('basketModal')}

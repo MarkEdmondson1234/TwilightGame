@@ -177,6 +177,52 @@ await sharp({ create: { width: SIZE, height: SIZE, channels: 4, background: CLEA
   .png()
   .toFile(`${TILES}/wall_stones.png`);
 
+// The lift: a cage in a frame made of the mine entrance's own timbers.
+const entrance = `${SRC}/tiles/mine_entrance.png`;
+const BEAM = { left: 560, top: 830, width: 1000, height: 170 };
+const beam = await sharp(await sharp(entrance).extract(BEAM).toBuffer())
+  .composite([
+    {
+      input: Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${BEAM.width}" height="${BEAM.height}"><path d="M8 20 L977 7 L994 38 L970 132 L19 164 Z"/></svg>`
+      ),
+      blend: 'dest-in',
+    },
+  ])
+  .png()
+  .toBuffer();
+const post = await sharp(beam).rotate(90, { background: CLEAR }).resize(58, 400, { fit: 'fill' }).png().toBuffer();
+const lintel = await sharp(beam).resize(350, 66, { fit: 'fill' }).png().toBuffer();
+const sill = await sharp(beam).resize(290, 44, { fit: 'fill' }).png().toBuffer();
+const bars = [186, 222, 258, 294, 330]
+  .map((x, i) => `<path d="M${x} 150 Q${x + (i % 2 ? 3 : -3)} 280 ${x} 452"/>`)
+  .join('');
+await sharp(
+  svg(`<defs><radialGradient id="g" cx=".5" cy=".35" r=".6"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset="1" stop-color="#6b4526" stop-opacity="0"/></radialGradient></defs>
+    <ellipse cx="256" cy="486" rx="172" ry="20" fill="#0b0810" opacity=".45"/>
+    <path d="M150 118 L363 116 L366 470 L147 472 Z" fill="#17111c"/>
+    <path d="M150 118 L363 116 L366 470 L147 472 Z" fill="url(#g)"/>
+    <path d="M252 20 L250 122 M263 20 L265 122" stroke="#4a3a2c" stroke-width="6" stroke-linecap="round"/>
+    <path d="M257 122 L257 166" stroke="#2b1c10" stroke-width="5"/>
+    <path d="M240 172 L274 170 L279 214 L235 216 Z" fill="#ffe9a8" stroke="#3a2410" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M233 170 L257 152 L281 169 Z" fill="#6b4526" stroke="#3a2410" stroke-width="6" stroke-linejoin="round"/>
+    <g stroke="#2a2530" stroke-width="11" fill="none" stroke-linecap="round">${bars}<path d="M166 262 L350 259 M166 352 L350 350"/></g>
+    <g stroke="#8f8798" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75" transform="translate(-2 -1)">${bars}<path d="M166 262 L350 259 M166 352 L350 350"/></g>`)
+)
+  .composite([
+    { input: sill, left: 111, top: 444 },
+    { input: post, left: 100, top: 92 },
+    { input: post, left: 354, top: 92 },
+    { input: lintel, left: 81, top: 72 },
+    {
+      input: svg(
+        '<g stroke="#2a1a0c" stroke-width="6"><circle cx="257" cy="50" r="27" fill="#77706f"/><circle cx="257" cy="50" r="9" fill="#3b3438"/></g><path d="M240 38 Q250 28 264 30" stroke="#b9b1b3" stroke-width="5" fill="none" stroke-linecap="round"/>'
+      ),
+    },
+  ])
+  .png()
+  .toFile(`${TILES}/mine_lift.png`);
+
 // --- Items -----------------------------------------------------------------
 const stone = await cutout('tiles/rock_1.png', GREY_ROCK);
 await save(stone.image, [], `${ITEMS}/stone.png`);

@@ -27,6 +27,7 @@ import { createNigelNPC } from '../../utils/npcs/mine/nigel';
 import { createMineCreature } from '../../utils/npcs/mine/creatures';
 import { debugLog } from '../../utils/debugLog';
 import { MAGIC_SHOP_SPAWN } from '../definitions/magicShop';
+import { isLiftLevel, LIFT_POSITION } from './lift';
 import { CAVERN_TILES, cellOrigin, digMaze } from './maze';
 import { doorwayOf, MineGrid } from './mineGrid';
 import { isGoblinLevel, mazeSize, oreForDepth, themeForDepth } from './themes';
@@ -85,6 +86,8 @@ export function generateRandomCave(
       label: 'Deeper into Cave',
     },
   ];
+
+  if (isLiftLevel(depth)) grid.put(LIFT_POSITION.x, LIFT_POSITION.y, TileType.MINE_LIFT);
 
   /** Kept clear: where you arrive, where Nigel stands, and in front of the way down. */
   const keepClear = (x: number, y: number) =>

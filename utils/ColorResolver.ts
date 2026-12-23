@@ -57,6 +57,7 @@ const TILE_TYPE_TO_COLOR_KEY: Partial<Record<TileType, TileColorKey>> = {
   [TileType.CAVE_ROCK]: 'grass',
   [TileType.MINE_WALL]: 'wall',
   [TileType.CRACKED_WALL]: 'wall',
+  [TileType.MINE_LIFT]: 'floor',
   [TileType.ORE_COAL]: 'grass',
   [TileType.ORE_COPPER]: 'grass',
   [TileType.ORE_IRON]: 'grass',
