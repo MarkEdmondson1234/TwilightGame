@@ -12,14 +12,19 @@ import { TileType, type Position } from '../types';
 import { eventBus, GameEvent } from '../utils/EventBus';
 import { inventoryManager } from '../utils/inventoryManager';
 import { applyMineProgress, recordBeaten } from '../utils/mineProgress';
+import { ORE_LEVELS } from '../maps/mine/themes';
 import { isInReach, rockAt, swingAt } from '../utils/mining';
-import { handleNigelUpgrade, NIGEL_UPGRADE_NODE } from '../utils/npcs/mine/nigelPickaxes';
+import {
+  handleNigelUpgrade,
+  NIGEL_UPGRADE_NODE,
+  PICKAXE_UPGRADES,
+} from '../utils/npcs/mine/nigelPickaxes';
 import { handleDialogueAction } from '../utils/dialogueHandlers';
 
 const SEED = 7919;
 const ID = `cave_${SEED}`;
 
-function enter(depth = 1) {
+function enter(depth: number = ORE_LEVELS.copper) {
   const cave = applyMineProgress(generateRandomCave(SEED, depth));
   mapManager.registerMap(cave);
   mapManager.loadMap(cave.id);
@@ -80,6 +85,7 @@ describe('mining', () => {
   });
 
   it('brings a cracked wall down all at once', () => {
+    enter(1); // Deeper levels have two
     inventoryManager.addItem('tool_pickaxe');
     const wall = target(TileType.CRACKED_WALL);
     while (!swingAt(wall, ID).broke);
@@ -97,18 +103,19 @@ describe('a cave over the course of a day', () => {
   it('stays mined and its creatures stay beaten until tomorrow', () => {
     vi.useFakeTimers({ now: new Date('2026-12-23T10:00:00Z') });
     inventoryManager.addItem('tool_pickaxe');
-    const copper = target(TileType.ORE_COPPER);
-    while (!swingAt(copper, ID).broke);
-    const creature = enter().npcs!.find((npc) => npc.hostileConfig)!;
+    enter(1); // Where Nigel lives
+    const coal = target(TileType.ORE_COAL);
+    while (!swingAt(coal, ID).broke);
+    const creature = enter(1).npcs!.find((npc) => npc.hostileConfig)!;
     recordBeaten(creature.id, ID);
 
-    const later = enter();
-    expect(later.grid[copper.y][copper.x]).toBe(TileType.MINE_FLOOR);
+    const later = enter(1);
+    expect(later.grid[coal.y][coal.x]).toBe(TileType.MINE_FLOOR);
     expect(later.npcs!.some((npc) => npc.id === creature.id)).toBe(false);
     expect(later.npcs!.some((npc) => npc.name === 'Nigel')).toBe(true);
 
     vi.setSystemTime(new Date('2026-12-24T10:00:00Z'));
-    expect(enter().grid[copper.y][copper.x]).toBe(TileType.ORE_COPPER);
+    expect(enter(1).grid[coal.y][coal.x]).toBe(TileType.ORE_COAL);
   });
 });
 
@@ -125,15 +132,15 @@ describe('Nigel’s pickaxe upgrades', () => {
     expect(make()).toBe('nigel_upgrade_short');
     expect(gameState.getGold()).toBe(gold);
 
-    inventoryManager.addItem('copper_ore', 10);
-    inventoryManager.addItem('coal', 15);
-    expect(make()).toBe('nigel_upgrade_done');
-    expect(inventoryManager.hasItem('tool_pickaxe_copper')).toBe(true);
-    expect(inventoryManager.hasItem('copper_ore')).toBe(false);
-    expect(gameState.getGold()).toBe(gold - 100);
-
-    inventoryManager.addItem('iron_ore', 10);
-    expect(make()).toBe('nigel_upgrade_done');
+    let left = gold;
+    for (const { to, materials, gold: price } of PICKAXE_UPGRADES) {
+      for (const m of materials) inventoryManager.addItem(m.itemId, m.quantity);
+      expect(make()).toBe('nigel_upgrade_done');
+      left -= price;
+      expect(inventoryManager.hasItem(to)).toBe(true);
+      expect(materials.filter((m) => inventoryManager.hasItem(m.itemId))).toEqual([]);
+      expect(gameState.getGold()).toBe(left);
+    }
     expect(ask()).toBe('nigel_upgrade_best');
   });
 });

@@ -345,7 +345,7 @@ export const STONEWORK_RECIPES: Record<string, DecorationRecipe> = {
     ],
     resultItemId: 'decoration_mine_lantern',
     resultQuantity: 1,
-    hint: 'Iron needs a copper pickaxe. Look from the third level down.',
+    hint: 'Iron needs a copper pickaxe. Look from level 20 down.',
   },
   decoration_crystal_garden: {
     id: 'decoration_crystal_garden',

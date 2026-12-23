@@ -6,6 +6,7 @@
  * inventory never takes tools away.
  */
 import type { DialogueNode } from '../../../types';
+import { ORE_LEVELS } from '../../../maps/mine/themes';
 import { getItem } from '../../../data/items';
 import { gameState } from '../../../GameState';
 import { characterData } from '../../CharacterData';
@@ -20,6 +21,8 @@ export interface PickaxeUpgrade {
   from: string;
   to: string;
   gold: number;
+  /** Where to look for the ore. */
+  hint: string;
   materials: Array<{ itemId: string; quantity: number }>;
 }
 
@@ -27,19 +30,22 @@ export const PICKAXE_UPGRADES: readonly PickaxeUpgrade[] = [
   {
     from: 'tool_pickaxe',
     to: 'tool_pickaxe_copper',
-    gold: 100,
+    gold: 150,
+    hint: `Copper starts on level ${ORE_LEVELS.copper}.`,
     materials: [
-      { itemId: 'copper_ore', quantity: 10 },
-      { itemId: 'coal', quantity: 5 },
+      { itemId: 'copper_ore', quantity: 15 },
+      { itemId: 'coal', quantity: 10 },
     ],
   },
   {
     from: 'tool_pickaxe_copper',
     to: 'tool_pickaxe_iron',
-    gold: 250,
+    gold: 400,
+    hint: `Iron is a long way down, from level ${ORE_LEVELS.iron}.`,
     materials: [
-      { itemId: 'iron_ore', quantity: 10 },
-      { itemId: 'coal', quantity: 10 },
+      { itemId: 'iron_ore', quantity: 15 },
+      { itemId: 'coal', quantity: 15 },
+      { itemId: 'amethyst', quantity: 3 },
     ],
   },
 ];
@@ -60,7 +66,7 @@ export const nigelUpgradeDialogue = (): DialogueNode[] => [
   { id: MAKE_NODE, text: 'Mind your ears!' },
   ...PICKAXE_UPGRADES.map((upgrade) => ({
     id: offerNode(upgrade),
-    text: `Ooh, that has seen some rocks! I could make you a ${getItem(upgrade.to)?.displayName} instead. I would need ${priceOf(upgrade)}.`,
+    text: `Ooh, that has seen some rocks! I could make you a ${getItem(upgrade.to)?.displayName} instead. I would need ${priceOf(upgrade)}. ${upgrade.hint}`,
     responses: [{ text: 'Yes, please!', nextId: MAKE_NODE }, { text: 'Not just now.' }],
   })),
   {

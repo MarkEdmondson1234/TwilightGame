@@ -13,6 +13,7 @@ import { MINE_ROCKS, PICKAXES } from '../data/mining';
 import { gameState } from '../GameState';
 import { generateRandomCave } from '../maps/procedural';
 import { MINE_SPAWN } from '../maps/mine/generateMine';
+import { ORE_LEVELS } from '../maps/mine/themes';
 import { MineGrid, solidBoxOf } from '../maps/mine/mineGrid';
 import {
   getCombatantByGameId,
@@ -25,7 +26,7 @@ import { CREATURES } from '../utils/npcs/mine/creatures';
 import { canSee, stepTowards } from '../utils/npcs/mine/pursuit';
 import { PICKAXE_UPGRADES } from '../utils/npcs/mine/nigelPickaxes';
 
-const DEPTHS = [1, 2, 3, 4, 5, 6, 8, 10, 15];
+const DEPTHS = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 31];
 const SEEDS = Array.from({ length: 25 }, (_, i) => (i + 1) * 7919);
 
 /** Built once: every test below only reads them. */
@@ -121,14 +122,19 @@ describe('mine levels', () => {
     });
   });
 
-  it('always have copper on the first level, so the first upgrade is possible there', () => {
-    const veins = SEEDS.map(
-      (seed) =>
-        generateRandomCave(seed, 1)
-          .grid.flat()
-          .filter((tile) => tile === TileType.ORE_COPPER).length
-    );
-    expect(Math.min(...veins)).toBeGreaterThan(0);
+  it('hold each ore from its own level down, with some in every cave there', () => {
+    const count = (depth: number, ore: TileType) =>
+      SEEDS.map(
+        (seed) =>
+          generateRandomCave(seed, depth)
+            .grid.flat()
+            .filter((tile) => tile === ore).length
+      );
+    expect(Math.min(...count(ORE_LEVELS.copper, TileType.ORE_COPPER))).toBeGreaterThan(0);
+    expect(Math.min(...count(ORE_LEVELS.iron, TileType.ORE_IRON))).toBeGreaterThan(0);
+    // Cracked walls reach three levels further, and no more than that.
+    expect(Math.max(...count(ORE_LEVELS.iron - 4, TileType.ORE_IRON))).toBe(0);
+    expect(Math.max(...count(ORE_LEVELS.gold - 4, TileType.ORE_GOLD))).toBe(0);
   });
 
   it('opens the lava passage on reachable ground that closes nothing off', () => {

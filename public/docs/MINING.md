@@ -16,21 +16,21 @@ You do not need to hold the pickaxe. As long as you own one, you will use your b
 | --- | --- | --- |
 | Plain rock | Stone, sometimes coal or salt | Any |
 | Coal | Coal | Any |
-| Copper | Copper ore | Any |
+| Copper (level 10 and below) | Copper ore | Any |
 | Small crystal | Quartz, sometimes amethyst | Any |
-| Iron (level 3 and below) | Iron ore | Copper |
+| Iron (level 20 and below) | Iron ore | Copper |
 | Big crystal | Lots of quartz, often amethyst | Copper |
-| Gold (level 6 and below) | Gold ore | Iron |
+| Gold (level 30 and below) | Gold ore | Iron |
 | Giant crystal | A great heap of gems | Iron |
 
-**Look for cracked walls.** A pickaxe goes straight through them, and there is always something good on the other side.
+**Look for cracked walls.** A pickaxe goes straight through them, and there is always something good on the other side. You might even find ore from a few levels further down.
 
 ## Better pickaxes
 
 Ask Nigel, *"Can you make my pickaxe better?"*
 
-- **Copper Pickaxe**: 10 copper ore, 5 coal and 100 gold
-- **Iron Pickaxe**: 10 iron ore, 10 coal and 250 gold
+- **Copper Pickaxe**: 15 copper ore, 10 coal and 150 gold
+- **Iron Pickaxe**: 15 iron ore, 15 coal, 3 amethyst and 400 gold
 
 ## What to do with it all
 
