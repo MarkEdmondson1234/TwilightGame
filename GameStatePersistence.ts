@@ -10,6 +10,7 @@
  * docs/SAVE_SYSTEM.md.
  */
 
+import { forgetCloudMatch } from './utils/playActivity';
 import type { GameState } from './GameState';
 import { TimeManager } from './utils/TimeManager';
 import { STAMINA, WATERING_CAN } from './constants';
@@ -395,6 +396,7 @@ export function loadPersistedState(storageKey: string): GameState {
   }
 
   // Default initial state
+  forgetCloudMatch();
   return {
     selectedCharacter: null,
     gold: 0,

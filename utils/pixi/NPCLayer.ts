@@ -36,7 +36,8 @@ const NPC_SPEECH_OFFSET_TILES = 1.35;
 
 export class NPCLayer extends PixiLayer {
   private npcSprites: Map<string, PIXI.Sprite> = new Map();
-  private currentTextures: Map<string, string> = new Map();
+  /** Somebody on this map is not drawn yet: their picture is still on its way. */
+  private waitingForTexture = false;
   // NPCs with zIndexOverride below Z_DEPTH_SORTED_BASE are added directly to stage for proper z-sorting
   private stageSprites: Map<string, PIXI.Sprite> = new Map();
   private stageRef: PIXI.Container | null = null;
@@ -91,32 +92,51 @@ export class NPCLayer extends PixiLayer {
     return this.depthContainer ?? this.container;
   }
 
+  /** True while the caller should keep drawing, to show NPCs whose picture has just arrived. */
+  isWaitingForTexture(): boolean {
+    return this.waitingForTexture;
+  }
+
   /**
-   * Render all NPCs with proper z-ordering
+   * Render all NPCs with proper z-ordering.
+   *
+   * Must stay synchronous. It used to await each NPC's picture in turn and hide
+   * the previous map's NPCs last, so they stood about in the new area until the
+   * final download landed.
    */
-  async renderNPCs(
+  renderNPCs(
     npcs: NPC[],
     characterScale: number = 1.0,
     gridOffset?: Position,
     tileSize: number = TILE_SIZE // Allow override for viewport scaling
-  ): Promise<void> {
+  ): void {
     const offsetX = gridOffset?.x ?? 0;
     const offsetY = gridOffset?.y ?? 0;
     performanceMonitor.count('npcDraws');
 
     // Track which NPCs we've rendered this frame
     const renderedIds = new Set<string>();
+    this.waitingForTexture = false;
 
     // Read once per frame, not per NPC: it decides whose conversation to skip.
     const localUid = getPresenceService().getUid();
 
     for (const npc of npcs) {
-      renderedIds.add(npc.id);
-
       // Determine if this NPC should be on stage (for low z-index sorting) or in container
       const needsStageZSort =
         npc.zIndexOverride !== undefined && npc.zIndexOverride < Z_DEPTH_SORTED_BASE;
       const useStage = needsStageZSort && this.stageRef !== null;
+
+      // Their picture, or while a new animation frame loads, the one they have on.
+      const shown = (useStage ? this.stageSprites : this.npcSprites).get(npc.id)?.texture;
+      let texture = textureManager.getTexture(npc.sprite);
+      if (!texture) {
+        this.waitingForTexture = true;
+        if (shown && shown !== PIXI.Texture.EMPTY && !shown.destroyed && shown.source) texture = shown;
+      }
+      // Nothing to draw yet: left out of renderedIds, so everything of theirs stays hidden.
+      if (!texture) continue;
+      renderedIds.add(npc.id);
 
       // Render glow effect if NPC has one (and glows are enabled)
       const perfSettings = getCachedPerformanceSettings();
@@ -199,20 +219,7 @@ export class NPCLayer extends PixiLayer {
         }
       }
 
-      // Load texture if changed
-      const currentTexture = this.currentTextures.get(npc.id);
-      if (currentTexture !== npc.sprite) {
-        try {
-          const texture = await textureManager.loadTexture(npc.sprite, npc.sprite);
-          if (texture) {
-            sprite.texture = texture;
-            this.currentTextures.set(npc.id, npc.sprite);
-          }
-        } catch (error) {
-          console.warn(`[NPCLayer] Failed to load texture: ${npc.sprite}`, error);
-          continue;
-        }
-      }
+      if (sprite.texture !== texture) sprite.texture = texture;
 
       // NPC sprite scale (default 4.0x) * map characterScale
       const npcScale = (npc.scale || 4.0) * characterScale;
@@ -346,6 +353,6 @@ export class NPCLayer extends PixiLayer {
     }
     this.glowGraphics.clear();
 
-    this.currentTextures.clear();
+    this.waitingForTexture = false;
   }
 }

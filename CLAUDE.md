@@ -680,6 +680,11 @@ Three things that are easy to get wrong here:
    the repo; keep using the `.png` URL in code. Anything that fetches a texture early must ask for
    `textureFileUrl()`, or the player downloads it twice.
 
+8. **Layers that draw people must never `await` a picture.** `NPCLayer` and `RemotePlayerLayer`
+   draw whoever is ready each frame and hide the rest at once; when they waited, the last area's
+   NPCs stood about in the new one for seconds. NPCs next door are fetched early
+   (`useNeighbourDownloads`), including those in room `layers`. Guarded by `tests/npcMapChange.test.ts`.
+
 **Device policy** lives in `utils/performanceTier.ts` and keys on `isMobile`,
 **not** on `tier`. A modern iPhone lands on HIGH (6+ cores, and Safari does not
 expose `navigator.deviceMemory` so it defaults to 4) — correct for render

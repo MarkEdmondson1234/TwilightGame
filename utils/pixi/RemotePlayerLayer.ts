@@ -45,7 +45,6 @@ interface RemotePlayerDisplay {
   nameTag: PIXI.Text;
   emote: EmoteSprite;
   chat: PlayerSpeechBubble;
-  currentSpriteUrl: string | null;
   currentName: string | null;
 }
 
@@ -122,20 +121,23 @@ export class RemotePlayerLayer extends PixiLayer {
 
     const chat = new PlayerSpeechBubble(target);
 
-    return { sprite, nameTag, emote, chat, currentSpriteUrl: null, currentName: null };
+    return { sprite, nameTag, emote, chat, currentName: null };
   }
 
   /**
    * Render every remote player. Called once per frame from the game loop, not
    * from a React effect — remote positions must never cost a re-render.
+   *
+   * Must stay synchronous: waiting for one player's picture froze the others,
+   * and kept players from the last map on screen in this one.
    */
-  async renderRemotePlayers(
+  renderRemotePlayers(
     players: RemotePlayer[],
     characterScale: number = 1.0,
     gridOffset?: Position,
     tileSize: number = TILE_SIZE,
     grounded = false
-  ): Promise<void> {
+  ): void {
     const offsetX = gridOffset?.x ?? 0;
     const offsetY = gridOffset?.y ?? 0;
     const rendered = new Set<string>();
@@ -151,18 +153,11 @@ export class RemotePlayerLayer extends PixiLayer {
 
       const { url, spriteScale, shouldFlip } = getRemoteSpriteInfo(player);
 
-      if (display.currentSpriteUrl !== url) {
-        try {
-          const texture = await textureManager.loadTexture(url, url);
-          if (texture) {
-            display.sprite.texture = texture;
-            display.currentSpriteUrl = url;
-          }
-        } catch (error) {
-          console.warn(`[RemotePlayerLayer] Failed to load texture: ${url}`, error);
-          continue;
-        }
-      }
+      // Until a new picture arrives they keep the last one, or just their name.
+      const texture = textureManager.getTexture(url);
+      if (texture && display.sprite.texture !== texture) display.sprite.texture = texture;
+      const shown = display.sprite.texture;
+      const hasPicture = shown !== PIXI.Texture.EMPTY && !shown.destroyed && !!shown.source;
 
       const x = player.position.x * tileSize + offsetX;
       const size = PLAYER_SIZE * spriteScale * characterScale * tileSize;
@@ -186,7 +181,7 @@ export class RemotePlayerLayer extends PixiLayer {
       const feetY = player.position.y + PLAYER_FEET_OFFSET;
       const zIndex = Z_DEPTH_SORTED_BASE + Math.floor(feetY * 10);
       display.sprite.zIndex = zIndex;
-      display.sprite.visible = true;
+      display.sprite.visible = hasPicture;
 
       if (display.currentName !== player.name) {
         display.nameTag.text = player.name;
