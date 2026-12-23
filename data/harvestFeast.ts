@@ -147,7 +147,7 @@ export const HARVEST_FEAST_NPC_CONFIGS: HarvestFeastNPCConfig[] = [
   { celebrationId: 'harvest_feast_mum', originalId: 'mum', isDynamic: true, position: { x: 22, y: 16 }, displayName: 'Mum' },
   { celebrationId: 'harvest_feast_old_woman_knitting', originalId: 'old_woman_knitting', isDynamic: true, position: { x: 26, y: 16 }, displayName: 'Althea' },
   { celebrationId: 'shopkeeper', originalId: 'shopkeeper', isDynamic: false, position: { x: 22, y: 14 }, displayName: 'Mr Fox' },
-  { celebrationId: 'harvest_feast_child', originalId: 'child', isDynamic: true, position: { x: 20, y: 16 }, displayName: 'Little Girl' },
+  { celebrationId: 'harvest_feast_child', originalId: 'child', isDynamic: true, position: { x: 20, y: 16 }, displayName: 'Mary' },
   { celebrationId: 'harvest_feast_mushra', originalId: 'mushra', isDynamic: true, position: { x: 24, y: 18 }, displayName: 'Mushra' },
   { celebrationId: 'harvest_feast_chill_bear', originalId: 'chill_bear', isDynamic: true, position: { x: 20, y: 14 }, displayName: 'Mr Bear' },
 ];

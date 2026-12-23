@@ -94,7 +94,7 @@ The Old Man - Name: Jebediah - Crisis: Can no longer take care of his garden. If
 The Old Woman - Name: Althea - Crisis: Death of the Old Man. Help her with his funeral, and she will tell you stories of her youth with her sister, who became a witch
 
 
-The Little Girl - Name: Celia - Crisis: She is alone with her mother, who becomes ill. If you help her fetch the doctor, she will show you her secret tree house. 
+The Little Girl - Name: Mary - Crisis: She is alone with her mother, who becomes ill. If you help her fetch the doctor, she will show you her secret tree house. 
 
 
 

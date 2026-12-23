@@ -58,7 +58,7 @@ describe('Mini-game requirement gating', () => {
 });
 
 describe('Pumpkin carving is reachable', () => {
-  it('is offered by the village child and gated to autumn', async () => {
+  it('is offered by Mary and gated to autumn', async () => {
     const { getMiniGamesForNPC } = await import('../minigames/registry');
     const offered = getMiniGamesForNPC('child').map((g) => g.id);
     expect(offered).toContain('pumpkin-carving');

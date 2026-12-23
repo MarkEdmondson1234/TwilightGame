@@ -1,8 +1,8 @@
 /**
  * Build a Snowman Cutscene
  *
- * Triggered by a winter-only dialogue choice with the village child ("the
- * little girl"). Replayable — each play places a new snowman at a random
+ * Triggered by a winter-only dialogue choice with Mary (the
+ * little girl). Replayable — each play places a new snowman at a random
  * free spot on the village map (see utils/SnowmanManager.ts) and teleports
  * the player there via the App.tsx `build_snowman` completion branch.
  */
@@ -88,8 +88,8 @@ export const buildSnowmanCutscene: CutsceneDefinition = {
         },
       ],
       dialogue: {
-        speaker: 'Little Girl',
-        text: 'You frolic in the snow with the little girl, until she has to go home. You are quite pleased with your creation.',
+        speaker: 'Mary',
+        text: 'You frolic in the snow with Mary, until she has to go home. You are quite pleased with your creation.',
       },
       transitionOut: {
         type: 'fade',

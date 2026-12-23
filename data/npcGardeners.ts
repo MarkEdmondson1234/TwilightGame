@@ -61,7 +61,7 @@ export const NPC_GARDENERS: NpcGardener[] = [
   },
   {
     npcId: 'village_child',
-    name: 'Village Child',
+    name: 'Mary',
     mapId: 'village',
     favourites: ['strawberry', 'pumpkin'],
     requestable: ['strawberry', 'pumpkin', 'melon', 'radish', 'corn', 'tomato'],

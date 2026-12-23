@@ -79,7 +79,7 @@ export const YULE_NPC_CONFIGS: YuleNPCConfig[] = [
   { celebrationId: 'village_elder',              originalId: 'village_elder',      isDynamic: false, position: { x: 26, y: 17 }, displayName: 'Village Elder' },
   { celebrationId: 'shopkeeper',                 originalId: 'shopkeeper',         isDynamic: false, position: { x: 22, y: 14 }, displayName: 'Mr Fox',          scaleOverride: 4.0 },
   { celebrationId: 'festival_old_woman_knitting', originalId: 'old_woman_knitting', isDynamic: true,  position: { x: 27, y: 17 }, displayName: 'The Old Woman' },
-  { celebrationId: 'festival_child',             originalId: 'child',               isDynamic: true,  position: { x: 24, y: 14 }, displayName: 'The Little Girl' },
+  { celebrationId: 'festival_child',             originalId: 'child',               isDynamic: true,  position: { x: 24, y: 14 }, displayName: 'Mary' },
   { celebrationId: 'festival_mum',               originalId: 'mum',                 isDynamic: true,  position: { x: 22, y: 16 }, displayName: 'Mum',             scaleOverride: 4.5 },
   { celebrationId: 'festival_mushra',             originalId: 'mushra',              isDynamic: true,  position: { x: 23, y: 16 }, displayName: 'Mushra' },
   { celebrationId: 'festival_bear',               originalId: 'chill_bear',          isDynamic: true,  position: { x: 26, y: 15 }, displayName: 'Mr Bear' },

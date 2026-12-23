@@ -338,7 +338,11 @@ class NPCManagerClass {
     if (!npc?.hostileConfig || !state) {
       console.warn(
         `[Combat] Cannot start a fight with ${npcId} (${route}): ` +
-          (!npc ? `not on map ${this.currentMapId}` : !npc.hostileConfig ? 'not hostile' : 'no state')
+          (!npc
+            ? `not on map ${this.currentMapId}`
+            : !npc.hostileConfig
+              ? 'not hostile'
+              : 'no state')
       );
       return false;
     }
@@ -495,6 +499,17 @@ class NPCManagerClass {
     return false;
   }
 
+  private isStandingStill(npc: NPC): boolean {
+    const state = this.npcStates.get(npc.id);
+    return (
+      npc.behavior === NPCBehavior.STATIC ||
+      this.frozenNPCIds.has(npc.id) ||
+      !state ||
+      state.isWaiting ||
+      state.isInDialogue
+    );
+  }
+
   /**
    * Update animated NPC states (for NPCs with state machines like the cat)
    * Returns true if any animation frame changed (needs re-render)
@@ -531,8 +546,12 @@ class NPCManagerClass {
         }
       }
 
-      // Apply per-state scale override (e.g., smaller during walk animation)
       const npcState = this.npcStates.get(npc.id);
+      if (currentState.idleSprites && this.isStandingStill(npc)) {
+        spriteArray = currentState.idleSprites;
+      }
+
+      // Apply per-state scale override (e.g., smaller during walk animation)
       if (npcState?.baseScale !== undefined) {
         const targetScale = currentState.scale ?? npcState.baseScale;
         if (npc.scale !== targetScale) {

@@ -147,7 +147,7 @@ Shared farm plots are stored in the cloud, not in your personal save. This means
 
 The village beds and the farm-area field are never entirely bare: the villagers
 garden them. Four green fingers tend the public patches — the **Village Elder** and
-the **village child** in the village beds, the **Old Woman** and **Spring Periwinkle**
+**Mary** in the village beds, the **Old Woman** and **Spring Periwinkle**
 in the farm-area field.
 
 - **About a tenth of the public tiles** always have something growing, from

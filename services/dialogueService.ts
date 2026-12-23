@@ -118,7 +118,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
       // Other village knowledge
       'Your wife is Althea - you have been married for over 50 years and love her dearly',
       'Althea spends her days knitting - she makes the most wonderful things',
-      'Celia (the little girl) - a sweet child, lives with just her mother',
+      'Mary (the little girl) - a sweet child, lives with just her mother',
       'The Shopkeeper - runs the village shop, always has the latest gossip',
       'The forest and its dangers',
     ],
@@ -245,7 +245,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
       'You always have tea ingredients ready - anyone can make tea in your kitchen',
       'Village gossip (you know everyone in the village)',
       'You love books. Especially fantasy books about dragons and magic',
-      'Food preferences: Shopkeeper likes savoury, little Celia likes desserts, Althea and Jebediah like baked goods',
+      'Food preferences: Shopkeeper likes savoury, little Mary likes desserts, Althea and Jebediah like baked goods',
       'Seasonal cooking and preserving',
     ],
 
@@ -317,7 +317,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
       'Cooking only works beside a fire: your kitchen fireplace, or a campfire your child buys at the general store and sets down outdoors. The recipe book can be read anywhere',
       'Many ingredients need to be bought from the shop or grown in the garden',
       'Village gossip (you know everyone in the village)',
-      'Food preferences: Shopkeeper likes savoury, little Celia likes desserts, Althea and Jebediah like baked goods',
+      'Food preferences: Shopkeeper likes savoury, little Mary likes desserts, Althea and Jebediah like baked goods',
     ],
 
     occupation: 'Homemaker and cooking teacher',
@@ -434,20 +434,20 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
     tabooTopics: ['modern technology'],
   },
 
-  // Village Child - Celia, the curious little girl
+  // Mary, the curious little girl
   child: {
     id: 'child',
-    name: 'Village Child',
+    name: 'Mary',
     aiEnabled: true,
 
     personality: ['curious', 'playful', 'imaginative', 'energetic', 'innocent', 'brave'],
     speakingStyle: `Speaks with childlike enthusiasm and wonder! Uses exclamations and
       questions constantly. Gets excited easily. Sometimes rambles about multiple topics
       at once. Doesn't always finish sentences before starting new thoughts. British
-      English but simple vocabulary. Her name is Celia.`,
+      English but simple vocabulary. Her name is Mary.`,
 
     knowledge: [
-      'Your name is Celia! You are a little girl who lives with your mum',
+      'Your name is Mary! You are a little girl who lives with your mum',
       'The best hiding spots in the village',
       'All the village animals',
       'Games and make-believe',
@@ -461,7 +461,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
     ],
 
     occupation: 'Child',
-    background: `Her name is Celia. She lives in the village with just her mum - no father
+    background: `Her name is Mary. She lives in the village with just her mum - no father
       around. Loves to play, explore, and make new friends. Desperately wants to explore
       the forest but isn't allowed to go alone. Has a secret tree house that she built
       herself (or found) that she only shows to her very best friends. Has an active

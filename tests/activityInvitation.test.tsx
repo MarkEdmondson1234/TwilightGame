@@ -145,7 +145,7 @@ describe('activity invitations', () => {
     }
   });
   it('only invites a nearby host and hides their invitation after changing maps', () => {
-    state.npcs = [{ id: 'child', name: 'Village Child', position: { x: 30, y: 30 } }];
+    state.npcs = [{ id: 'child', name: 'Mary', position: { x: 30, y: 30 } }];
     state.season = 'autumn';
     const p = { ...props(), mapId: 'village' };
     const view = render(<ActivityInvitation {...p} />);
@@ -153,7 +153,7 @@ describe('activity invitations', () => {
     state.npcs[0].position = { x: 1, y: 0 };
     view.rerender(<ActivityInvitation {...p} blocked />);
     view.rerender(<ActivityInvitation {...p} />);
-    expect(screen.getByRole('button', { name: 'Ask Village Child' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ask Mary' })).toBeInTheDocument();
     state.npcs = [];
     view.rerender(<ActivityInvitation {...p} mapId="home" />);
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument();
@@ -161,7 +161,7 @@ describe('activity invitations', () => {
   it('starts as a small pill on touch and opens the full card on tap', () => {
     // Issue #157: the full card covered a third of a phone screen whenever a host was near.
     state.touch = true;
-    state.npcs = [{ id: 'child', name: 'Village Child', position: { x: 1, y: 0 } }];
+    state.npcs = [{ id: 'child', name: 'Mary', position: { x: 1, y: 0 } }];
     state.season = 'autumn';
     const onVisibilityChange = vi.fn();
     render(
@@ -169,17 +169,17 @@ describe('activity invitations', () => {
     );
     const pill = screen.getByRole('button', { expanded: false });
     expect(screen.queryByRole('button', { name: 'Later' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Ask Village Child' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask Mary' })).not.toBeInTheDocument();
     // Still counts as showing, so the pinned quest keeps yielding to it.
     expect(onVisibilityChange).toHaveBeenLastCalledWith(true);
     fireEvent.click(pill);
-    expect(screen.getByRole('button', { name: 'Ask Village Child' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Ask Mary' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Later' })).toBeInTheDocument();
   });
 
   it('collapses back to the pill on touch without filing the lead away', () => {
     state.touch = true;
-    state.npcs = [{ id: 'child', name: 'Village Child', position: { x: 1, y: 0 } }];
+    state.npcs = [{ id: 'child', name: 'Mary', position: { x: 1, y: 0 } }];
     state.season = 'autumn';
     render(<ActivityInvitation {...props()} mapId="village" />);
     fireEvent.click(screen.getByRole('button', { expanded: false }));
@@ -190,7 +190,7 @@ describe('activity invitations', () => {
   });
 
   it('offers no Collapse on desktop, where there is no pill to return to', () => {
-    state.npcs = [{ id: 'child', name: 'Village Child', position: { x: 1, y: 0 } }];
+    state.npcs = [{ id: 'child', name: 'Mary', position: { x: 1, y: 0 } }];
     state.season = 'autumn';
     render(<ActivityInvitation {...props()} mapId="village" />);
     expect(screen.queryByRole('button', { name: 'Collapse' })).not.toBeInTheDocument();

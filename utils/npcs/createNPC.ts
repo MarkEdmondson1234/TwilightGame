@@ -40,6 +40,8 @@ type AnimatedNPCState = AnimatedNPCStates['states'][string];
  */
 export interface StateConfig {
   sprites: string[];
+  /** Shown instead while standing still: a wanderer's pauses, or talking (optional) */
+  idleSprites?: string[];
   /** Animation speed in ms (default: TIMING.NPC_FRAME_MS = 280) */
   animationSpeed?: number;
   /** How long to stay in this state in ms (optional) */
@@ -156,6 +158,7 @@ function createAnimatedStates(
       duration: config.duration,
       nextState: config.nextState,
       transitionsTo: config.transitionsTo,
+      idleSprites: config.idleSprites,
       directionalSprites: config.directionalSprites,
       proximityTrigger: config.proximityTrigger,
       scale: config.scale,

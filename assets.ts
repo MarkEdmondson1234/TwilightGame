@@ -538,6 +538,10 @@ export const potionAssets = {
 export const npcAssets = {
   little_girl: '/TwilightGame/assets-optimized/npcs/little_girl.png',
   little_girl_portrait: '/TwilightGame/assets-optimized/npcs/little_girl.png',
+  // Mary, the little girl, skipping (drawn facing left)
+  mary_skip_1: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_1.png',
+  mary_skip_2: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_2.png',
+  mary_skip_3: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_3.png',
   // Cat assets: Using originals (in subfolder, not auto-optimized by script)
   cat_sleeping_01: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_01.png',
   cat_sleeping_02: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_02.png',

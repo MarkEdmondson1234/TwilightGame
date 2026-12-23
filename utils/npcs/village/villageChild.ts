@@ -1,7 +1,5 @@
 /**
- * Village Child NPC Factory Function
- *
- * A curious little girl who wanders around the village.
+ * Mary, the village child: a curious little girl who skips around the village.
  */
 
 import { type NPC, Direction, type Position } from '../../../types';
@@ -10,24 +8,20 @@ import { createWanderingNPC } from '../createNPC';
 import { gardenRequestNodes } from '../../../data/npcGardeners';
 
 /**
- * Create a Little Girl (village child) NPC with wandering behavior
+ * Create Mary, a wandering NPC. Her id stays 'child': saved friendships use it.
  *
  * Behavior:
  * - Wanders around the village
- * - No animation (static sprite)
+ * - Skips when she moves sideways, stands still when she stops
  * - Playful, curious dialogue with seasonal variations
  *
  * Uses the createNPC factory to reduce boilerplate.
  *
  * @param id Unique ID for this child
  * @param position Starting position
- * @param name Optional name (defaults to "Village Child")
+ * @param name Optional name (defaults to "Mary")
  */
-export function createVillageChildNPC(
-  id: string,
-  position: Position,
-  name: string = 'Village Child'
-): NPC {
+export function createVillageChildNPC(id: string, position: Position, name: string = 'Mary'): NPC {
   return createWanderingNPC({
     id,
     name,
@@ -35,6 +29,21 @@ export function createVillageChildNPC(
     direction: Direction.Right,
     sprite: npcAssets.little_girl,
     portraitSprite: npcAssets.little_girl_portrait,
+    reverseFlip: true, // Her skipping is drawn facing left
+    states: {
+      walking: {
+        sprites: [
+          npcAssets.mary_skip_1,
+          npcAssets.mary_skip_2,
+          npcAssets.mary_skip_3,
+          npcAssets.mary_skip_2,
+        ],
+        animationSpeed: 170,
+        idleSprites: [npcAssets.little_girl],
+        directionalSprites: { up: [npcAssets.little_girl], down: [npcAssets.little_girl] },
+      },
+    },
+    initialState: 'walking',
     scale: 4.2, // Slightly larger than default for visibility
     collisionRadius: 0.35, // Small collision so player can't walk through
     dialogue: [
@@ -68,7 +77,11 @@ export function createVillageChildNPC(
         },
         responses: [
           { text: 'What is Crate Trail?', nextId: 'crate_trail_invitation' },
-          { text: 'Can we carve a pumpkin?', nextId: 'pumpkin_invitation', requiredSeason: 'autumn' },
+          {
+            text: 'Can we carve a pumpkin?',
+            nextId: 'pumpkin_invitation',
+            requiredSeason: 'autumn',
+          },
           {
             text: 'What do you like to play?',
             nextId: 'play_games',
@@ -157,7 +170,7 @@ export function createVillageChildNPC(
         },
       },
 
-      // The village child plants her own little patch of the public beds —
+      // Mary plants her own little patch of the public beds —
       // see data/npcGardeners.ts and design_docs/planned/NPC_GARDENS.md.
       ...gardenRequestNodes('village_child'),
     ],
@@ -172,8 +185,18 @@ export function createVillageChildNPC(
     seasonalLocations: {
       spring: { mapId: 'village', position: { x: 18, y: 8 }, direction: Direction.Down },
       summer: { mapId: 'village', position: { x: 18, y: 8 }, direction: Direction.Down },
-      autumn: { mapId: 'house2', position: { x: 11.5, y: 6 }, direction: Direction.Down, static: true },
-      winter: { mapId: 'house2', position: { x: 11.5, y: 6 }, direction: Direction.Down, static: true },
+      autumn: {
+        mapId: 'house2',
+        position: { x: 11.5, y: 6 },
+        direction: Direction.Down,
+        static: true,
+      },
+      winter: {
+        mapId: 'house2',
+        position: { x: 11.5, y: 6 },
+        direction: Direction.Down,
+        static: true,
+      },
     },
   });
 }
