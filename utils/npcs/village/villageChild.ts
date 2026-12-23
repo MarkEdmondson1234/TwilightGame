@@ -12,7 +12,7 @@ import { gardenRequestNodes } from '../../../data/npcGardeners';
  *
  * Behavior:
  * - Wanders around the village
- * - Skips when she moves sideways or up, stands still when she stops
+ * - Skips whichever way she moves, stands still when she stops
  * - Playful, curious dialogue with seasonal variations
  *
  * Uses the createNPC factory to reduce boilerplate.
@@ -48,7 +48,12 @@ export function createVillageChildNPC(id: string, position: Position, name: stri
             npcAssets.mary_up_2,
             npcAssets.mary_up_stand,
           ],
-          down: [npcAssets.little_girl],
+          down: [
+            npcAssets.mary_down_1,
+            npcAssets.mary_down_2,
+            npcAssets.mary_down_3,
+            npcAssets.mary_down_2,
+          ],
         },
       },
     },

@@ -1,7 +1,7 @@
 /**
  * @vitest-environment node
  *
- * Mary skips only while she is moving sideways. Without the standing picture she
+ * Mary skips only while she is moving. Without the standing picture she
  * would skip on the spot through every pause and conversation.
  */
 import { beforeEach, expect, it, vi } from 'vitest';
@@ -41,9 +41,9 @@ it('skips left and right, and her drawings face left', () => {
   expect(mary.reverseFlip).toBe(true);
 });
 
-it('stands still when she stops, talks, or walks down', () => {
+it('stands still when she stops or talks', () => {
   expect(draw(Direction.Left, true)).toBe(npcAssets.little_girl);
-  expect(draw(Direction.Down, false)).toBe(npcAssets.little_girl);
+  expect(draw(Direction.Down, true)).toBe(npcAssets.little_girl);
   npcManager.setNPCDialogueState('child', true);
   expect(draw(Direction.Left, false)).toBe(npcAssets.little_girl);
 });
@@ -55,6 +55,12 @@ it('is seen from behind going up, but turns round to talk', () => {
   expect(draw(Direction.Up, true)).toBe(npcAssets.mary_up_stand);
   npcManager.setNPCDialogueState('child', true);
   expect(draw(Direction.Up, true)).toBe(npcAssets.little_girl);
+});
+
+it('skips towards us going down', () => {
+  expect([npcAssets.mary_down_1, npcAssets.mary_down_2, npcAssets.mary_down_3]).toContain(
+    draw(Direction.Down, false)
+  );
 });
 
 it('is not mirrored step by step, having a drawing for each foot', () => {

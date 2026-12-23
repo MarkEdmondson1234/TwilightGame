@@ -554,6 +554,10 @@ export const npcAssets = {
   mary_up_1: '/TwilightGame/assets-optimized/npcs/mary/mary_up_1.png',
   mary_up_2: '/TwilightGame/assets-optimized/npcs/mary/mary_up_2.png',
   mary_up_stand: '/TwilightGame/assets-optimized/npcs/mary/mary_up_stand.png',
+  // ...and towards us, walking down
+  mary_down_1: '/TwilightGame/assets-optimized/npcs/mary/mary_down_1.png',
+  mary_down_2: '/TwilightGame/assets-optimized/npcs/mary/mary_down_2.png',
+  mary_down_3: '/TwilightGame/assets-optimized/npcs/mary/mary_down_3.png',
   // Cat assets: Using originals (in subfolder, not auto-optimized by script)
   cat_sleeping_01: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_01.png',
   cat_sleeping_02: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_02.png',
