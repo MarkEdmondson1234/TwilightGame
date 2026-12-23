@@ -153,9 +153,7 @@ export function digMaze(rng: () => number, cols: number, rows: number, cavernCou
   const wallBetween = (c: number, r: number, dc: number, dr: number): Position[] => {
     const { x, y } = cellOrigin({ col: c, row: r });
     return [0, 1, 2].map((i) =>
-      dc !== 0
-        ? { x: dc > 0 ? x + 3 : x - 1, y: y + i }
-        : { x: x + i, y: dr > 0 ? y + 3 : y - 1 }
+      dc !== 0 ? { x: dc > 0 ? x + 3 : x - 1, y: y + i } : { x: x + i, y: dr > 0 ? y + 3 : y - 1 }
     );
   };
   const deadEnds: Maze['deadEnds'] = [];

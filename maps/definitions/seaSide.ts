@@ -7,7 +7,12 @@ import {
 } from '../../types';
 import { parseGrid } from '../gridParser';
 import { Z_PARALLAX_FAR, Z_SPRITE_BACKGROUND, Z_SPRITE_FOREGROUND } from '../../zIndex';
-import { createShellaNPC } from '../../utils/npcFactories';
+import {
+  createEugeneNPC,
+  createEugeneNightNPC,
+  createShellaAsleepNPC,
+  createShellaNPC,
+} from '../../utils/npcFactories';
 
 /**
  * Sea Side - Sunny ocean beach (background-image exterior room)
@@ -68,6 +73,9 @@ function oceanLayer(file: string, zIndex: number, condition: TimeLayerCondition)
   };
 }
 
+/** On top of the smaller rock, left of the truck */
+const EUGENE_ROCK = { x: 3.15, y: 5.35 };
+
 const seaSideLayers: RoomLayer[] = [
   // Backgrounds - all stacked at Z_PARALLAX_FAR (-100, behind everything). Exactly one is
   // visible for any season x phase; tests/timeLayerCondition.test.ts checks this.
@@ -106,6 +114,31 @@ const seaSideLayers: RoomLayer[] = [
   {
     type: 'npc',
     npc: createShellaNPC({ x: 10, y: 5 }),
+    zIndex: Z_SPRITE_BACKGROUND,
+  },
+  {
+    type: 'npc',
+    npc: createShellaAsleepNPC({ x: 10, y: 5 }),
+    zIndex: Z_SPRITE_BACKGROUND,
+  },
+
+  // Eugene the owl on the rocks: asleep by day, awake at night. Summer only, with Shella.
+  {
+    type: 'npc',
+    npc: {
+      ...createEugeneNPC('eugene', EUGENE_ROCK),
+      visibilityConditions: { season: 'summer' },
+      interactionRadius: 2.5,
+    },
+    zIndex: Z_SPRITE_BACKGROUND,
+  },
+  {
+    type: 'npc',
+    npc: {
+      ...createEugeneNightNPC('eugene_night', EUGENE_ROCK),
+      visibilityConditions: { season: 'summer' },
+      interactionRadius: 2.5,
+    },
     zIndex: Z_SPRITE_BACKGROUND,
   },
 

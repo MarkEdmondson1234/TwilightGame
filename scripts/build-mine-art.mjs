@@ -89,7 +89,7 @@ const crack = 'M250 0 L226 74 L286 138 L238 214 L300 292 L254 372 L292 440 L262 
 const branches = 'M286 138 L372 112 L420 58 M238 214 L142 238 L74 206 M300 292 L392 322 L448 392 M254 372 L168 404 L132 472';
 await sharp(`${SRC}/tiles/rock_wall.png`)
   .resize(SIZE, SIZE)
-  .modulate({ brightness: 1.45 })
+  .modulate({ brightness: 0.95 })
   .composite([
     {
       input: svg(`<g fill="none" stroke-linejoin="round" stroke-linecap="round">

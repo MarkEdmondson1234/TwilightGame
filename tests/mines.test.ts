@@ -18,6 +18,7 @@ import {
   getCombatantByGameId,
   getCombatantByNPCName,
 } from '../minigames/combat-encounter/antagonists';
+import { USABLE_ITEMS } from '../minigames/combat-encounter/usableItems';
 import { getMiniGame } from '../minigames/registry';
 import { TileType, type MapDefinition } from '../types';
 import { CREATURES } from '../utils/npcs/mine/creatures';
@@ -160,6 +161,10 @@ describe('mining data', () => {
       ...PICKAXES.map((p) => p.itemId),
     ];
     expect(ids.filter((id) => !ITEMS[id])).toEqual([]);
+  });
+
+  it('fights offer items that exist (two potions once had the wrong ids and never appeared)', () => {
+    expect(USABLE_ITEMS.map((item) => item.id).filter((id) => !ITEMS[id])).toEqual([]);
   });
 
   it('every mineable tile is solid, or there would be nothing to reach', () => {

@@ -11,7 +11,13 @@
  * would wall part of the level off. So every level can be walked from end to
  * end without a pickaxe, and whatever stands on a reachable tile can be reached.
  */
-import { TileType, type MapDefinition, type NPC, type Position, type Transition } from '../../types';
+import {
+  TileType,
+  type MapDefinition,
+  type NPC,
+  type Position,
+  type Transition,
+} from '../../types';
 import { MINING } from '../../constants';
 import { MINE_ROCKS } from '../../data/mining';
 import { gameState } from '../../GameState';
@@ -110,7 +116,8 @@ export function generateRandomCave(
   maze.caverns.forEach((cavern, i) => {
     if (i === denIndex || theme.centrepieces.length === 0) return;
     const piece = theme.centrepieces[Math.floor(rng() * theme.centrepieces.length)];
-    const size = piece === TileType.MINE_CRYSTAL_LG ? 6 : piece === TileType.MINE_CRYSTAL_MD ? 4 : 5;
+    const size =
+      piece === TileType.MINE_CRYSTAL_LG ? 6 : piece === TileType.MINE_CRYSTAL_MD ? 4 : 5;
     const inset = Math.floor((CAVERN_TILES - size) / 2);
     grid.tryPut(cavern.x + inset, cavern.y + inset, piece, MINE_SPAWN);
   });
@@ -122,7 +129,11 @@ export function generateRandomCave(
       !!den && x >= den.x && x < den.x + CAVERN_TILES && y >= den.y && y < den.y + CAVERN_TILES
     );
   };
-  const scatter = (count: number, tile: () => TileType, fits: (x: number, y: number) => boolean) => {
+  const scatter = (
+    count: number,
+    tile: () => TileType,
+    fits: (x: number, y: number) => boolean
+  ) => {
     let placed = 0;
     for (let attempt = 0; attempt < count * 25 && placed < count; attempt++) {
       const x = between(1, width - 2);
@@ -134,7 +145,9 @@ export function generateRandomCave(
   };
   // Drawn two tiles square from this corner, so it needs that much floor.
   const roomForSmall = (x: number, y: number) =>
-    [0, 1].every((dy) => [0, 1].every((dx) => isFloor(x + dx, y + dy) && !keepClear(x + dx, y + dy)));
+    [0, 1].every((dy) =>
+      [0, 1].every((dx) => isFloor(x + dx, y + dy) && !keepClear(x + dx, y + dy))
+    );
   // Against a wall, so there are always two clear tiles to walk past on.
   const againstWall = (x: number, y: number) =>
     isRock(x - 1, y) || isRock(x + 1, y) || isRock(x, y - 1) || isRock(x, y + 1);
@@ -145,27 +158,39 @@ export function generateRandomCave(
   scatter(theme.smallCrystals, () => TileType.MINE_CRYSTAL_SM, roomForSmall);
   scatter(Math.round(cells / CELLS_PER_ORE), () => oreForDepth(depth, rng()), againstWall);
   scatter(Math.round(cells / CELLS_PER_ROCK), () => TileType.CAVE_ROCK, againstWall);
-  scatter(theme.mushrooms, () => TileType.CAVE_MUSHROOM, () => true);
+  scatter(
+    theme.mushrooms,
+    () => TileType.CAVE_MUSHROOM,
+    () => true
+  );
   scatter(1, () => (rng() < 0.05 ? TileType.WELL : TileType.MINE_FLOOR), roomForSmall);
 
   // --- Light: always one at the way down, so it shows from a distance --------------
   grid.put(exitCell.x, exitCell.y + 2, TileType.WALL_TORCH);
   grid.put(1, 9, TileType.WALL_TORCH);
   const torches: Position[] = [];
-  scatter(MAX_TORCHES - 2, () => TileType.WALL_TORCH, (x, y) => {
-    if (!againstWall(x, y) || torches.some((t) => Math.hypot(t.x - x, t.y - y) < 7)) return false;
-    torches.push({ x, y });
-    return true;
-  });
+  scatter(
+    MAX_TORCHES - 2,
+    () => TileType.WALL_TORCH,
+    (x, y) => {
+      if (!againstWall(x, y) || torches.some((t) => Math.hypot(t.x - x, t.y - y) < 7)) return false;
+      torches.push({ x, y });
+      return true;
+    }
+  );
 
   // --- The magic shop: rare at first, likelier the deeper you are ---------------------
   if (rng() < Math.min(0.01 + (depth - 1) * 0.02, 0.25)) {
     let door: Position | null = null;
-    scatter(1, () => TileType.SHOP_DOOR, (x, y) => {
-      if (!isRock(x, y - 1)) return false;
-      door = { x, y };
-      return true;
-    });
+    scatter(
+      1,
+      () => TileType.SHOP_DOOR,
+      (x, y) => {
+        if (!isRock(x, y - 1)) return false;
+        door = { x, y };
+        return true;
+      }
+    );
     if (door) {
       transitions.push({
         fromPosition: door,

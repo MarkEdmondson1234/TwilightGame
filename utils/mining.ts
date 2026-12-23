@@ -63,7 +63,8 @@ export function rockInReach(player: Position, mapId: string): MineTarget | null 
   let bestDistance = Infinity;
   forEachRockNear(player, (target) => {
     const distance = distanceToRock(player, target);
-    if (distance <= MINING.REACH && distance < bestDistance) [best, bestDistance] = [target, distance];
+    if (distance <= MINING.REACH && distance < bestDistance)
+      [best, bestDistance] = [target, distance];
   });
   return best;
 }

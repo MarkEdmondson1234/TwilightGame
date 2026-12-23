@@ -33,8 +33,18 @@ export const PICKAXES: readonly Pickaxe[] = [
   { itemId: 'tool_pickaxe', power: 1 },
 ];
 
-const always = (itemId: string, min: number, max = min): MineDrop => ({ itemId, min, max, chance: 1 });
-const maybe = (itemId: string, chance: number, max = 1): MineDrop => ({ itemId, min: 1, max, chance });
+const always = (itemId: string, min: number, max = min): MineDrop => ({
+  itemId,
+  min,
+  max,
+  chance: 1,
+});
+const maybe = (itemId: string, chance: number, max = 1): MineDrop => ({
+  itemId,
+  min: 1,
+  max,
+  chance,
+});
 
 export const MINE_ROCKS: ReadonlyMap<TileType, MineRock> = new Map([
   [
@@ -52,19 +62,39 @@ export const MINE_ROCKS: ReadonlyMap<TileType, MineRock> = new Map([
   ],
   [
     TileType.ORE_COPPER,
-    { label: 'Copper', toughness: 3, needs: 1, drops: [always('copper_ore', 1, 3), maybe('stone', 0.5)] },
+    {
+      label: 'Copper',
+      toughness: 3,
+      needs: 1,
+      drops: [always('copper_ore', 1, 3), maybe('stone', 0.5)],
+    },
   ],
   [
     TileType.ORE_IRON,
-    { label: 'Iron', toughness: 5, needs: 2, drops: [always('iron_ore', 1, 3), maybe('stone', 0.5)] },
+    {
+      label: 'Iron',
+      toughness: 5,
+      needs: 2,
+      drops: [always('iron_ore', 1, 3), maybe('stone', 0.5)],
+    },
   ],
   [
     TileType.ORE_GOLD,
-    { label: 'Gold', toughness: 8, needs: 3, drops: [always('gold_ore', 1, 2), maybe('stone', 0.5)] },
+    {
+      label: 'Gold',
+      toughness: 8,
+      needs: 3,
+      drops: [always('gold_ore', 1, 2), maybe('stone', 0.5)],
+    },
   ],
   [
     TileType.MINE_CRYSTAL_SM,
-    { label: 'Crystal', toughness: 3, needs: 1, drops: [always('quartz', 1, 2), maybe('amethyst', 0.15)] },
+    {
+      label: 'Crystal',
+      toughness: 3,
+      needs: 1,
+      drops: [always('quartz', 1, 2), maybe('amethyst', 0.15)],
+    },
   ],
   [
     TileType.MINE_CRYSTAL_MD,
@@ -84,7 +114,10 @@ export const MINE_ROCKS: ReadonlyMap<TileType, MineRock> = new Map([
       drops: [always('quartz', 4, 6), always('amethyst', 2, 3), maybe('shadow_essence', 0.3)],
     },
   ],
-  [TileType.CRACKED_WALL, { label: 'Cracked Wall', toughness: 3, needs: 1, drops: [always('stone', 2, 4)] }],
+  [
+    TileType.CRACKED_WALL,
+    { label: 'Cracked Wall', toughness: 3, needs: 1, drops: [always('stone', 2, 4)] },
+  ],
 ] as Array<[TileType, MineRock]>);
 
 export function rollDrops(rock: MineRock, random: () => number = Math.random) {

@@ -143,9 +143,7 @@ export class MineGrid {
   /** The floor tile nearest to `target` that can be walked to from `from`. */
   nearestReachable(target: Position, from: Position): Position | null {
     const steps = this.distancesFrom(from);
-    return (
-      this.floorByDistance(target).find(({ x, y }) => steps[y * this.width + x] >= 0) ?? null
-    );
+    return this.floorByDistance(target).find(({ x, y }) => steps[y * this.width + x] >= 0) ?? null;
   }
 
   /**

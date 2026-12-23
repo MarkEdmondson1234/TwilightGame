@@ -78,7 +78,8 @@ export const TOADGRUMP_CONFIG: CombatantConfig = {
   playerWinText: ['Boing! The Toadgrump bounces off the wall.', 'Got it! Spores go everywhere.'],
   playerLoseText: ['Pfff! A faceful of spores. Achoo!', 'Boing! It bounced right off you.'],
   drawText: ['You both sneeze at once.', 'You circle each other. It scowls.'],
-  introText: 'A Toadgrump stamps out of the dark. You have trodden on its favourite patch of damp...',
+  introText:
+    'A Toadgrump stamps out of the dark. You have trodden on its favourite patch of damp...',
   victoryText: 'The Toadgrump huffs, turns round and stumps away, leaving a few mushrooms behind.',
   defeatText: 'So many spores... you sneeze until you have to sit down...',
   goldReward: { min: 3, max: 8 },
@@ -117,7 +118,8 @@ export const SHARDLING_CONFIG: CombatantConfig = {
   playerLoseText: ['Ouch, pointy!', 'It twinkles past and gives you a prod.'],
   drawText: ['Ting! Neither of you gives way.', 'You are both dazzled for a moment.'],
   introText: 'What you took for a crystal has opened its eyes, and they are not friendly...',
-  victoryText: 'The Shardling chimes once, crossly, and skitters off, shedding crystals as it goes.',
+  victoryText:
+    'The Shardling chimes once, crossly, and skitters off, shedding crystals as it goes.',
   defeatText: 'All those lights and rainbows make your head spin...',
   goldReward: { min: 5, max: 12 },
   itemRewards: [

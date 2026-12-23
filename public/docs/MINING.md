@@ -6,7 +6,7 @@ The mine entrance is at the top of the village. Every level is a maze, and the m
 
 1. Find **Nigel the bat**. He is just inside the first cave in the daytime and out in the village at night.
 2. Buy a **Pickaxe** from him.
-3. Stand next to a rock and click it, tap it, or press **E** (or the action button). Most rocks take a few hits, and each hit uses a little stamina.
+3. Stand next to a rock and click it, tap it, or press **E**. Most rocks take a few hits, and each hit uses a little stamina.
 
 You do not need to hold the pickaxe. As long as you own one, you will use your best.
 

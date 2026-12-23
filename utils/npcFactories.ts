@@ -53,5 +53,6 @@ export {
   createNigelNightNPC,
   // Sea Side NPCs
   createShellaNPC,
+  createShellaAsleepNPC,
   SHELLA_NPC_ID,
 } from './npcs';
