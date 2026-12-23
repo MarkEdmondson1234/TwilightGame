@@ -210,6 +210,7 @@ export interface PlacedItem {
   image: string; // Image URL
   timestamp: number; // When it was placed
   permanent?: boolean; // If true, item never decays (decorations)
+  wasShared?: boolean; // The shared world has confirmed this item (never sent; see multiplayer/placedItemsPlan.ts)
   // Custom painting fields (for player-uploaded paintings)
   paintingId?: string; // Links to PaintingData in DecorationManager
   customImage?: string; // Custom image URL (uploaded painting)

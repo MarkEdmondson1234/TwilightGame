@@ -57,6 +57,22 @@ export const worldMethods = {
   },
 
   /**
+   * Bring items of ours in line with the shared world, by id. Saved, but no
+   * event: that would send them straight back out.
+   */
+  updatePlacedItemsFromWorld(
+    this: GameStateManager,
+    updates: ReadonlyMap<string, Partial<PlacedItem>>
+  ): void {
+    if (!this.state.placedItems.some((item) => updates.has(item.id))) return;
+    this.state.placedItems = this.state.placedItems.map((item) => {
+      const update = updates.get(item.id);
+      return update ? { ...item, ...update } : item;
+    });
+    this.notify();
+  },
+
+  /**
    * Remove a placed item by ID
    */
   removePlacedItem(this: GameStateManager, itemId: string): void {

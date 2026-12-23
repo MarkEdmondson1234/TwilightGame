@@ -196,6 +196,8 @@ const stubSharedPlacedItemsService = {
   startListening: (_mapId: string) => false,
   stopListening: () => {},
   getPublishedIds: () => [] as string[],
+  hasAnswered: () => false,
+  onFirstAnswer: (_cb: (confirmedIds: ReadonlySet<string>) => void) => () => {},
   writeItem: async (_item: PlacedItem) => false as boolean,
   deleteItem: async (_itemId: string) => false as boolean,
   destroy: () => {},

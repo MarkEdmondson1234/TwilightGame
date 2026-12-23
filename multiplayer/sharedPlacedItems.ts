@@ -72,8 +72,9 @@ function pruneUndefined<T>(value: T): T {
 }
 
 export function toPublishablePayload(item: PlacedItem): PlacedItem {
-  if (!item.paintingId) return pruneUndefined(item);
-  const { customImage: _omitted, ...withoutImage } = item;
+  const { wasShared: _ours, ...shared } = item;
+  if (!item.paintingId) return pruneUndefined(shared);
+  const { customImage: _omitted, ...withoutImage } = shared;
   return pruneUndefined(withoutImage);
 }
 
@@ -98,7 +99,11 @@ class SharedPlacedItemsManager {
 
   /** Apply an inbound item (add or update). */
   apply(item: PlacedItem): void {
-    this.items.set(item.id, item);
+    // An update arrives without its picture. Keep the one we have already fetched.
+    const known = this.items.get(item.id);
+    const samePicture = !!item.paintingId && known?.paintingId === item.paintingId;
+    const customImage = item.customImage ?? (samePicture ? known?.customImage : undefined);
+    this.items.set(item.id, customImage ? { ...item, customImage } : item);
   }
 
   /**
