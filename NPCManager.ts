@@ -7,6 +7,7 @@ import { eventBus, GameEvent } from './utils/EventBus';
 import { audioManager } from './utils/AudioManager';
 import { createDecisionRandom, slotPhaseOffset } from './utils/seededRandom';
 import { debugLog } from './utils/debugLog';
+import { canSee, stepTowards } from './utils/npcs/mine/pursuit';
 
 /**
  * NPCManager - Single Source of Truth for all NPC data
@@ -424,6 +425,12 @@ class NPCManagerClass {
     }
   }
 
+  /** Whether a point is inside a wall. Scenery drawn over several tiles can be seen past. */
+  private readonly isWallAt = (x: number, y: number): boolean => {
+    const tile = getTileData(Math.floor(x), Math.floor(y));
+    return !!tile && isTileSolid(tile.collisionType) && !metadataCache.isMultiTileSprite(tile.type);
+  };
+
   /**
    * Check if position would collide with solid tiles or multi-tile sprites
    * Uses the same collision detection logic as the player (from useCollisionDetection.ts)
@@ -768,7 +775,11 @@ class NPCManagerClass {
         const cooldownElapsed =
           !state.lastCombatTime || currentTime - state.lastCombatTime >= hc.combatCooldownMs;
 
-        if (distance <= hc.detectionRadius && cooldownElapsed) {
+        if (
+          distance <= hc.detectionRadius &&
+          cooldownElapsed &&
+          canSee(npc.position, playerPos, this.isWallAt)
+        ) {
           // Switch to pursuing state if not already
           if (!state.isPursuing) {
             state.isPursuing = true;
@@ -785,9 +796,9 @@ class NPCManagerClass {
 
           // Move toward player
           const movement = this.NPC_SPEED * hc.pursuitSpeed * deltaTime;
-          const newPos = { ...npc.position };
-          newPos.x += (dx / distance) * movement;
-          newPos.y += (dy / distance) * movement;
+          const newPos = stepTowards(npc.position, playerPos, movement, (position) =>
+            this.checkCollision(position, npc.canFly)
+          );
 
           // Update facing direction
           if (Math.abs(dx) > Math.abs(dy)) {
@@ -796,7 +807,7 @@ class NPCManagerClass {
             npc.direction = dy > 0 ? Direction.Down : Direction.Up;
           }
 
-          if (!this.checkCollision(newPos, npc.canFly)) {
+          if (newPos) {
             npc.position = newPos;
             anyNPCMoved = true;
           }

@@ -5,11 +5,12 @@
  * - Paints: forageable + honey/water → paint pot (for framed paintings)
  * - Flower Arrangements: vase + foraged flowers → arrangement
  * - Potted Plants: plant pot + crop → potted plant
+ * - Stonework: stone, ore and gems from the mines → garden ornaments
  */
 
 // ===== RECIPE TYPES =====
 
-export type DecorationRecipeCategory = 'paint' | 'flower_arrangement' | 'potted_plant' | 'canvas';
+export type DecorationRecipeCategory = 'paint' | 'flower_arrangement' | 'potted_plant' | 'canvas' | 'stonework';
 
 export interface DecorationIngredient {
   itemId: string;
@@ -320,6 +321,48 @@ export const POTTED_PLANT_RECIPES: Record<string, DecorationRecipe> = {
   },
 };
 
+// ===== STONEWORK RECIPES =====
+
+export const STONEWORK_RECIPES: Record<string, DecorationRecipe> = {
+  decoration_stone_pillar: {
+    id: 'decoration_stone_pillar',
+    displayName: 'Stone Pillar',
+    description: 'A tall pillar for the garden.',
+    category: 'stonework',
+    ingredients: [{ itemId: 'stone', quantity: 12 }],
+    resultItemId: 'decoration_stone_pillar',
+    resultQuantity: 1,
+    hint: 'Break rocks in the mines with a pickaxe.',
+  },
+  decoration_mine_lantern: {
+    id: 'decoration_mine_lantern',
+    displayName: 'Miner’s Lantern',
+    description: 'An iron lantern, like the ones in the tunnels.',
+    category: 'stonework',
+    ingredients: [
+      { itemId: 'iron_ore', quantity: 2 },
+      { itemId: 'coal', quantity: 3 },
+    ],
+    resultItemId: 'decoration_mine_lantern',
+    resultQuantity: 1,
+    hint: 'Iron needs a copper pickaxe. Look from the third level down.',
+  },
+  decoration_crystal_garden: {
+    id: 'decoration_crystal_garden',
+    displayName: 'Crystal Garden',
+    description: 'Crystals growing together. It never needs watering.',
+    category: 'stonework',
+    ingredients: [
+      { itemId: 'quartz', quantity: 5 },
+      { itemId: 'amethyst', quantity: 1 },
+      { itemId: 'stone', quantity: 3 },
+    ],
+    resultItemId: 'decoration_crystal_garden',
+    resultQuantity: 1,
+    hint: 'Crystals grow all over the Crystal Grotto.',
+  },
+};
+
 // ===== ALL RECIPES =====
 
 export const ALL_DECORATION_RECIPES: Record<string, DecorationRecipe> = {
@@ -327,6 +370,7 @@ export const ALL_DECORATION_RECIPES: Record<string, DecorationRecipe> = {
   [CANVAS_RECIPE.id]: CANVAS_RECIPE,
   ...FLOWER_ARRANGEMENT_RECIPES,
   ...POTTED_PLANT_RECIPES,
+  ...STONEWORK_RECIPES,
 };
 
 /**

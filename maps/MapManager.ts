@@ -4,6 +4,7 @@ import { npcManager } from '../NPCManager';
 import { validateMapDefinition } from './gridParser';
 import { TILE_LEGEND, PLAYER_SIZE } from '../constants';
 import { metadataCache } from '../utils/MetadataCache';
+import { eventBus, GameEvent } from '../utils/EventBus';
 import { reportMessageOnce } from '../utils/errorReporting';
 
 /**
@@ -387,6 +388,7 @@ class MapManager {
     if (ty < 0 || ty >= this.currentMap.grid.length) return false;
     if (tx < 0 || tx >= this.currentMap.grid[0].length) return false;
     this.currentMap.grid[ty][tx] = tileType;
+    eventBus.emit(GameEvent.MAP_TILE_CHANGED, { mapId: this.currentMap.id, x: tx, y: ty });
     return true;
   }
 

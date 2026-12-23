@@ -17,7 +17,7 @@
  * notice, because a randomly generated forest looks perfectly fine on its own.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import ts from 'typescript';
 import { generateRandomForest, generateRandomCave, generateLavaMap } from '../maps/procedural';
@@ -124,13 +124,17 @@ describe('procedural map determinism', () => {
   }
 
   it('generation reads no clock and no unseeded randomness', () => {
-    const source = readFileSync(join(__dirname, '../maps/procedural.ts'), 'utf-8');
+    const mine = join(__dirname, '../maps/mine');
+    const files = [
+      join(__dirname, '../maps/procedural.ts'),
+      ...readdirSync(mine).map((file) => join(mine, file)),
+    ];
 
-    const offenders = nondeterministicCalls(source);
+    const offenders = files.flatMap((file) => nondeterministicCalls(readFileSync(file, 'utf-8')));
 
     expect(
       offenders,
-      'maps/procedural.ts must derive every random choice from its seed ' +
+      'maps/procedural.ts and maps/mine/ must derive every random choice from its seed ' +
         '(use the local `rng()` / `rand()`), or two players entering the same ' +
         'map id will see different worlds:\n' +
         offenders.join('\n')

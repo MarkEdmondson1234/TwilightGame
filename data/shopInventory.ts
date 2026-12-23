@@ -575,11 +575,21 @@ export function getShellaShopInventory(season: Season): ShopItem[] {
   });
 }
 
-/** Nigel the bat's stock: tools, at the General Store's prices so neither undercuts the other. */
+/** Only Nigel sells pickaxes. */
+const NIGELS_PICKAXE: ShopItem = {
+  itemId: 'tool_pickaxe',
+  buyPrice: 75,
+  sellPrice: 45,
+  stock: 'unlimited',
+};
+/** The rest of his tools, at the General Store's prices so neither undercuts the other. */
 const NIGELS_STOCK = ['tool_hoe', 'tool_watering_can', 'tool_skis', 'furniture_campfire'];
 
 export function getNigelsShopInventory(): ShopItem[] {
-  return GENERAL_STORE_INVENTORY.filter((item) => NIGELS_STOCK.includes(item.itemId));
+  return [
+    NIGELS_PICKAXE,
+    ...GENERAL_STORE_INVENTORY.filter((item) => NIGELS_STOCK.includes(item.itemId)),
+  ];
 }
 
 /** The shop id a map's counter opens — the map id itself, except for the magic shop. */

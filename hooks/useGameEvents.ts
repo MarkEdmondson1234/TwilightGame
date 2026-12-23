@@ -19,7 +19,7 @@ import { TIMING } from '../constants';
  * Return type for useGameEvents hook
  */
 export interface UseGameEventsReturn {
-  /** Increments when farm plots change (till, plant, water, harvest, etc.) */
+  /** Increments when a farm plot or a map tile changes (till, plant, harvest, rock mined, etc.) */
   farmUpdateTrigger: number;
 
   /** Increments when NPCs move or spawn */
@@ -52,6 +52,10 @@ export function useGameEvents(): UseGameEventsReturn {
     const unsubscribers = [
       // Farm events
       eventBus.on(GameEvent.FARM_PLOT_CHANGED, () => {
+        setFarmUpdateTrigger((prev) => prev + 1);
+      }),
+      // Mined rocks and opened passages redraw through the same path as soil.
+      eventBus.on(GameEvent.MAP_TILE_CHANGED, () => {
         setFarmUpdateTrigger((prev) => prev + 1);
       }),
       eventBus.on(GameEvent.FARM_CROP_GREW, () => {

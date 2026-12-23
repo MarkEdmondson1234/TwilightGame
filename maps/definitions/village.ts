@@ -176,7 +176,7 @@ export const village: MapDefinition = {
       hasDoor: true,
     },
     {
-      fromPosition: { x: 20, y: 3 }, // Mine entrance (M tile)
+      fromPosition: { x: 20, y: 3.5 }, // Just in front of the mine entrance (M tile at 20,3)
       tileType: TileType.MINE_ENTRANCE,
       toMapId: 'RANDOM_CAVE',
       toPosition: { x: 3, y: 12 }, // Spawn left side, next to village exit tile

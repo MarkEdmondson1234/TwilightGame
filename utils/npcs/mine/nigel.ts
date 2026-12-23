@@ -14,11 +14,10 @@ import { type NPC, type Position } from '../../../types';
 import { npcAssets } from '../../../assets';
 import { TimeManager, TimeOfDay } from '../../TimeManager';
 import { createStaticNPC, type StateConfig } from '../createNPC';
+import { NIGEL_SHOP_NODE, NIGEL_UPGRADE_NODE, nigelUpgradeDialogue } from './nigelPickaxes';
 
 export const NIGEL_CAVE_ID = 'nigel';
 export const NIGEL_VILLAGE_ID = 'nigel_night';
-/** Choosing this reply opens his shop — see utils/dialogueHandlers.ts */
-export const NIGEL_SHOP_NODE = 'nigel_shop';
 
 /** How long he looks one way before turning to look the other */
 const TURN_MS = 6000;
@@ -81,11 +80,13 @@ function createNigel(
         text: greeting,
         responses: [
           { text: 'Show me your tools', nextId: NIGEL_SHOP_NODE },
+          { text: 'Can you make my pickaxe better?', nextId: NIGEL_UPGRADE_NODE },
           { text: 'Do you keep them all in your wings?', nextId: 'wings' },
           { text: about.question, nextId: 'about' },
         ],
       },
       { id: NIGEL_SHOP_NODE, text: 'Feast your eyes!' },
+      ...nigelUpgradeDialogue(),
       {
         id: 'wings',
         text: 'Best pockets anywhere! The only trouble is flying. I tried it once with the big hammer in and went round in circles until teatime.',

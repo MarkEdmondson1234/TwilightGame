@@ -13,7 +13,8 @@
 
 import { mapManager } from '../maps/MapManager';
 import { gameState } from '../GameState';
-import { findClearTileNear, getTileCoords } from './mapUtils';
+import { doorwayOf, MineGrid } from '../maps/mine/mineGrid';
+import { getTileCoords } from './mapUtils';
 import { TileType } from '../types';
 import { debugLog } from './debugLog';
 import { battleManager } from '../multiplayer/battle';
@@ -22,8 +23,8 @@ import { battleManager } from '../multiplayer/battle';
 const LAVA_SPAWN = { x: 3, y: 15 };
 
 /**
- * Pick the tile a goblin's passage should open on, or null if there is no clear
- * floor near where it stood.
+ * Pick the tile a goblin's passage should open on: near where it stood, on
+ * ground the player can walk to. Null if the whole cave has no such tile.
  *
  * If somebody else in the cave has already beaten this goblin, their published
  * tile wins — the goblin chases every player on their own screen, so two
@@ -33,13 +34,21 @@ const LAVA_SPAWN = { x: 3, y: 15 };
 export function chooseLavaEntranceTile(
   goblinPosition: { x: number; y: number },
   mapId: string,
-  npcId?: string
+  npcId?: string,
+  /** Where the winner is standing, so the passage does not open around them. */
+  playerPosition?: { x: number; y: number }
 ): { x: number; y: number } | null {
   const published = npcId ? battleManager.getVictory(npcId) : null;
   if (published && published.x !== undefined && published.y !== undefined) {
     return { x: published.x, y: published.y };
   }
-  return findClearTileNear(getTileCoords(goblinPosition), mapId);
+  const map = mapManager.getMap(mapId);
+  if (!map) return null;
+  return new MineGrid(map.grid).roomForPassage(
+    getTileCoords(goblinPosition),
+    getTileCoords(map.spawnPoint),
+    playerPosition
+  );
 }
 
 /**
@@ -54,7 +63,7 @@ export function openLavaEntranceAt(mapId: string, position: { x: number; y: numb
 
   mapManager.setTile(position.x, position.y, TileType.MINE_ENTRANCE);
   mapManager.addTransition({
-    fromPosition: position,
+    fromPosition: doorwayOf(position),
     tileType: TileType.MINE_ENTRANCE,
     toMapId: 'RANDOM_LAVA',
     toPosition: LAVA_SPAWN,

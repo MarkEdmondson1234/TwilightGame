@@ -1,12 +1,13 @@
 /**
  * Combat Encounter — Mini-Game Definitions
  *
- * Two definitions sharing the same component, one per antagonist type.
+ * One definition per antagonist, all sharing the same component.
  * Uses npcNameMatch for dynamic NPC IDs (e.g. goblin_depth_5_12345).
  */
 
 import type { MiniGameDefinition } from '../types';
 import { lazyMiniGame } from '../lazyMiniGame';
+import { MINE_CREATURE_CONFIGS } from './mineCreatures';
 
 const CombatEncounter = lazyMiniGame(() => import('./CombatEncounter').then((m) => m.default));
 
@@ -35,3 +36,16 @@ export const umbraWolfCombatDefinition: MiniGameDefinition = {
   },
   customBackdrop: true,
 };
+
+export const mineCreatureCombatDefinitions: MiniGameDefinition[] = Object.entries(
+  MINE_CREATURE_CONFIGS
+).map(([id, { name }]) => ({
+  id,
+  displayName: 'Confront',
+  description: `Stand up to the ${name}!`,
+  icon: '\u2694\uFE0F',
+  colour: '#5e5a66',
+  component: CombatEncounter,
+  triggers: { npcNameMatch: name },
+  customBackdrop: true,
+}));

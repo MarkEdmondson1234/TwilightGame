@@ -1,0 +1,50 @@
+# Mining
+
+The mine entrance is at the top of the village. Every level is a maze, and the mazes change every real day. The deeper you go, the bigger they get and the better the things you find.
+
+## Getting started
+
+1. Find **Nigel the bat**. He is just inside the first cave in the daytime and out in the village at night.
+2. Buy a **Pickaxe** from him.
+3. Stand next to a rock and click it, tap it, or press **E** (or the action button). Most rocks take a few hits, and each hit uses a little stamina.
+
+You do not need to hold the pickaxe. As long as you own one, you will use your best.
+
+## What you can find
+
+| Rock | Gives you | Pickaxe needed |
+| --- | --- | --- |
+| Plain rock | Stone, sometimes coal or salt | Any |
+| Coal | Coal | Any |
+| Copper | Copper ore | Any |
+| Small crystal | Quartz, sometimes amethyst | Any |
+| Iron (level 3 and below) | Iron ore | Copper |
+| Big crystal | Lots of quartz, often amethyst | Copper |
+| Gold (level 6 and below) | Gold ore | Iron |
+| Giant crystal | A great heap of gems | Iron |
+
+**Look for cracked walls.** A pickaxe goes straight through them, and there is always something good on the other side.
+
+## Better pickaxes
+
+Ask Nigel, *"Can you make my pickaxe better?"*
+
+- **Copper Pickaxe**: 10 copper ore, 5 coal and 100 gold
+- **Iron Pickaxe**: 10 iron ore, 10 coal and 250 gold
+
+## What to do with it all
+
+- **Make things** at a crafting table, under **Stonework**: a Stone Pillar, a Miner's Lantern or a Crystal Garden
+- **Give gems as presents.** The witch adores amethyst, and the fairies love quartz
+- **Cook and brew** with the salt, mushrooms and lichen you find
+- **Sell** whatever is left over
+
+## Who lives down there
+
+Small, grumpy creatures wander the tunnels. They only chase you if they can see you, so you can slip away round a corner.
+
+- **Grumblestone** looks like a boulder and mostly hides behind being one
+- **Toadgrump** charges first and thinks later
+- **Shardling** is a crystal that hates standing still
+
+Every fifth level belongs to the **goblin**. Beat him and he leaves a way down to the lava caverns.

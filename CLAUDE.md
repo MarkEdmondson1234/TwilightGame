@@ -142,7 +142,7 @@ implementation notes: [`design_docs/planned/MULTIPLAYER.md`](design_docs/planned
    names one world that every player rebuilds from scratch. That makes the id usable
    as a presence room key. It also means **every random choice in
    `maps/procedural.ts` must come from the local seeded `rng()`/`rand()`, never
-   `Math.random()`**, and the generators must stay pure functions of `(seed, depth)`
+   `Math.random()`** (`maps/mine/` too), and the generators must stay pure functions of `(seed, depth)`
    rather than reading `gameState`. A stray `Math.random()` here does not throw and
    does not look wrong — the forest generates perfectly, it is just a _different_
    forest from your friend's. `tests/proceduralDeterminism.test.ts` scans the source
@@ -458,6 +458,7 @@ and root causes (coordinate pipeline, click detection, audio lifecycle, z-index 
 | `utils/interactions/` | Click interaction providers — [README](utils/interactions/README.md) |
 | `utils/pixi/` | PixiJS layers — [README](utils/pixi/README.md) |
 | `maps/` | `MapManager` (SSoT), `index.ts` (registry + daily procedural seeds), `gridParser`, `colorSchemes`, `procedural.ts`, `definitions/` |
+| `maps/mine/` | The mines: `maze.ts` (seeded maze), `generateMine.ts` (fills it), `themes.ts` (what each level has), `mineGrid.ts` (where a body can really stand). Put solid things down with `grid.tryPut`, never by writing to the grid, or a level can end up with no way through |
 | `data/` | Items (`data/items/<category>.ts`), tiles (`tiles.ts`), sprite metadata, recipes, shops, cutscenes, quests |
 | `components/` | React UI: `HUD`, `TouchControls`, `RadialMenu`, `dialogue/UnifiedDialogueBox`, `HelpBrowser` (F1), `DebugOverlay` (F3), … |
 | `minigames/` | Self-contained mini-games (`add-minigame` skill), each loaded on demand through `lazyMiniGame()` — a definition must never import its component directly |

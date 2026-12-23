@@ -71,6 +71,7 @@ import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
 import { getPortraitSprite } from './utils/portraitSprites';
 import { handleDialogueAction } from './utils/dialogueHandlers';
+import { recordBeaten } from './utils/mineProgress';
 import { handleOpenCooking } from './utils/actionHandlers';
 import { getLavaLakeAnchor, getTileCoords } from './utils/mapUtils';
 import { chooseLavaEntranceTile, openLavaEntranceAt } from './utils/lavaEntrance';
@@ -1327,6 +1328,7 @@ const App: React.FC = () => {
 
       const stillHere = npcManager.getNPCById(payload.npcId) !== null;
       if (stillHere) npcManager.removeDynamicNPC(payload.npcId);
+      recordBeaten(payload.npcId, mapId);
 
       if (opened) {
         showToast(
@@ -3112,7 +3114,12 @@ const App: React.FC = () => {
                       npcMapId: npcManager.getCurrentMapId(),
                     });
                   } else {
-                    const chosen = chooseLavaEntranceTile(goblin.position, battleMapId, npcId);
+                    const chosen = chooseLavaEntranceTile(
+                      goblin.position,
+                      battleMapId,
+                      npcId,
+                      playerPosRef.current
+                    );
                     if (!chosen) {
                       // Boxed in by rock: the player has won and gets no way down.
                       reportMessageOnce(
@@ -3152,6 +3159,7 @@ const App: React.FC = () => {
 
                 // Victory: despawn the hostile NPC
                 npcManager.removeDynamicNPC(npcId);
+                recordBeaten(npcId, battleMapId);
               } else {
                 // Defeat/fled: unfreeze so it can resume after cooldown
                 npcManager.unfreezeNPC(npcId);
