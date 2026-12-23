@@ -10,6 +10,7 @@ import type { MiniGameComponentProps, MiniGameResult } from '../types';
 import type { CombatMove } from './combatTypes';
 import { COUNTERED_BY } from './combatTypes';
 import { getCombatantByNPCName, getCombatantByGameId } from './antagonists';
+import { cluesAtLevel, RULES_REMINDER, timeToChoose } from './combatClues';
 import { useCombatLogic, calculateRewards } from './useCombatLogic';
 import { gameState } from '../../GameState';
 import { getPortraitSprite } from '../../utils/portraitSprites';
@@ -286,7 +287,13 @@ const CombatEncounterInner: React.FC<
     npcSprite: string;
   }
 > = ({ config, npcName, npcSprite, context, onComplete }) => {
-  const combat = useCombatLogic(config, context.actions);
+  // Read once: the level cannot change during a fight. It is 0 outside the mines.
+  const [clues] = useState(() => cluesAtLevel(gameState.getCaveDepth()));
+  const combat = useCombatLogic(
+    config,
+    context.actions,
+    timeToChoose(clues, config.telegraphDurationMs)
+  );
   const { state } = combat;
 
   const playerSprite = useMemo(
@@ -521,9 +528,12 @@ const CombatEncounterInner: React.FC<
   // counter may be the "wrong" one if the enemy is faking.
   const showTelegraphCue = state.phase === 'telegraph' && state.telegraphedMove !== null;
   const telegraphedMove = showTelegraphCue ? state.telegraphedMove! : null;
-  const telegraphColour = telegraphedMove ? MOVE_CONFIG[telegraphedMove].colour : null;
-  const telegraphIcon = telegraphedMove ? MOVE_CONFIG[telegraphedMove].icon : null;
-  const counterMove: CombatMove | null = telegraphedMove ? COUNTERED_BY[telegraphedMove] : null;
+  const telegraphColour =
+    telegraphedMove && clues.moveColour ? MOVE_CONFIG[telegraphedMove].colour : null;
+  const telegraphIcon =
+    telegraphedMove && clues.moveSymbol ? MOVE_CONFIG[telegraphedMove].icon : null;
+  const counterMove: CombatMove | null =
+    telegraphedMove && clues.counterButton ? COUNTERED_BY[telegraphedMove] : null;
 
   const outcomeIcon =
     state.roundOutcome === 'win'
@@ -675,40 +685,44 @@ const CombatEncounterInner: React.FC<
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             {/* Telegraph move symbol — shows during telegraph; fades/crosses out on feint reveal */}
-            {state.telegraphedMove && ['telegraph', 'reveal', 'result'].includes(state.phase) && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-                <span
-                  style={{
-                    fontSize: 32,
-                    opacity: state.phase === 'telegraph' ? 1 : state.isFeint ? 0.25 : 0.5,
-                    transition: 'opacity 0.3s ease',
-                    filter:
-                      state.phase === 'telegraph'
-                        ? `drop-shadow(0 0 8px ${MOVE_CONFIG[state.telegraphedMove].colour}66)`
-                        : 'none',
-                    textDecoration:
-                      state.isFeint && state.phase !== 'telegraph' ? 'line-through' : 'none',
-                  }}
-                  title={`Telegraphing: ${MOVE_CONFIG[state.telegraphedMove].label}`}
-                >
-                  {MOVE_CONFIG[state.telegraphedMove].icon}
-                </span>
-                {/* Show actual move icon after feint is revealed */}
-                {state.isFeint && state.actualMove && state.phase !== 'telegraph' && (
-                  <>
-                    <span style={{ fontSize: 16, color: '#d4a0a0' }}>{'\u2192'}</span>
-                    <span
-                      style={{
-                        fontSize: 32,
-                        filter: `drop-shadow(0 0 8px ${MOVE_CONFIG[state.actualMove].colour}88)`,
-                      }}
-                    >
-                      {MOVE_CONFIG[state.actualMove].icon}
-                    </span>
-                  </>
-                )}
-              </div>
-            )}
+            {state.telegraphedMove &&
+              (clues.moveSymbol
+                ? ['telegraph', 'reveal', 'result']
+                : ['reveal', 'result']
+              ).includes(state.phase) && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                  <span
+                    style={{
+                      fontSize: 32,
+                      opacity: state.phase === 'telegraph' ? 1 : state.isFeint ? 0.25 : 0.5,
+                      transition: 'opacity 0.3s ease',
+                      filter:
+                        state.phase === 'telegraph'
+                          ? `drop-shadow(0 0 8px ${MOVE_CONFIG[state.telegraphedMove].colour}66)`
+                          : 'none',
+                      textDecoration:
+                        state.isFeint && state.phase !== 'telegraph' ? 'line-through' : 'none',
+                    }}
+                    title={`Telegraphing: ${MOVE_CONFIG[state.telegraphedMove].label}`}
+                  >
+                    {MOVE_CONFIG[state.telegraphedMove].icon}
+                  </span>
+                  {/* Show actual move icon after feint is revealed */}
+                  {state.isFeint && state.actualMove && state.phase !== 'telegraph' && (
+                    <>
+                      <span style={{ fontSize: 16, color: '#d4a0a0' }}>{'\u2192'}</span>
+                      <span
+                        style={{
+                          fontSize: 32,
+                          filter: `drop-shadow(0 0 8px ${MOVE_CONFIG[state.actualMove].colour}88)`,
+                        }}
+                      >
+                        {MOVE_CONFIG[state.actualMove].icon}
+                      </span>
+                    </>
+                  )}
+                </div>
+              )}
             <p
               style={{
                 fontFamily: SERIF_FONT,
@@ -780,6 +794,18 @@ const CombatEncounterInner: React.FC<
             >
               Stand your ground
             </button>
+            {!clues.counterButton && (
+              <p
+                style={{
+                  fontFamily: SERIF_FONT,
+                  fontSize: 13,
+                  color: '#d4c9a8',
+                  margin: '10px 0 0',
+                }}
+              >
+                {RULES_REMINDER}
+              </p>
+            )}
             <div style={{ marginTop: 10 }}>
               <button
                 onClick={() => combat.flee()}

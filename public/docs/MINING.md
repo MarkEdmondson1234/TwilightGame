@@ -51,4 +51,15 @@ Small, grumpy creatures wander the tunnels. They only chase you if they can see 
 - **Toadgrump** charges first and thinks later
 - **Shardling** is a crystal that hates standing still
 
+### Winning a fight
+
+**Block** beats Strike, **Strike** beats Dodge, and **Dodge** beats Block. Work out what your opponent is about to do, then pick the move that beats it. Watch out: they sometimes pretend!
+
+The deeper you go, the less you are told:
+
+- **Levels 1 to 4:** the winning button lights up
+- **From level 5:** no more lit-up button, but you still see a picture of their move
+- **From level 10:** no picture, only a coloured glow (red for Strike, blue for Block, green for Dodge) and a description
+- **From level 20:** only the description, so read it carefully
+
 Every fifth level belongs to the **goblin**. Beat him and he leaves a way down to the lava caverns.

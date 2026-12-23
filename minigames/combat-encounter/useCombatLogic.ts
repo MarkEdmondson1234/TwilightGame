@@ -32,7 +32,9 @@ export interface CombatLogicResult {
 
 export function useCombatLogic(
   config: CombatantConfig,
-  actions: MiniGameActions
+  actions: MiniGameActions,
+  /** How long the player has to answer each move. */
+  telegraphMs: number = config.telegraphDurationMs
 ): CombatLogicResult {
   const [state, setState] = useState<CombatState>({
     ...INITIAL_COMBAT_STATE,
@@ -97,7 +99,7 @@ export function useCombatLogic(
     startTimeRef.current = Date.now();
     intervalRef.current = setInterval(() => {
       const elapsed = Date.now() - startTimeRef.current;
-      const progress = Math.max(0, 1 - elapsed / config.telegraphDurationMs);
+      const progress = Math.max(0, 1 - elapsed / telegraphMs);
       setState((prev) =>
         prev.phase === 'telegraph' ? { ...prev, timerProgress: progress } : prev
       );
@@ -107,8 +109,8 @@ export function useCombatLogic(
     timerRef.current = setTimeout(() => {
       clearTimers();
       resolveWithMoveRef.current(null);
-    }, config.telegraphDurationMs);
-  }, [config, clearTimers]);
+    }, telegraphMs);
+  }, [config, telegraphMs, clearTimers]);
 
   // ------- Phase: standoff -------
 

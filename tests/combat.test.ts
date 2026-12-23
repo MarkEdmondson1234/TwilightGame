@@ -17,6 +17,33 @@ import {
 } from '../minigames/combat-encounter/combatHelpers';
 import { calculateRewards } from '../minigames/combat-encounter/useCombatLogic';
 import type { CombatantConfig } from '../minigames/combat-encounter/combatTypes';
+import {
+  cluesAtLevel,
+  READING_TIME_MS,
+  RULES_REMINDER,
+  timeToChoose,
+} from '../minigames/combat-encounter/combatClues';
+
+describe('clues in the mines', () => {
+  const count = (level: number) => Object.values(cluesAtLevel(level)).filter(Boolean).length;
+
+  it('gives every clue outside the mines and near the top, then loses one at a time', () => {
+    expect([0, 1, 4, 5, 9, 10, 19, 20, 50].map(count)).toEqual([3, 3, 3, 2, 2, 1, 1, 0, 0]);
+  });
+
+  it('stops pointing at the answer first', () => {
+    expect(cluesAtLevel(5)).toEqual({ counterButton: false, moveSymbol: true, moveColour: true });
+  });
+
+  it('allows time to read once the words are what matters', () => {
+    expect(timeToChoose(cluesAtLevel(1), 2500)).toBe(2500);
+    expect(timeToChoose(cluesAtLevel(10), 2500)).toBe(READING_TIME_MS);
+  });
+
+  it('states the rules the fight actually uses', () => {
+    expect(RULES_REMINDER).toBe('Block beats Strike  ·  Strike beats Dodge  ·  Dodge beats Block');
+  });
+});
 
 describe('resolveRound', () => {
   it('returns "draw" when both moves match', () => {
