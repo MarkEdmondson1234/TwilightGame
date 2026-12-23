@@ -13,6 +13,7 @@ touching asset loading.
 | `PixiLayer.ts`                                                                              | Abstract base class for layers                                                                                   |
 | `PixiLayerManager.ts`                                                                       | Coordinates all layers                                                                                           |
 | `TileLayer.ts`                                                                              | Background tiles (colour fill + tile sprites), farm plot states                                                  |
+| `MineWalls.ts`                                                                              | The rock between mine tunnels, as one rough shape edged with loose stones (owned by `TileLayer`)                 |
 | `SpriteLayer.ts`                                                                            | Multi-tile sprites (furniture, buildings, trees), background and foreground passes                               |
 | `BackgroundImageLayer.ts`                                                                   | Painted room backgrounds for interiors                                                                           |
 | `RoomPropsLayer.ts`                                                                         | Static scenery from `MapDefinition.props`                                                                        |

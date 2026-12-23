@@ -46,6 +46,12 @@ export const Z_FARM_SOIL = 0.75;
 /** Tile sprites (stepping stones, furniture) */
 export const Z_TILE_SPRITES = 1;
 
+/** Mine rock, whose rough edge overlaps the floor beside it (utils/pixi/MineWalls.ts) */
+export const Z_MINE_WALLS = 2;
+
+/** Ore and loose rocks, clear of the shadow the walls throw */
+export const Z_MINE_ORE = 3;
+
 /** Sky decorations (clouds - above background, below game content) */
 export const Z_SKY_DECORATIONS = 5;
 

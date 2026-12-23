@@ -38,6 +38,44 @@ async function cutout(file, { width = SIZE * 0.92, height = SIZE * 0.92, modulat
   return { image, box: { left, top, width: info.width, height: info.height } };
 }
 
+/** Each separate drawing in a picture that holds several, biggest first. */
+async function separate(file) {
+  const { data, info } = await sharp(`${SRC}/${file}`)
+    .ensureAlpha()
+    .resize(700, 700, { fit: 'inside' })
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const { width, height } = info;
+  const owner = new Int32Array(width * height);
+  const found = [];
+  for (let start = 0; start < owner.length; start++) {
+    if (owner[start] || data[start * 4 + 3] < 60) continue;
+    const id = found.length + 1;
+    const pixels = [start];
+    owner[start] = id;
+    for (let k = 0; k < pixels.length; k++) {
+      const p = pixels[k];
+      const x = p % width;
+      for (const q of [x > 0 && p - 1, x < width - 1 && p + 1, p - width, p + width]) {
+        if (q === false || q < 0 || q >= owner.length) continue;
+        if (owner[q] || data[q * 4 + 3] < 60) continue;
+        owner[q] = id;
+        pixels.push(q);
+      }
+    }
+    found.push({ id, count: pixels.length });
+  }
+  const whole = found.filter(({ count }) => count > 2500).sort((a, b) => b.count - a.count);
+  return Promise.all(
+    whole.map(({ id }) => {
+      const alone = Buffer.from(data);
+      for (let p = 0; p < owner.length; p++) if (owner[p] !== id) alone[p * 4 + 3] = 0;
+      return sharp(alone, { raw: { width, height, channels: 4 } }).png().toBuffer()
+        .then((image) => sharp(image).trim().png().toBuffer());
+    })
+  );
+}
+
 const svg = (body) =>
   Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${SIZE}" height="${SIZE}">${body}</svg>`);
 
@@ -87,19 +125,57 @@ await sharp(`${SRC}/tiles/rock_wall.png`)
 
 const crack = 'M250 0 L226 74 L286 138 L238 214 L300 292 L254 372 L292 440 L262 512';
 const branches = 'M286 138 L372 112 L420 58 M238 214 L142 238 L74 206 M300 292 L392 322 L448 392 M254 372 L168 404 L132 472';
-await sharp(`${SRC}/tiles/rock_wall.png`)
-  .resize(SIZE, SIZE)
-  .modulate({ brightness: 0.95 })
-  .composite([
-    {
-      input: svg(`<g fill="none" stroke-linejoin="round" stroke-linecap="round">
-        <path d="${crack} ${branches}" stroke="#c9b893" stroke-width="22" opacity=".35"/>
+// Only the cracks: the rock behind them is drawn by utils/pixi/MineWalls.ts.
+await sharp(
+  svg(`<g fill="none" stroke-linejoin="round" stroke-linecap="round">
+        <path d="${crack} ${branches}" stroke="#e6d3a6" stroke-width="30" opacity=".85"/>
         <path d="${crack}" stroke="#0d0b0a" stroke-width="17"/>
-        <path d="${branches}" stroke="#0d0b0a" stroke-width="9"/></g>`),
-    },
-  ])
+        <path d="${branches}" stroke="#0d0b0a" stroke-width="9"/></g>`)
+)
   .png()
   .toFile(`${TILES}/cracked_wall.png`);
+
+// Nine loose stones in a 3x3 sheet, for the edges of the mine walls: the garden
+// stepping stones, one at a time, in cave grey.
+const STONE_CELL = SIZE / 3;
+const stones = [];
+for (const n of [1, 2, 3, 4]) stones.push(...(await separate(`tiles/stepping_stones_${n}.png`)));
+/** Average shade of each stone, 0-255: darker than the floor, a little lighter than the wall. */
+const shades = [50, 58, 46, 62, 54, 48, 66, 52, 56];
+await sharp({ create: { width: SIZE, height: SIZE, channels: 4, background: CLEAR } })
+  .composite(
+    await Promise.all(
+      shades.map(async (shade, i) => {
+        const size = Math.floor(STONE_CELL) - 8;
+        const { data, info } = await sharp(stones[i % stones.length])
+          .resize(size, size, { fit: 'inside' })
+          .ensureAlpha()
+          .raw()
+          .toBuffer({ resolveWithObject: true });
+        let sum = 0;
+        let solid = 0;
+        for (let p = 0; p < data.length; p += 4) {
+          if (data[p + 3] < 200) continue;
+          sum += (data[p] + data[p + 1] + data[p + 2]) / 3;
+          solid++;
+        }
+        for (let p = 0; p < data.length; p += 4) {
+          const grey = (data[p] + data[p + 1] + data[p + 2]) / 3;
+          const value = shade + (grey - sum / solid) * 0.6;
+          // Slightly violet, like the rest of the cave.
+          [1, 0.95, 1.08].forEach((c, k) => (data[p + k] = Math.max(0, Math.min(255, value * c))));
+        }
+        const raw = { width: info.width, height: info.height, channels: 4 };
+        return {
+          input: await sharp(data, { raw }).png().toBuffer(),
+          left: Math.round(((i % 3) + 0.5) * STONE_CELL - info.width / 2),
+          top: Math.round((Math.floor(i / 3) + 0.5) * STONE_CELL - info.height / 2),
+        };
+      })
+    )
+  )
+  .png()
+  .toFile(`${TILES}/wall_stones.png`);
 
 // --- Items -----------------------------------------------------------------
 const stone = await cutout('tiles/rock_1.png', GREY_ROCK);
