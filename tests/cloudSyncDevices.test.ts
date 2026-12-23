@@ -225,6 +225,73 @@ describe('one account on two devices', () => {
     expect(onLaptop.syncManager.getState().conflict).toBeNull();
   });
 
+  describe('a game played without ever choosing a character', () => {
+    /** Uploaded from a laptop, then opened on a tablet that reloads onto it. */
+    async function onTheTablet() {
+      let page = await open(new Device());
+      page.play('crop_potato');
+      await page.signIn();
+      await page.syncManager.syncNow();
+      const tablet = new Device();
+      page = await open(tablet);
+      await page.signIn();
+      expect(page.reload).toHaveBeenCalledTimes(1);
+      return tablet;
+    }
+
+    it('opens after the download and keeps saving', async () => {
+      const tablet = await onTheTablet();
+      let page = await open(tablet);
+      await page.signIn();
+      expect(page.syncManager.getState().error).toBeNull();
+      page.play('crop_carrot');
+      page = await open(tablet); // Closed before it could upload.
+      await page.signIn();
+      expect(page.reload).not.toHaveBeenCalled();
+      expect(cloudItems()).toEqual(expect.arrayContaining(['crop_potato', 'crop_carrot']));
+    });
+
+    it('is not handed to the next new account on the device', async () => {
+      const tablet = await onTheTablet();
+      const page = await open(tablet);
+      await page.signIn();
+      cloud.loading = true;
+      authListeners.current?.({ isAuthenticated: false, isLoading: false });
+      Object.assign(cloud, { loading: false, uid: null });
+      page.gameState.flushSave(); // Saving while signed out must keep the owner's name on it.
+      Object.assign(cloud, { uid: 'sister', meta: null, save: null });
+      await page.signIn();
+      expect(page.reload).toHaveBeenCalledTimes(1);
+      expect((await open(tablet)).inventoryManager.getQuantity('crop_potato')).toBe(0);
+    });
+
+    it('comes back from the cloud when the copy on the device is lost', async () => {
+      const tablet = await onTheTablet();
+      const page = await open(tablet);
+      await page.signIn();
+      page.play('crop_carrot');
+      stopOldPage();
+      tablet.storage.setItem('twilight_game_state', '{broken');
+      tablet.tab = realStorage();
+      const reopened = await open(tablet);
+      await reopened.signIn();
+      expect(reopened.reload).toHaveBeenCalledTimes(1);
+      expect(cloudItems()).toContain('crop_potato');
+    });
+  });
+
+  it('lets a player sign out and in again in the tab that downloaded their game', async () => {
+    const { tablet } = await twoSyncedDevices();
+    const page = await open(tablet);
+    await page.signIn();
+    cloud.loading = true;
+    authListeners.current?.({ isAuthenticated: false, isLoading: false });
+    cloud.loading = false;
+    await page.signIn();
+    expect(page.syncManager.getState().error).toBeNull();
+    expect(page.reload).toHaveBeenCalledTimes(1);
+  });
+
   it('asks when both were played, and can take the other game', async () => {
     const { laptop, tablet } = await twoSyncedDevices();
     // Played on the laptop, but closed before it could upload.
