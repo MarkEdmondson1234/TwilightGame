@@ -36,7 +36,9 @@ const check = (name, ok, detail = '') => {
 
 const browser = await puppeteer.launch({ headless: 'new', args: LAUNCH_ARGS });
 const page = await browser.newPage();
-await page.setViewport({ width: 1024, height: 768, hasTouch: true });
+// Small, because drawing without a graphics card starves everything else: on a busy
+// computer a cloud save took 5-15 s at tablet size and 1-5 s in a tiny window.
+await page.setViewport({ width: 640, height: 480, hasTouch: true });
 const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 if (process.argv.includes('--verbose')) {
@@ -192,7 +194,7 @@ try {
   await press('☁️ Save to Cloud Now');
   check(
     'first child’s game reaches the cloud',
-    await sees('✓ Saved to cloud'),
+    await sees('✓ Saved to cloud', 45_000),
     (await text()).slice(0, 600)
   );
   await press('Sign Out');

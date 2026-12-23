@@ -342,6 +342,23 @@ describe('one account on two devices', () => {
     expect(cloudItems()).toContain('crop_potato');
   });
 
+  it('says so when the game has not reached the cloud by sign-out', async () => {
+    const page = await open(new Device());
+    page.gameState.selectCharacter(newCharacter);
+    await page.signIn();
+    page.play('crop_potato');
+    cloud.writing = new Promise(() => {}); // No internet: the write never lands
+    vi.useFakeTimers();
+    try {
+      const leaving = page.syncManager.syncBeforeSignOut();
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(await leaving).toBe(false);
+    } finally {
+      vi.useRealTimers();
+      cloud.writing = null;
+    }
+  });
+
   it('starts a second child fresh after the first signs out of a shared tablet', async () => {
     const tablet = new Device();
     let page = await open(tablet);
