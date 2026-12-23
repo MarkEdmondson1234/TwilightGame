@@ -659,15 +659,17 @@ export function useInteractionController(
       // Exception: fruit tree interactions use player proximity to the anchor tile
       // (checked inside getAvailableInteractions via playerPosition), so the click
       // position can legitimately be far from the player (e.g. clicking the canopy).
-      const FRUIT_TREE_TYPES = new Set([
+      // Mining is the same: its provider measures the player's reach to the rock itself.
+      const OWN_REACH_TYPES = new Set([
+        'mine_rock',
         'prune_tree',
         'mulch_tree',
         'harvest_fruit_tree',
         'apply_verdant_surge',
       ]);
-      const isFruitTreeOnly = interactions.every((i) => FRUIT_TREE_TYPES.has(i.type));
+      const checksOwnReach = interactions.every((i) => OWN_REACH_TYPES.has(i.type));
       const isBackgroundImageRoom = mapManager.getCurrentMap()?.renderMode === 'background-image';
-      if (!isBackgroundImageRoom && !isFruitTreeOnly) {
+      if (!isBackgroundImageRoom && !checksOwnReach) {
         const currentPlayerPos = playerPosRef.current;
         const distanceToClick = getDistance(currentPlayerPos, clickInfo.worldPos);
         const isNearby = distanceToClick <= INTERACTION.RANGE;

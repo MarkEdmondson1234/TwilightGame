@@ -343,6 +343,16 @@ export const INTERACTION = {
 } as const;
 
 /**
+ * MINING - breaking rocks in the caves (see utils/mining.ts)
+ */
+export const MINING = {
+  /** How far a pickaxe reaches, in tiles, from the player to the edge of the rock. */
+  REACH: 1.25,
+  /** Tiles to search around a point for the anchor of the rock drawn there (giant crystal: 8). */
+  LARGEST_ROCK: 8,
+} as const;
+
+/**
  * COOKING - where cooking is allowed (see utils/cookingStations.ts)
  */
 export const COOKING = {
@@ -391,6 +401,7 @@ export const STAMINA = {
   WATER_COST: 2,
   HARVEST_COST: 3,
   FORAGE_COST: 2,
+  MINE_COST: 2, // Per swing of the pickaxe
   COOK_COST: 5,
   MESS_CLEAN_COST: 30, // Cleaning mess piles in the seed shed (Mr Fox's Picnic quest)
   BOULDER_LARGE_COST: 50, // Clearing the big boulder in the Strength Trial
@@ -445,11 +456,14 @@ export const COMBAT = {
   RESULT_MS: 1200,
 
   // Stamina costs
+  CREATURE_LOSS_COST: 6, // Small mine creatures
+  CREATURE_FLEE_COST: 2,
   GOBLIN_LOSS_COST: 15,
   WOLF_LOSS_COST: 20,
   FLEE_COST: 5,
 
   // Hits to defeat
+  CREATURE_HITS: 2,
   GOBLIN_HITS: 3,
   WOLF_HITS: 4,
 } as const;

@@ -25,6 +25,7 @@ export type ActivityType =
   | 'water'
   | 'harvest'
   | 'forage'
+  | 'mine'
   | 'cook'
   | 'mess_clean'
   | 'clear_boulder_large'
@@ -335,6 +336,8 @@ class StaminaManagerClass {
         return STAMINA.HARVEST_COST;
       case 'forage':
         return STAMINA.FORAGE_COST;
+      case 'mine':
+        return STAMINA.MINE_COST;
       case 'cook':
         return STAMINA.COOK_COST;
       case 'mess_clean':

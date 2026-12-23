@@ -8,7 +8,7 @@
  * Every item must keep `id`, `name` and its object key identical (SSoT rule).
  */
 
-import { magicalAssets } from '../../assets';
+import { itemAssets, magicalAssets, tileAssets } from '../../assets';
 import { ItemCategory, type ItemDefinition } from './types';
 
 export const CRAFTED_DECORATION_ITEMS: Record<string, ItemDefinition> = {
@@ -269,5 +269,43 @@ export const CRAFTED_DECORATION_ITEMS: Record<string, ItemDefinition> = {
     sellPrice: 0,
     icon: '🎄',
     placedScale: 4,
+  },
+
+  // ===== MADE FROM WHAT THE MINES GIVE =====
+
+  decoration_crystal_garden: {
+    id: 'decoration_crystal_garden',
+    name: 'decoration_crystal_garden',
+    displayName: 'Crystal Garden',
+    category: ItemCategory.DECORATION,
+    description: 'Clear and purple crystals growing together. It never needs watering.',
+    stackable: false,
+    sellPrice: 160,
+    image: itemAssets.crystal_garden,
+    placedScale: 2,
+  },
+
+  decoration_stone_pillar: {
+    id: 'decoration_stone_pillar',
+    name: 'decoration_stone_pillar',
+    displayName: 'Stone Pillar',
+    category: ItemCategory.DECORATION,
+    description: 'A little bit of the mines for your garden. Very hard to knock over.',
+    stackable: false,
+    sellPrice: 45,
+    image: tileAssets.stone_column,
+    placedScale: 3,
+  },
+
+  decoration_mine_lantern: {
+    id: 'decoration_mine_lantern',
+    name: 'decoration_mine_lantern',
+    displayName: 'Miner’s Lantern',
+    category: ItemCategory.DECORATION,
+    description: 'An iron lantern like the ones that light the tunnels.',
+    stackable: false,
+    sellPrice: 90,
+    image: tileAssets.torch01,
+    placedScale: 1.5,
   },
 };

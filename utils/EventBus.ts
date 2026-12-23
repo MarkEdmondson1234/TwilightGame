@@ -134,6 +134,9 @@ export enum GameEvent {
   /** Another player won a fight here — apply the consequences locally */
   BATTLE_WON_NEARBY = 'battle:won_nearby',
 
+  /** A tile of the current map was changed during play (rock mined, passage opened) */
+  MAP_TILE_CHANGED = 'map:tile_changed',
+
   // Fruit tree events
   FRUIT_TREE_CHANGED = 'fruitTree:changed',
 
@@ -194,6 +197,7 @@ export interface EventPayloads {
     npcId: string;
     mapId: string;
   };
+  [GameEvent.MAP_TILE_CHANGED]: { mapId: string; x: number; y: number };
   [GameEvent.NPC_DESPAWNED]: {
     npcId: string;
     mapId: string;

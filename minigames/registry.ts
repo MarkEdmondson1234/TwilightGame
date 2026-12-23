@@ -17,7 +17,11 @@ import { decorationCraftingDefinition } from './decoration-crafting/definition';
 import { paintingEaselDefinition } from './painting-easel/definition';
 import { pumpkinCarvingDefinition } from './pumpkin-carving/definition';
 import { wreathMakingDefinition } from './wreath-making/definition';
-import { goblinCombatDefinition, umbraWolfCombatDefinition } from './combat-encounter/definition';
+import {
+  goblinCombatDefinition,
+  mineCreatureCombatDefinitions,
+  umbraWolfCombatDefinition,
+} from './combat-encounter/definition';
 import { skiingDefinition } from './skiing/definition';
 import { slidingCratePuzzleDefinition } from './sliding-crate-puzzle/definition';
 import { lavaLeapDefinition } from './lava-leap/definition';
@@ -33,6 +37,7 @@ const MINI_GAME_DEFINITIONS: MiniGameDefinition[] = [
   wreathMakingDefinition,
   goblinCombatDefinition,
   umbraWolfCombatDefinition,
+  ...mineCreatureCombatDefinitions,
   skiingDefinition,
   slidingCratePuzzleDefinition,
   crateTrailDefinition,

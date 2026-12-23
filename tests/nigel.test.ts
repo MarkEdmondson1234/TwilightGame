@@ -74,6 +74,7 @@ describe('Nigel the bat', () => {
     stop();
     expect(opened.mock.calls).toEqual([[{ shopId: NIGELS_SHOP_ID }], [{ shopId: NIGELS_SHOP_ID }]]);
     expect(shopManager.getInventoryForShop(NIGELS_SHOP_ID).map((item) => item.itemId)).toEqual([
+      'tool_pickaxe',
       'tool_hoe',
       'tool_watering_can',
       'tool_skis',

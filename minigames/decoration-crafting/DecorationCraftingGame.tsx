@@ -17,13 +17,14 @@ import {
   CANVAS_RECIPE,
   FLOWER_ARRANGEMENT_RECIPES,
   POTTED_PLANT_RECIPES,
+  STONEWORK_RECIPES,
   type DecorationRecipe,
 } from '../../data/decorationRecipes';
 import { decorationManager } from '../../utils/DecorationManager';
 import { inventoryManager } from '../../utils/inventoryManager';
 import { Z_MODAL, zClass } from '../../zIndex';
 
-type CraftingTab = 'arrangements' | 'plants' | 'paints';
+type CraftingTab = 'arrangements' | 'plants' | 'stonework' | 'paints';
 
 const DecorationCraftingGame: React.FC<MiniGameComponentProps> = ({ onClose }) => {
   const [activeTab, setActiveTab] = useState<CraftingTab>('arrangements');
@@ -62,6 +63,7 @@ const DecorationCraftingGame: React.FC<MiniGameComponentProps> = ({ onClose }) =
   const tabs: { id: CraftingTab; label: string; icon: string }[] = [
     { id: 'arrangements', label: 'Flowers', icon: '💐' },
     { id: 'plants', label: 'Plants', icon: '🪴' },
+    { id: 'stonework', label: 'Stonework', icon: '🪨' },
     { id: 'paints', label: 'Craft Paints', icon: '🎨' },
   ];
 
@@ -169,6 +171,10 @@ const DecorationCraftingGame: React.FC<MiniGameComponentProps> = ({ onClose }) =
             recipes={Object.values(POTTED_PLANT_RECIPES)}
             onCraft={handleCraftDecoration}
           />
+        )}
+
+        {activeTab === 'stonework' && (
+          <RecipeList recipes={Object.values(STONEWORK_RECIPES)} onCraft={handleCraftDecoration} />
         )}
 
         {activeTab === 'paints' && (

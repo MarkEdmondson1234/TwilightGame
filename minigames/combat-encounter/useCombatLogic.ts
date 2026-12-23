@@ -235,7 +235,7 @@ export function useCombatLogic(
       if (!actions.hasItem(itemId)) return false;
       actions.removeItem(itemId);
 
-      if (itemId === 'healing_salve') {
+      if (itemId === 'potion_healing') {
         const current = actions.getStamina();
         const restore = Math.min(50, 100 - current);
         if (restore > 0) actions.drainStamina(-restore);
@@ -243,7 +243,7 @@ export function useCombatLogic(
         return true;
       }
 
-      if (itemId === 'wakefulness_brew') {
+      if (itemId === 'potion_wakefulness') {
         const current = actions.getStamina();
         const restore = 100 - current;
         if (restore > 0) actions.drainStamina(-restore);

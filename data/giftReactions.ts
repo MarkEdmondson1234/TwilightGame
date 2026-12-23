@@ -76,7 +76,7 @@ export const NPC_GIFT_PREFERENCES: Record<string, NPCGiftPreferences> = {
 
   // Witch - loves sweets, dislikes potions (doesn't want her own work back!)
   witch: {
-    loves: ['food_cookies', 'food_chocolate_cake'],
+    loves: ['food_cookies', 'food_chocolate_cake', 'amethyst'],
     dislikes: [
       'potion_friendship',
       'potion_bitter_grudge',
@@ -124,14 +124,14 @@ export const NPC_GIFT_PREFERENCES: Record<string, NPCGiftPreferences> = {
 
   // Morgan (Fairy) - loves fairy bluebell seeds and chocolate, dislikes home cooked
   morgan: {
-    loves: ['seed_fairy_bluebell', 'chocolate'],
+    loves: ['seed_fairy_bluebell', 'chocolate', 'quartz'],
     dislikes: [],
     dislikesHomeCookedFood: true,
   },
 
   // Stella (Fairy) - loves fairy bluebell seeds and cookies, dislikes home cooked
   stella: {
-    loves: ['seed_fairy_bluebell', 'food_cookies'],
+    loves: ['seed_fairy_bluebell', 'food_cookies', 'quartz'],
     dislikes: [],
     dislikesHomeCookedFood: true,
   },

@@ -9,6 +9,7 @@
 import { COMBAT } from '../../constants';
 import { npcAssets } from '../../assets';
 import type { CombatantConfig } from './combatTypes';
+import { MINE_CREATURE_CONFIGS } from './mineCreatures';
 
 // =============================================================================
 // Goblin — Sneaky mine-dweller, favours striking from the shadows
@@ -167,6 +168,7 @@ export const UMBRA_WOLF_CONFIG: CombatantConfig = {
 const ANTAGONISTS: Record<string, CombatantConfig> = {
   Goblin: GOBLIN_CONFIG,
   'Umbra Wolf': UMBRA_WOLF_CONFIG,
+  ...Object.fromEntries(Object.values(MINE_CREATURE_CONFIGS).map((c) => [c.npcName, c])),
 };
 
 /** Get the combat config for an NPC by name. Returns undefined if not a combatant. */
@@ -178,6 +180,7 @@ export function getCombatantByNPCName(npcName: string): CombatantConfig | undefi
 const BY_GAME_ID: Record<string, CombatantConfig> = {
   'combat-encounter-goblin': GOBLIN_CONFIG,
   'combat-encounter-wolf': UMBRA_WOLF_CONFIG,
+  ...MINE_CREATURE_CONFIGS,
 };
 
 /** Get the combat config by mini-game ID. Fallback for direct triggers without NPC data. */

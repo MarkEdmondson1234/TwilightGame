@@ -13,6 +13,7 @@
  * - `items/seeds.ts`                     Seed items — anything planted in tilled soil
  * - `items/crops.ts`                     Harvested produce — crops, orchard fruit and herbs
  * - `items/toolsAndMaterials.ts`         Tools and raw materials
+ * - `items/minerals.ts`                  Stone, ore and gems from the mines, and the pickaxes
  * - `items/questItems.ts`                Quest items and keepsakes — one-off story objects
  * - `items/ingredients.ts`               Cooking ingredients — shop-bought store cupboard items
  * - `items/food.ts`                      Cooked food — the output of cooking recipes
@@ -35,6 +36,7 @@
 import { SEED_ITEMS } from './items/seeds';
 import { CROP_ITEMS } from './items/crops';
 import { TOOL_AND_MATERIAL_ITEMS } from './items/toolsAndMaterials';
+import { MINERAL_ITEMS } from './items/minerals';
 import { QUEST_ITEMS } from './items/questItems';
 import { INGREDIENT_ITEMS } from './items/ingredients';
 import { FOOD_ITEMS } from './items/food';
@@ -61,6 +63,7 @@ export const ITEMS: Record<string, ItemDefinition> = {
   ...SEED_ITEMS,
   ...CROP_ITEMS,
   ...TOOL_AND_MATERIAL_ITEMS,
+  ...MINERAL_ITEMS,
   ...QUEST_ITEMS,
   ...INGREDIENT_ITEMS,
   ...FOOD_ITEMS,
