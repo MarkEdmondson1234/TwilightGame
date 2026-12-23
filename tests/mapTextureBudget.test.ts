@@ -27,7 +27,7 @@ import { TILE_LEGEND } from '../constants';
 import { tileAssets } from '../assets';
 import {
   getCoreTextureUrls,
-  getNeighbourNPCUrls,
+  getNeighbourUrls,
   getTexturesForMap,
   SEASON_KEYS,
 } from '../utils/mapTextureSet';
@@ -143,7 +143,7 @@ describe('Map texture sets', () => {
   });
 
   it('knows who lives next door, so they can be fetched before the player arrives', () => {
-    const urls = getNeighbourNPCUrls('village');
+    const urls = getNeighbourUrls('village', 'winter');
     // Mr Fox stands in a room layer, not in the map's own NPC list.
     const inLayers = mapManager.getMap('shop')!.layers!.filter((layer) => layer.type === 'npc');
     expect(inLayers.length).toBeGreaterThan(0);
@@ -151,6 +151,12 @@ describe('Map texture sets', () => {
       expect(urls).toContain(npc.sprite);
       expect(getTexturesForMap('shop')).toContain(npc.sprite);
     }
+    // The room itself, and tile art unless the player's browser asks for less data.
+    const farmArt = getTexturesForMap('farm_area', 'winter');
+    expect(urls.some((url) => url.includes('grocery_shop_back'))).toBe(true);
+    expect(farmArt.every((url) => urls.includes(url))).toBe(true);
+    const less = getNeighbourUrls('village', 'winter', false);
+    expect(less.length).toBeLessThan(urls.length);
   });
 
   it('core set plus any single map fits in the mobile texture budget', () => {

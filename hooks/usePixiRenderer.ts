@@ -735,7 +735,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
   // Not started yet (a phone on the title page): fetch the first map's files.
   useDownloadAhead(!enabled && isMapInitialized, currentMapId, seasonKey);
   const [loadedMapId, setLoadedMapId] = useState<string | null>(null);
-  useNeighbourDownloads(loadedMapId === currentMapId ? currentMapId : null);
+  useNeighbourDownloads(loadedMapId === currentMapId ? currentMapId : null, seasonKey);
 
   // =========================================================================
   // EFFECT: PixiJS Initialization
