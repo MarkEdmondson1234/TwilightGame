@@ -33,7 +33,13 @@ beforeAll(async () => {
   writeFileSync(join(dir, 'preview', 'index.html'), 'the game');
   writeFileSync(join(dir, 'preview', 'sw.js'), 'worker');
   writeFileSync(join(dir, 'secret.txt'), 'secret');
-  server = createArtServer({ inboxDir: inbox, previewDir: join(dir, 'preview') });
+  mkdirSync(join(dir, 'game', 'npcs'), { recursive: true });
+  writeFileSync(join(dir, 'game', 'npcs', 'owl.png'), await picture(5, 0.5));
+  server = createArtServer({
+    inboxDir: inbox,
+    previewDir: join(dir, 'preview'),
+    gameArtDir: join(dir, 'game'),
+  });
   await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 });
@@ -84,15 +90,22 @@ describe('art inbox', () => {
     const result = await (await send('../../escape.png', await picture(40, 0.5))).json();
     expect(result.file).toBe('escape.png');
     expect((await send('bad.png', Buffer.from('not a picture'))).status).toBe(400);
-    expect(readdirSync(dir).sort()).toEqual(['inbox', 'preview', 'secret.txt']);
+    expect(readdirSync(dir).sort()).toEqual(['game', 'inbox', 'preview', 'secret.txt']);
     expect(await raw('/TwilightGame/..%2fsecret.txt')).toBe(404);
     expect(await raw('/thumb/..%2f..%2fsecret.txt')).toBe(404);
+    expect(await raw('/game-thumb/npcs/..%2f..%2fsecret.txt')).toBe(404);
   });
 
   it('refuses other websites', async () => {
     expect((await send('x.png', await picture(50, 0.5), '', {})).status).toBe(403);
     expect(await raw('/', 'evil.example')).toBe(403);
     expect(await raw('/', 'my-rig.tail1234.ts.net:8461')).toBe(200);
+  });
+
+  it('lists the art already in the game', async () => {
+    const folders = await (await fetch(`${base}/api/game-art`)).json();
+    expect(folders).toEqual([{ name: 'npcs', files: ['npcs/owl.png'] }]);
+    expect(await raw('/game-thumb/npcs/owl.png')).toBe(200);
   });
 
   it('serves the preview, without its service worker', async () => {

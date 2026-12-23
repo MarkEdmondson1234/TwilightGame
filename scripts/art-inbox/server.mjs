@@ -14,7 +14,7 @@ import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
-import { createStore } from './store.mjs';
+import { createStore, listGameArt } from './store.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const MAX_BYTES = 40 * 1024 * 1024;
@@ -59,7 +59,7 @@ async function readBody(req, limit) {
   return Buffer.concat(chunks);
 }
 
-export function createArtServer({ inboxDir, previewDir }) {
+export function createArtServer({ inboxDir, previewDir, gameArtDir }) {
   const store = createStore(inboxDir);
   const page = readFileSync(join(import.meta.dirname, 'page.html'));
 
@@ -91,6 +91,15 @@ export function createArtServer({ inboxDir, previewDir }) {
     createReadStream(file)
       .on('error', () => res.destroy())
       .pipe(res);
+  }
+
+  async function sendThumb(res, file, size) {
+    const thumb = await sharp(file)
+      .resize(size, size, { fit: 'inside', withoutEnlargement: true })
+      .webp()
+      .toBuffer();
+    res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'max-age=3600' });
+    res.end(thumb);
   }
 
   async function handle(req, res) {
@@ -132,12 +141,15 @@ export function createArtServer({ inboxDir, previewDir }) {
     if (path.startsWith('/thumb/')) {
       const file = path.slice('/thumb/'.length);
       if (!store.has(file)) throw new HttpError(404, 'Not found');
-      const thumb = await sharp(join(store.dir, file))
-        .resize(320, 320, { fit: 'inside', withoutEnlargement: true })
-        .webp()
-        .toBuffer();
-      res.writeHead(200, { 'Content-Type': 'image/webp', 'Cache-Control': 'max-age=3600' });
-      return res.end(thumb);
+      return sendThumb(res, join(store.dir, file), 320);
+    }
+    if (path === '/api/game-art') return json(res, 200, listGameArt(gameArtDir));
+    if (path.startsWith('/game-thumb/')) {
+      const file = path.slice('/game-thumb/'.length);
+      if (!listGameArt(gameArtDir).some((folder) => folder.files.includes(file))) {
+        throw new HttpError(404, 'Not found');
+      }
+      return sendThumb(res, join(gameArtDir, file), 144);
     }
     if (path === PREVIEW.slice(0, -1)) return res.writeHead(302, { Location: PREVIEW }).end();
     if (path.startsWith(PREVIEW)) return sendPreview(req, res, path.slice(PREVIEW.length));
@@ -161,5 +173,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   createArtServer({
     inboxDir: join(root, 'incoming-art'),
     previewDir: join(root, 'dist-preview'),
+    gameArtDir: join(root, 'public/assets'),
   }).listen(port, '127.0.0.1', () => console.log(`Art inbox on http://127.0.0.1:${port}/`));
 }

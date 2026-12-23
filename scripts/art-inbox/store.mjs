@@ -14,7 +14,7 @@ import {
 } from 'node:fs';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { extname, join, parse } from 'node:path';
+import { extname, join, parse, sep } from 'node:path';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
 
@@ -74,6 +74,20 @@ async function heicToPng(bytes) {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+}
+
+/** Every picture the game is built from, by top-level folder of public/assets/. */
+export function listGameArt(dir) {
+  const folders = new Map();
+  for (const entry of readdirSync(dir, { recursive: true })) {
+    const file = entry.split(sep).join('/');
+    if (!PICTURE.test(file) || !file.includes('/')) continue;
+    const name = file.split('/')[0];
+    folders.set(name, [...(folders.get(name) ?? []), file]);
+  }
+  return [...folders]
+    .map(([name, files]) => ({ name, files: files.sort() }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
 export function createStore(dir) {

@@ -24,6 +24,7 @@
   textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 58px; resize: vertical; }
   .warn { color: var(--warn); font-size: 15px; } #status { min-height: 1.5em; margin: 12px 0; }
   .done { display: flex; flex-wrap: wrap; gap: 10px; } .done img { width: 72px; height: 72px; object-fit: contain; }
+  summary { cursor: pointer; padding: 11px 0; border-bottom: 1px solid var(--line); } details .done { padding: 12px 0; }
   .quiet { color: var(--soft); }
 </style>
 </head>
@@ -46,8 +47,10 @@
   </section>
   <h2>Waiting to go in the game</h2>
   <div id="waiting"></div>
-  <h2>In the game</h2>
+  <h2>Sent and added to the game</h2>
   <div id="done" class="done"></div>
+  <h2>All the art in the game</h2>
+  <div id="gallery"></div>
 </main>
 <script type="module">
   const $ = (id) => document.getElementById(id);
@@ -139,6 +142,21 @@
     }
   }
 
+  async function showGallery() {
+    const folders = await request('/api/game-art');
+    $('gallery').replaceChildren(...folders.map(({ name, files }) => {
+      const pictures = make('div', { className: 'done' });
+      const folder = make('details', {}, make('summary', { textContent: `${name.replaceAll('_', ' ')} (${files.length})` }), pictures);
+      folder.ontoggle = () => { // Pictures load only when a folder is opened
+        if (!folder.open || pictures.children.length) return;
+        pictures.append(...files.map((file) => make('img', {
+          src: `/game-thumb/${file.split('/').map(encodeURIComponent).join('/')}`, alt: file, title: file, loading: 'lazy', width: 72, height: 72,
+        })));
+      };
+      return folder;
+    }));
+  }
+
   $('pick').onchange = () => { choose($('pick').files); $('pick').value = ''; };
   addEventListener('dragover', (event) => { event.preventDefault(); $('drop').classList.add('over'); });
   addEventListener('dragleave', (event) => { if (!event.relatedTarget) $('drop').classList.remove('over'); });
@@ -151,7 +169,7 @@
   addEventListener('paste', (event) => {
     if (event.clipboardData.files.length) { event.preventDefault(); choose(event.clipboardData.files); }
   });
-  show().catch(() => say('Could not load the list. Refresh the page to try again.'));
+  Promise.all([show(), showGallery()]).catch(() => say('Could not load the list. Refresh the page to try again.'));
 </script>
 </body>
 </html>
