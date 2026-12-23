@@ -3554,13 +3554,13 @@ const App: React.FC = () => {
         />
       )}
 
-      {/* Toast notifications for user feedback - positioned above player */}
+      {/* Toast notifications for user feedback, just above the quick slot bar */}
       {!isCutscenePlaying && (
         <Toast
           messages={toastMessages}
           onDismiss={dismissToast}
-          playerScreenX={playerPos.x * TILE_SIZE - cameraX + TILE_SIZE / 2}
-          playerScreenY={playerPos.y * TILE_SIZE - cameraY}
+          isTouchDevice={isTouchDevice}
+          touchLayout={touchLayout}
         />
       )}
 

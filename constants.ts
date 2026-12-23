@@ -215,7 +215,10 @@ export const TIMING = {
 
   // UI and interactions
   DIALOGUE_DELAY_MS: 800, // Delay for dialogue transitions
-  TOAST_DURATION_MS: 3000, // How long toast messages display
+  // Messages stay up for as long as they take to read (components/Toast.tsx)
+  TOAST_MIN_MS: 1500,
+  TOAST_MS_PER_CHARACTER: 40,
+  TOAST_MAX_MS: 5000,
   STAMINA_BAR_FLASH_MS: 3000, // How long the stamina bar stays visible after a discrete activity cost
   MODAL_TRANSITION_MS: 200, // Modal open/close animation
   LONG_PRESS_MS: 500, // Touch hold that stands in for a right-click (item action menus)
