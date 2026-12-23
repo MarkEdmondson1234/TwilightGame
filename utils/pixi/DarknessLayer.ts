@@ -593,6 +593,9 @@ export class DarknessLayer {
       this.darknessTexture.source.update();
     } else {
       this.darknessTexture = PIXI.Texture.from(this.offCanvas);
+      // Without this the sprite is not told when the canvas changes size, and
+      // after a phone is turned round the night ends partway across the screen.
+      this.darknessTexture.dynamic = true;
     }
 
     this.darknessSprite.texture = this.darknessTexture;
