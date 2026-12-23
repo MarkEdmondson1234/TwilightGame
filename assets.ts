@@ -660,6 +660,9 @@ export const npcAssets = {
     '/TwilightGame/assets-optimized/npcs/sparrow/sparrow_flight_wings_down.png',
   sparrow_portrait: '/TwilightGame/assets-optimized/npcs/sparrow/sparrow_sitting.png',
   // Nigel the bat (tool pedlar - in the cave, or the village at night)
+  nigel_waiting_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_waiting_1.png',
+  nigel_waiting_2: '/TwilightGame/assets-optimized/npcs/nigel/nigel_waiting_2.png',
+  nigel_waiting_blink: '/TwilightGame/assets-optimized/npcs/nigel/nigel_waiting_blink.png',
   nigel_left_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_1.png',
   nigel_left_2: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_2.png',
   nigel_right_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_1.png',

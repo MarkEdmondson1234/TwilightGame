@@ -6,41 +6,42 @@
  * village at night. That is two NPC entries, one per map, of which exactly one
  * is visible at any time.
  *
- * He stands and looks about, one way and then the other, and only moves his
- * wings to show his tools when the player is near.
+ * He waits wrapped up in his wings, looking about and blinking, and opens them
+ * to show his tools when the player is near.
  */
 
 import { type NPC, type Position } from '../../../types';
 import { npcAssets } from '../../../assets';
 import { TimeManager, TimeOfDay } from '../../TimeManager';
-import { createStaticNPC, type StateConfig } from '../createNPC';
+import { createStaticNPC } from '../createNPC';
 
 export const NIGEL_CAVE_ID = 'nigel';
 export const NIGEL_VILLAGE_ID = 'nigel_night';
 /** Choosing this reply opens his shop — see utils/dialogueHandlers.ts */
 export const NIGEL_SHOP_NODE = 'nigel_shop';
 
-/** How long he looks one way before turning to look the other */
-const TURN_MS = 6000;
-const WING_MS = 1000;
+/** Wrapped in his wings: look one way, blink, look the other way, blink */
+const WAITING_FRAME_MS = 250;
+const waitingFrames = [
+  ...Array<string>(14).fill(npcAssets.nigel_waiting_1),
+  npcAssets.nigel_waiting_blink,
+  ...Array<string>(14).fill(npcAssets.nigel_waiting_2),
+  npcAssets.nigel_waiting_blink,
+];
+
+/** Wings open: show the left side, then the right */
+const SELLING_FRAME_MS = 1000;
+const sellingFrames = [
+  npcAssets.nigel_left_1,
+  npcAssets.nigel_left_2,
+  npcAssets.nigel_left_1,
+  npcAssets.nigel_right_1,
+  npcAssets.nigel_right_2,
+  npcAssets.nigel_right_1,
+];
+
 /** Close enough to be a customer, in tiles */
 const NEAR = 3;
-
-/** Standing still, until the player comes near and he shows off his wings. */
-function looking(sprite: string, state: string, nextState: string, showing: string): StateConfig {
-  return {
-    sprites: [sprite],
-    animationSpeed: WING_MS,
-    duration: TURN_MS,
-    nextState,
-    proximityTrigger: {
-      radius: NEAR,
-      triggerState: showing,
-      recoveryRadius: NEAR + 0.5,
-      recoveryState: state,
-    },
-  };
-}
 
 /** visibilityConditions only knows 'day' and 'night'; he would vanish at dawn and dusk. */
 const isNight = () => TimeManager.getCurrentTime().timeOfDay === TimeOfDay.NIGHT;
@@ -56,24 +57,25 @@ function createNigel(
     id,
     name: 'Nigel',
     position,
-    sprite: npcAssets.nigel_left_1,
+    sprite: npcAssets.nigel_waiting_1,
     portraitSprite: npcAssets.nigel_portrait,
     noFlip: true, // Both sides are drawn; mirroring would undo that
     customVisibility: isHere,
     // A dark bat in a dark cave: without a lantern's worth of light nobody finds him
     glow: { color: 0xffc070, radius: 2, dayIntensity: 0.2, nightIntensity: 0.2 },
-    initialState: 'lookingLeft',
+    initialState: 'waiting',
     states: {
-      lookingLeft: looking(npcAssets.nigel_left_1, 'lookingLeft', 'lookingRight', 'showingLeft'),
-      lookingRight: looking(npcAssets.nigel_right_1, 'lookingRight', 'lookingLeft', 'showingRight'),
-      showingLeft: {
-        sprites: [npcAssets.nigel_left_2, npcAssets.nigel_left_1],
-        animationSpeed: WING_MS,
+      waiting: {
+        sprites: waitingFrames,
+        animationSpeed: WAITING_FRAME_MS,
+        proximityTrigger: {
+          radius: NEAR,
+          triggerState: 'selling',
+          recoveryRadius: NEAR + 0.5,
+          recoveryState: 'waiting',
+        },
       },
-      showingRight: {
-        sprites: [npcAssets.nigel_right_2, npcAssets.nigel_right_1],
-        animationSpeed: WING_MS,
-      },
+      selling: { sprites: sellingFrames, animationSpeed: SELLING_FRAME_MS },
     },
     dialogue: [
       {

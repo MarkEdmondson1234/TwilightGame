@@ -27,16 +27,16 @@ describe('Nigel the bat', () => {
     vi.spyOn(TimeManager, 'getCurrentTime').mockReturnValue({ ...now, timeOfDay: TimeOfDay.DAY });
     npcManager.registerNPCs(cave.id, [nigel]);
     npcManager.setCurrentMap(cave.id);
-    const frames = () => nigel.animatedStates!.states[nigel.animatedStates!.currentState].sprites;
+    const wingsOpen = () => !nigel.sprite.includes('waiting');
     const playerAt = (distance: number) =>
       npcManager.updateNPCs(0.016, { x: nigel.position.x + distance, y: nigel.position.y });
 
     playerAt(8);
-    expect(frames()).toHaveLength(1);
+    expect(wingsOpen()).toBe(false);
     playerAt(1.5);
-    expect(frames()).toHaveLength(2);
+    expect(wingsOpen()).toBe(true);
     playerAt(8);
-    expect(frames()).toHaveLength(1);
+    expect(wingsOpen()).toBe(false);
   });
 
   it('is in exactly one place at every time of day', () => {
