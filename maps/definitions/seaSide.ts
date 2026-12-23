@@ -5,6 +5,7 @@ import {
   type LayerSeason,
   type TimeLayerCondition,
 } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { Z_PARALLAX_FAR, Z_SPRITE_BACKGROUND, Z_SPRITE_FOREGROUND } from '../../zIndex';
 import {
@@ -48,7 +49,7 @@ const gridString = `
 ###############
 .....#########.
 ...............
-.D.............
+...............
 `;
 
 const SEASIDE_ART = '/TwilightGame/assets-optimized/rooms/seaSide';
@@ -174,7 +175,7 @@ export const seaSide: MapDefinition = {
   // into a milder outdoor-style DarknessLayer night tint (see DARKNESS_CONFIG.seaside).
   darknessColorScheme: 'seaside',
   isRandom: false,
-  spawnPoint: { x: 1, y: 7 },
+  spawnPoint: { x: 7.5, y: 7.5 }, // Just in from the village
   renderMode: 'background-image',
   characterScale: 1.8,
   referenceViewport: { width: 1280, height: 720 },
@@ -191,13 +192,6 @@ export const seaSide: MapDefinition = {
     },
   ],
   transitions: [
-    {
-      fromPosition: { x: 1, y: 8 },
-      tileType: TileType.DOOR,
-      toMapId: 'village',
-      toPosition: { x: 6, y: 14 },
-      label: 'Leave the Sea Side',
-      hasDoor: true,
-    },
+    ...gatesOf('seaSide'), // the ways to the areas around it
   ],
 };

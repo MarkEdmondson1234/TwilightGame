@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 
@@ -52,7 +53,7 @@ LYGG!GGG!GG!lG!lGGGG!G!GGYGGGL
 LGGjGYGGG!lG!GlGGlGGGGGGtGGGGL
 LGnGeGG!G!GGlGeG!!GG§GGeGGGGtL
 tGYGtGnG!G!PGGG!GGPPG!GeGeGGGL
-LtGeGGGG!GPGG!l!lG!P!!GGeGeGGL
+LtGeGGGG!GPGG!l!lG!P!!GGeGePPL
 LGGnG!GyGPGG!l!l!!G!PP!eGeGtGL
 tenGeGlGGPGeG!GlG!lG!Pe!GeGGtL
 LeeeGjlGPG!GGGlGlGGlP!PteGentL
@@ -76,22 +77,7 @@ export const ruins: MapDefinition = {
   },
   spawnPoint: { x: 14, y: 16 },
   transitions: [
-    {
-      fromPosition: { x: 21, y: 18 },
-      tileType: TileType.DOOR,
-      toMapId: 'village',
-      toPosition: { x: 26, y: 1.5 }, // (26,1) clipped a wall tile
-      label: 'To Village',
-    },
-    {
-      fromPosition: { x: 13, y: 3 },
-      tileType: TileType.GRASS,
-      toMapId: 'witch_hut',
-      toPosition: { x: 11, y: 28 },
-      label: "To Juniper's Grove",
-      requiresQuest: 'althea_chores',
-      requiresQuestStage: 3,
-    },
+    ...gatesOf('ruins'), // the ways to the areas around it
   ],
   npcs: [],
 };

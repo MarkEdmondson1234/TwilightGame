@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 import { createCowNPC } from '../../utils/npcFactories';
@@ -33,11 +34,11 @@ import { createCowNPC } from '../../utils/npcFactories';
 
 const gridString = `
 ULLGGGGGPLoZLLoLLoLL
-LGGGGGGGGGoGGoGGGePU
-UtGGGGGGGGGGGGGGUGPU
-LGeGG)GGGGGGGGGGGGPL
-UGGGGGGGGGGGGGGGGGPt
-oGGeGGGGGGGGGGGGGGPL
+LGGGGGGGPGoGGoGGGePU
+UtGGGGGGPGGGGGGGUGPU
+LGeGG)GGPGGGGGGGGGPL
+UGGGGGGGPGGGGGGGGGPt
+oGGeGGGGPGGGGGGGGGPL
 UPPPPPPPPPPPPPPPPPP¬
 UPXXPXXXXXPXXXXXGGeo
 UPXXPXXXXXPXXXXXGGGU
@@ -76,22 +77,9 @@ export const farmArea: MapDefinition = {
     gridSize: 4,
     seasons: ['spring', 'summer', 'autumn'],
   },
-  spawnPoint: { x: 8, y: 24 }, // On path near entrance (changed from 10 to 8 - on the P tile)
+  spawnPoint: { x: 8.5, y: 1.5 }, // Just in from the village
   transitions: [
-    {
-      fromPosition: { x: 8, y: 0 },
-      tileType: TileType.PATH,
-      toMapId: 'orchard',
-      toPosition: { x: 8, y: 17 },
-      label: 'To Orchard',
-    },
-    {
-      fromPosition: { x: 10, y: 24 },
-      tileType: TileType.PATH,
-      toMapId: 'village',
-      toPosition: { x: 15, y: 26 }, // Return to village
-      label: 'Back to Village',
-    },
+    ...gatesOf('farm_area'), // the ways to the areas around it
     {
       fromPosition: { x: 13, y: 22 }, // Garden shed door
       tileType: TileType.GARDEN_SHED,
@@ -112,6 +100,6 @@ export const farmArea: MapDefinition = {
   ],
   npcs: [
     // Dairy cow in the grassy area near the pond
-    createCowNPC('farm_cow', { x: 8, y: 4 }, 'Bessie'),
+    createCowNPC('farm_cow', { x: 5, y: 5 }, 'Bessie'),
   ],
 };

@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 import { createWitchWolfNPC } from '../../utils/npcFactories';
@@ -88,13 +89,7 @@ export const witchHut: MapDefinition = {
   },
   spawnPoint: { x: 11, y: 28 }, // On path at south entrance
   transitions: [
-    {
-      fromPosition: { x: 11, y: 29 },
-      tileType: TileType.PATH,
-      toMapId: 'village',
-      toPosition: { x: 9, y: 11 },
-      label: 'Return to Village',
-    },
+    ...gatesOf('witch_hut'), // the ways to the areas around it
     {
       fromPosition: { x: 15, y: 18 },
       tileType: TileType.GRASS,

@@ -8,7 +8,7 @@ Seeds are the foundation of farming. This guide explains how to obtain different
 
 The quickest way to get started is the **Seed Shed** in the farm area:
 
-1. From the **Village**, head to the bottom-right corner (around 28, 28)
+1. From the **Village**, take the path at the bottom of the map
 2. Enter the **Farm Area** through the transition
 3. Find the **Seed Shed** building and enter through the door
 4. Talk to the seed bag NPCs along the tables to collect free seeds
@@ -62,7 +62,7 @@ Befriending villagers unlocks special seed rewards! The **Old Man (Jebediah)** i
 Explore the **Forest** to discover wild seeds! Press **F** whilst standing on grass, ferns, or mushrooms to forage.
 
 **How to Forage:**
-1. Travel to the forest (from village, head north-east)
+1. Travel to the forest (from the village, head east)
 2. Stand on grass, ferns, or mushroom tiles
 3. Press **F** to search for seeds (or tap the 🌿 button on touch devices)
 4. You have a 50% chance of finding something each time

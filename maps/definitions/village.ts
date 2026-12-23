@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType, Direction } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 import {
@@ -72,13 +73,13 @@ import { TIMING } from '../../constants';
 
 const gridString = `
 oLULYoLtULoLtULGGGLLU,LLGULJLG
-oe,eJlL],L:lel:,,,,,loLL,l:l:G
-LoG,G,GeGG],l,oG,G,,l:eeGGGLGG
-tG,G,,G,],XXX,G,G,,,MlGG,yGGeG
-LG,,c,,,G,XXX,c,,,e,P,GeGeGeGG
-oGol,;,GAGGP,l,,GG,;P,G,Gl,lGG
+oe,eJlL],L:lel:,,,P,loLL,l:l:G
+LoG,G,GeGG],l,oG,GP,l:eeGGGLGG
+tG,G,,G,],XXX,G,G,P,MlGG,yGGeG
+LG,,c,,,G,XXX,c,,,P,P,GeGeGeGG
+oGol,;,GAGGP,l,,GGP;P,G,Gl,lGG
 Ytl,,,,,,G¬PPPPPPPPPP¬G,,,,cGG
-LG,,G,,,PPPP,G,,G,G",,,e,GlGLG
+LPPPPPPPPPPP,G,,G,G",,,e,GlGLG
 tG,G,],,PG,,,G,,J,,G,,,,eG,GeG
 Lc,,GJ,,P,G,,,PG,,G,,l,],,,GLG
 JG,G,],GP,,G,,PG,l,,lGGR,RG,,e
@@ -86,14 +87,14 @@ LJG,Gc,GPe%G,,PG,:,,GPR,,,eGGL
 oGc,l,,PG,G,,GP,c,G,lP,,,,PPPP
 LG,G,,,PPPPPPPPPPPPP,,,,k,,Gte
 tG,,G,],G,.PG,l,,lGPPPPPP;;,eG
-LPPPPPPPPPPPP,,,¬8,,,,G,,G,,,G
-oG,G,l,G,],PG,cG,,Gl,lG,,l,GeY
-UoG,cG,,PPPPGGG,G,,=eG,,G,,G,t
-LG,G,GGGGGPG,,G,,G,,,,G,,l,GLG
-oGGG,,GGGGPG,G,,G,],,G,,,G,,,G
-LG,G,GGGGPPG,,G,,eG,G,,G,,,GoG
-,G,,;",G,PPPG,,,,GJG,G,,5G,,Ge
-oG,G,,,,,HPPG;,G,,5,,,,,,l,GGU
+LPPPPPPPPPPPP,,,¬8,,,,G,,PPPPG
+oGPG,l,G,],PG,cG,,Gl,lG,,l,GeY
+UoP,cG,,PPPPGGG,G,,=eG,,G,,G,t
+LGPG,GGGGGPG,,G,,G,,,,G,,l,GLG
+oGPG,,GGGGPG,G,,G,],,G,,,G,,,G
+LGPG,GGGGPPG,,G,,eG,G,,G,,,GoG
+,GP,;",G,PPPG,,,,GJG,G,,5G,,Ge
+oPPG,,,,,HPPG;,G,,5,,,,,,l,GGU
 UG,cGXXXXXXPG,G,,c"",GK,5,,,eU
 GG,G,XXXXXXPPPPPPP¬G,G,,,,c,UJ
 LG,,GXXXXXX,G,lP,,G,,,,,G,e,GL
@@ -127,6 +128,7 @@ export const village: MapDefinition = {
   },
   spawnPoint: { x: 15, y: 27 }, // On the path below the home building
   transitions: [
+    ...gatesOf('village'), // the ways to the areas around it
     {
       fromPosition: { x: 10.0, y: 21 }, // Player home door (bottom of 13x13 sprite, anchor H at y=22)
       tileType: TileType.PLAYER_HOME,
@@ -181,48 +183,6 @@ export const village: MapDefinition = {
       toMapId: 'RANDOM_CAVE',
       toPosition: { x: 3, y: 12 }, // Spawn left side, next to village exit tile
       label: 'To Mine',
-    },
-    {
-      fromPosition: { x: 28, y: 16 }, // East exit to forest (last G before R border)
-      tileType: TileType.GRASS,
-      toMapId: 'RANDOM_FOREST',
-      toPosition: { x: 3, y: 15 }, // Spawn left side, mid-screen in forest
-      label: 'To Forest',
-    },
-    {
-      fromPosition: { x: 15, y: 28 }, // Bottom-center of village
-      tileType: TileType.GRASS,
-      toMapId: 'farm_area',
-      toPosition: { x: 8, y: 24 }, // Use farm's spawnPoint, not the return transition tile
-      label: 'To Farm',
-    },
-    {
-      fromPosition: { x: 4, y: 14 }, // DEBUG: Quick access to magical lake (3 down from Hidden Grove)
-      tileType: TileType.GRASS,
-      toMapId: 'magical_lake',
-      toPosition: { x: 14, y: 28 }, // Spawn at south entrance of magical lake
-      label: 'To Magical Lake (Debug)',
-    },
-    {
-      fromPosition: { x: 18, y: 1 }, // North side to ruins
-      tileType: TileType.GRASS,
-      toMapId: 'ruins',
-      toPosition: { x: 14, y: 16 }, // Spawn at ruins spawn point
-      label: 'To Ancient Ruins',
-    },
-    {
-      fromPosition: { x: 5, y: 22 }, // South West side path exit to personal garden
-      tileType: TileType.PATH,
-      toMapId: 'personal_garden',
-      toPosition: { x: 2, y: 22 }, // Spawn at garden entrance
-      label: 'To Personal Garden',
-    },
-    {
-      fromPosition: { x: 6, y: 13 },
-      tileType: TileType.GRASS,
-      toMapId: 'seaSide',
-      toPosition: { x: 1, y: 7 }, // Sea Side spawn point
-      label: 'To the Sea Side',
     },
   ],
   npcs: [

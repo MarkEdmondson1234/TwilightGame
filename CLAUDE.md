@@ -566,6 +566,9 @@ and root causes (coordinate pipeline, click detection, audio lifecycle, z-index 
   (`USE_PIXI_RENDERER` off) and rooms with `useDOMPlayer` (house2), where React draws the
   player itself.
 
+**Ways between outdoor areas** are listed once, both ends together, in `maps/worldGates.ts` (a ring
+round the village); maps read theirs with `gatesOf()`. Guarded by `tests/worldGates.test.ts`.
+
 **Maps and tiles:** all map data flows through `MapManager` (read tiles via `getTileData()`).
 New games start in `village` (the hub); old saves pointing at the removed `home_interior` are
 migrated to `mums_kitchen` (`utils/gameInitializer.ts`). Procedural maps (forest, mines, lava,
