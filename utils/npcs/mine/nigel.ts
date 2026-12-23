@@ -61,8 +61,6 @@ function createNigel(
     portraitSprite: npcAssets.nigel_portrait,
     noFlip: true, // Both sides are drawn; mirroring would undo that
     customVisibility: isHere,
-    // A dark bat in a dark cave: without a lantern's worth of light nobody finds him
-    glow: { color: 0xffc070, radius: 2, dayIntensity: 0.2, nightIntensity: 0.2 },
     initialState: 'waiting',
     states: {
       waiting: {
