@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { SCORE_VERSION, validRecord, type SkiRecord } from '../minigames/skiing/rules';
 
 export interface SkiingLeader extends SkiRecord {
@@ -49,6 +50,7 @@ export const skiingScoreService = {
     );
   },
   async submit(startLevel: number, record: SkiRecord): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     const uid = authService.getUserId();
     if (!isFirebaseInitialized() || !uid || !validRecord(record)) return false;
     try {

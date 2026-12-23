@@ -36,7 +36,7 @@ describe('gift security rules', () => {
     expect(block).toContain('allow read: if isAuthenticated();');
     expect(block).toContain('isValidGift()');
     // The recipient deletes the document as the delivery receipt.
-    expect(block).toContain('allow delete: if isAuthenticated();');
+    expect(block).toContain('allow delete: if mayShare();');
   });
 
   it('requires the three fields a gift cannot be delivered without', () => {

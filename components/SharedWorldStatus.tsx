@@ -14,6 +14,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { getPresenceService, getAuthService, getCommunityGardenService } from '../firebase/safe';
+import { isLookingOnly } from '../firebase/guestAccess';
 import { remotePlayerManager } from '../multiplayer/RemotePlayerManager';
 import { PRESENCE_REASON_TEXT } from '../multiplayer/presenceStatus';
 import { getServerTimeOffset, isServerTimeOffsetKnown } from '../multiplayer/serverClock';
@@ -64,7 +65,9 @@ function takeSnapshot(): Snapshot {
     uid: auth.user?.uid ?? null,
     presence: status.available
       ? status.room
-        ? `sharing "${status.room}"`
+        ? isLookingOnly(getAuthService())
+          ? `watching "${status.room}" as a guest — sign in to be seen and join in`
+          : `sharing "${status.room}"`
         : 'ready, but this map is private'
       : status.reason
         ? PRESENCE_REASON_TEXT[status.reason]

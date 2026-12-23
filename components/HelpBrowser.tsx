@@ -694,7 +694,8 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
 
                       {authState.user.isAnonymous && (
                         <p className="text-sm" style={{ color: colours.textLight }}>
-                          Playing as guest. Sign in to keep your saves safe!
+                          Playing as guest. Sign in to keep your saves safe
+                          {sunholoAuthUrl() ? ' and join in with other players' : ''}!
                         </p>
                       )}
                       {authState.user.isAnonymous && sunholoAuthUrl() && (

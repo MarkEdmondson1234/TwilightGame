@@ -68,7 +68,7 @@ service cloud.firestore {
     // Versioned skiing boards, one best per account and starting forest level.
     match /skiingBoards/{board}/scores/{userId} {
       allow read: if isAuthenticated();
-      allow create, update: if isOwner(userId)
+      allow create, update: if mayShare() && isOwner(userId)
         && board.matches('v[23]_([1-9]|[12][0-9]|30)')
         && request.resource.data.keys().hasOnly(['score', 'distance', 'level', 'name', 'updatedAt'])
         && request.resource.data.score is int
@@ -88,7 +88,7 @@ service cloud.firestore {
     // Minecart agility: distance-only records, no inventory rewards.
     match /agilityBoards/{board}/scores/{userId} {
       allow read: if isAuthenticated();
-      allow create, update: if isOwner(userId) && board == 'v1'
+      allow create, update: if mayShare() && isOwner(userId) && board == 'v1'
         && request.resource.data.keys().hasOnly(['score', 'distance', 'level', 'name', 'updatedAt'])
         && request.resource.data.distance is int
         && request.resource.data.distance >= 0 && request.resource.data.distance <= 100000000
@@ -115,7 +115,7 @@ service cloud.firestore {
       allow read: if true;
 
       // Only authenticated users can write, with validation
-      allow create: if isAuthenticated() && isValidConversationSummary();
+      allow create: if mayShare() && isValidConversationSummary();
 
       // Immutable (no updates), admins can delete for moderation
       allow update: if false;
@@ -129,10 +129,10 @@ service cloud.firestore {
       allow read: if isAuthenticated();
 
       // Create/update require valid plot data
-      allow create, update: if isAuthenticated() && isValidSharedPlot();
+      allow create, update: if mayShare() && isValidSharedPlot();
 
       // Delete only requires authentication (no request.resource.data on delete)
-      allow delete: if isAuthenticated();
+      allow delete: if mayShare();
     }
 
     // NPC garden plans - which villagers tend the public patches, how large
@@ -142,7 +142,7 @@ service cloud.firestore {
     // Path: shared/world/npcGardens/{npcId}
     match /shared/world/npcGardens/{npcId} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && isValidNpcGardenPlan(npcId);
+      allow create, update: if mayShare() && isValidNpcGardenPlan(npcId);
       allow delete: if false; // Plans only ever grow; nobody deletes them
     }
 
@@ -156,8 +156,8 @@ service cloud.firestore {
       // remove another player's furniture. The players are children who are
       // friends, and the design steer is to maximise interaction between them
       // rather than protect them from each other. Revisit if that group widens.
-      allow create, update: if isAuthenticated() && isValidPlacedItem();
-      allow delete: if isAuthenticated();
+      allow create, update: if mayShare() && isValidPlacedItem();
+      allow delete: if mayShare();
     }
 
     // Shared paintings - player-made pictures, hung on walls anywhere in the
@@ -167,10 +167,10 @@ service cloud.firestore {
     // Path: shared/world/paintings/{paintingId}
     match /shared/world/paintings/{paintingId} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && isValidPainting();
+      allow create, update: if mayShare() && isValidPainting();
       // Same permissive stance as placed items: a player may take down and
       // discard another player's painting.
-      allow delete: if isAuthenticated();
+      allow delete: if mayShare();
     }
 
     // Shared photo album - the book in Mum's kitchen. Photos anybody sends to
@@ -179,10 +179,10 @@ service cloud.firestore {
     // Path: shared/world/albumPhotos/{photoId}
     match /shared/world/albumPhotos/{photoId} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && isValidAlbumPhoto();
+      allow create, update: if mayShare() && isValidAlbumPhoto();
       // Permissive, like placed items: a player may take another player's photo
       // out of the shared album.
-      allow delete: if isAuthenticated();
+      allow delete: if mayShare();
     }
 
     // Gifts in flight - one document per undelivered gift, addressed to a
@@ -197,11 +197,11 @@ service cloud.firestore {
     // Path: shared/world/gifts/{giftId}
     match /shared/world/gifts/{giftId} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && isValidGift();
+      allow create, update: if mayShare() && isValidGift();
       // Delete is the delivery receipt, so it cannot require being the
       // recipient without also proving it - and the permissive stance
       // elsewhere already lets players undo each other's shared state.
-      allow delete: if isAuthenticated();
+      allow delete: if mayShare();
     }
 
     // Harvest Feast community contributions - one doc per year recording the
@@ -211,7 +211,7 @@ service cloud.firestore {
     // Path: shared/world/harvestFeast/{year}
     match /shared/world/harvestFeast/{year} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && isValidHarvestFeastContribution();
+      allow create, update: if mayShare() && isValidHarvestFeastContribution();
       allow delete: if false;
     }
 
@@ -222,7 +222,7 @@ service cloud.firestore {
     // Path: shared/world/yuleCelebration/{year}
     match /shared/world/yuleCelebration/{year} {
       allow read: if isAuthenticated();
-      allow create, update: if isAuthenticated() && isValidYuleClaim();
+      allow create, update: if mayShare() && isValidYuleClaim();
       allow delete: if false;
     }
 
@@ -233,7 +233,7 @@ service cloud.firestore {
       allow read: if true;
 
       // Only authenticated users can write, with validation
-      allow create: if isAuthenticated() && isValidWorldEvent();
+      allow create: if mayShare() && isValidWorldEvent();
 
       // Immutable (no updates), admins can delete for moderation
       allow update: if false;
@@ -311,6 +311,12 @@ service cloud.firestore {
     // Check if user is authenticated
     function isAuthenticated() {
       return request.auth != null;
+    }
+
+    // Guests may look at the shared world but not add to it. The sign-in service
+    // gives everyone it signs in this claim. See firebase/guestAccess.ts.
+    function mayShare() {
+      return request.auth != null && request.auth.token.get('world', false) == true;
     }
 
     // Check if user is an admin (Sunholo sign-in's claim, or the older email

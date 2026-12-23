@@ -25,6 +25,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { type FarmPlot, FarmPlotState } from '../types';
 import { debugLog } from '../utils/debugLog';
 
@@ -187,6 +188,7 @@ class SharedFarmService {
    * plotId format: "mapId:x:y"
    */
   async writePlot(plotId: string, plot: FarmPlot): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!isFirebaseInitialized() || !authService.isAuthenticated()) {
       return false;
     }
@@ -206,7 +208,8 @@ class SharedFarmService {
         cropType: plot.cropType,
         // NPC-garden plots carry the gardener's id instead of a player's name.
         plantedByNpc: plot.plantedByNpc ?? null,
-        plantedBy: hasPlanting && !plot.plantedByNpc ? user?.displayName || user?.email || 'Unknown' : null,
+        plantedBy:
+          hasPlanting && !plot.plantedByNpc ? user?.displayName || user?.email || 'Unknown' : null,
         plantedByUid: hasPlanting && !plot.plantedByNpc ? authService.getUserId() || null : null,
         plantedAtTimestamp: plot.plantedAtTimestamp,
         lastWateredTimestamp: plot.lastWateredTimestamp,
@@ -229,6 +232,7 @@ class SharedFarmService {
    * Remove a plot from Firestore (clear/reset to fallow).
    */
   async clearPlot(plotId: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!isFirebaseInitialized() || !authService.isAuthenticated()) {
       return false;
     }
@@ -265,6 +269,7 @@ class SharedFarmService {
    * legitimately harvested is a far worse outcome than one duplicate carrot.
    */
   async claimPlot(plotId: string, expected: HarvestClaim, resultPlot: FarmPlot): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!isFirebaseInitialized() || !authService.isAuthenticated()) {
       return true; // Local-only play: nobody to race against.
     }

@@ -56,4 +56,7 @@ export interface FarmPlot {
   // waters them) and they yield a capped harvest with no seed drops.
   // See utils/NpcGardenManager.ts and design_docs/planned/NPC_GARDENS.md.
   plantedByNpc?: string;
+  // A guest changed this shared plot, so it is only on their device and the
+  // shared farm must not clear it. Ignored once they sign in.
+  guestOnly?: boolean;
 }

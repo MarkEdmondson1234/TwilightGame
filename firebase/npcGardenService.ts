@@ -32,6 +32,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { debugLog } from '../utils/debugLog';
 
 const GARDENS_COLLECTION = 'shared/world/npcGardens';
@@ -165,6 +166,7 @@ class NpcGardenService {
     level: number,
     requestedCrop?: string | null
   ): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!isFirebaseInitialized() || !authService.isAuthenticated()) {
       return false;
     }
@@ -221,6 +223,7 @@ class NpcGardenService {
    * exists and reads are predictable. Idempotent — only writes when absent.
    */
   async ensurePlan(npcId: string): Promise<void> {
+    if (isLookingOnly(authService)) return;
     if (!isFirebaseInitialized() || !authService.isAuthenticated()) return;
     if (this.lastKnownPlans.has(npcId)) return;
 

@@ -90,6 +90,39 @@ async function ownerOtherThan(uid) {
   return owner;
 }
 
+/** What the databases themselves say to a shared write from whoever is signed in. */
+const sharedWrites = () =>
+  page.evaluate(async (base) => {
+    const { authService } = await import(/* @vite-ignore */ `${base}firebase/authService.ts`);
+    const { getFirebaseApp } = await import(/* @vite-ignore */ `${base}firebase/config.ts`);
+    const user = authService.getUser();
+    const token = await user.getIdToken();
+    const { projectId } = getFirebaseApp().options;
+    const store = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/shared/world/placedItems`;
+    const headers = { authorization: `Bearer ${token}`, 'content-type': 'application/json' };
+    const text = (stringValue) => ({ stringValue });
+    const at = { mapValue: { fields: { x: { integerValue: 1 }, y: { integerValue: 1 } } } };
+    const fields = {
+      id: text('check'),
+      itemId: text('check'),
+      mapId: text('account_check'),
+      image: text(''),
+      position: at,
+    };
+    const read = await fetch(`${store}?pageSize=1`, { headers });
+    const item = await fetch(`${store}/account-check`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ fields }),
+    });
+    if (item.ok) await fetch(`${store}/account-check`, { method: 'DELETE', headers });
+    const live = `https://${projectId}-default-rtdb.europe-west1.firebasedatabase.app/npcSpeech/account_check/check.json?auth=${token}`;
+    const speech = { m: 'Hello', t: { '.sv': 'timestamp' }, u: user.uid };
+    const said = await fetch(live, { method: 'PUT', body: JSON.stringify(speech) });
+    if (said.ok) await fetch(live, { method: 'DELETE' });
+    return { read: read.status, item: item.status, said: said.status };
+  }, new URL(GAME).pathname);
+
 async function openAccount() {
   // Navigating while the game is reloading itself leaves Puppeteer waiting for ever.
   if (page.url() !== 'about:blank') {
@@ -116,12 +149,21 @@ try {
   await press('Play as Guest');
   const guestUid = await ownerOtherThan(null);
   check('a guest can start playing', guestUid);
+  const guest = await sharedWrites();
+  check('a guest can look at the shared world', guest.read === 200, guest.read);
+  check(
+    'a guest cannot add to it',
+    guest.item === 403 && guest.said === 401,
+    JSON.stringify(guest)
+  );
   check('asked for a username and password', await signIn(children[0], 'first'));
   check('first child is signed in', await sees('● Signed in'), (await text()).slice(0, 300));
   await shot('first-signed-in');
   check('the ticket is gone from the address', !page.url().includes('ticket'));
   const firstUid = await ownerOtherThan(null);
   check('first child keeps the game they started as a guest', firstUid && firstUid === guestUid);
+  const child = await sharedWrites();
+  check('a child can add to it', child.item === 200 && child.said === 200, JSON.stringify(child));
   check('no grown-up tools for a child', !(await text()).includes('Invite a parent'));
 
   // Give the first child a game of their own on this tablet, and let it reach the cloud.

@@ -16,6 +16,7 @@
 import { ref, set, onChildAdded, onChildChanged, serverTimestamp } from 'firebase/database';
 import { getRealtimeDb } from './realtimeConfig';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG } from '../constants';
 import { reportError } from '../utils/errorReporting';
 import { decodeNpcSpeech, truncateNpcSpeech } from '../multiplayer/npcSpeech';
@@ -108,6 +109,7 @@ class NpcSpeechService {
 
   /** Publish what an NPC just said. */
   async publish(npcId: string, text: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     const db = getRealtimeDb();
     const uid = authService.getUserId();
     const mapId = this.roomMapId;

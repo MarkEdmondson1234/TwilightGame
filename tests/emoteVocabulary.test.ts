@@ -78,7 +78,7 @@ describe('emote vocabulary', () => {
     // writing a record still requires owning it. Asserted as a property rather
     // than a string match, because the rule legitimately grew a second clause —
     // see the sweep test below.
-    expect(write).toContain('auth != null');
+    expect(write).toContain('auth.token.world === true');
     expect(write).toContain('auth.uid === $uid');
   });
 

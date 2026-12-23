@@ -29,6 +29,7 @@ import {
 } from 'firebase/database';
 import { getRealtimeDb } from './realtimeConfig';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG } from '../constants';
 import { reportError } from '../utils/errorReporting';
 import { debugLog } from '../utils/debugLog';
@@ -178,6 +179,7 @@ class BattleService {
 
   /** Publish the state of the fight we are having. */
   async publishBattle(npcId: string, battle: Omit<BattleWire, 'u' | 't'>): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     const db = getRealtimeDb();
     const uid = authService.getUserId();
     const mapId = this.roomMapId;
@@ -192,7 +194,10 @@ class BattleService {
     if (victory && victory.u !== uid) {
       if (this.skippedNpcId !== npcId) {
         this.skippedNpcId = npcId;
-        debugLog('Battle', `Not publishing our fight with ${npcId}: ${victory.n} has already beaten it`);
+        debugLog(
+          'Battle',
+          `Not publishing our fight with ${npcId}: ${victory.n} has already beaten it`
+        );
       }
       return false;
     }
@@ -225,7 +230,10 @@ class BattleService {
       // system working, not a failure worth a Sentry issue.
       const nowWon = battleManager.getVictory(npcId);
       if (nowWon && nowWon.u !== uid) {
-        debugLog('Battle', `Publish of ${npcId} refused: ${nowWon.n} won it while our write was in flight`);
+        debugLog(
+          'Battle',
+          `Publish of ${npcId} refused: ${nowWon.n} won it while our write was in flight`
+        );
         return false;
       }
 
@@ -248,6 +256,7 @@ class BattleService {
    * spectator arriving in between would see a battle that is already over.
    */
   async clearBattle(): Promise<void> {
+    if (isLookingOnly(authService)) return;
     const db = getRealtimeDb();
     const mapId = this.roomMapId;
     const npcId = this.publishedNpcId;
@@ -274,6 +283,7 @@ class BattleService {
 
   /** Cheer on whoever is fighting this enemy. */
   async cheer(npcId: string, name: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     const db = getRealtimeDb();
     const uid = authService.getUserId();
     const mapId = this.roomMapId;

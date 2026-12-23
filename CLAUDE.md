@@ -36,7 +36,10 @@ Firebase provides cloud saves via Firestore and cross-player features (NPC gossi
 **Sunholo sign-in:** the page leaves for the sign-in service (`src/bridge` in the `auth-server` repo) and
 returns with a one-minute ticket, which `completeSunholoSignIn()` swaps for a Firebase token **before**
 `authService.initialize()`, so sync never compares the departing guest and the arriving player with one
-save. Roles (`admin`, `adult`) come from the token's claims. Check the whole flow in a real browser with
+save. Roles (`admin`, `adult`) come from the token's claims.
+**Guests look but do not add** where this is on: the rules want the `world` claim for every shared write,
+and every shared write in `firebase/` first asks `isLookingOnly()` (`firebase/guestAccess.ts`), so a guest's
+changes stay on their device. A new shared write needs both; `tests/guestAccess.test.ts` checks. Check the whole flow in a real browser with
 `scripts/account-check.mjs` (its header says how) against the test project `twilightgame-dev`, never the
 live one. Plan: `design_docs/planned/SUNHOLO_AUTH.md`.
 

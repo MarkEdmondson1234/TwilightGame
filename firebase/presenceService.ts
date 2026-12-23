@@ -29,6 +29,7 @@ import {
 import { getRealtimeDb, isRealtimeConfigured } from './realtimeConfig';
 import { isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG, MULTIPLAYER } from '../constants';
 import { reportError, reportErrorOnce, reportMessageOnce } from '../utils/errorReporting';
 import { encodePresence, decodePresence, isGhostRecord } from '../multiplayer/wire';
@@ -144,12 +145,15 @@ class PresenceService {
     try {
       this.#watchServerClock(db);
       const roomRef = ref(db, `${PRESENCE_ROOT}/${mapId}`);
-      this.selfRef = ref(db, `${PRESENCE_ROOT}/${mapId}/${uid}`);
+      // A guest sees the others without being seen, so has no record of their own.
+      this.selfRef = isLookingOnly(authService)
+        ? null
+        : ref(db, `${PRESENCE_ROOT}/${mapId}/${uid}`);
       this.roomMapId = mapId;
 
       // Arm before the first write, so a crash between the two cannot leave a
       // ghost behind.
-      await onDisconnect(this.selfRef).remove();
+      if (this.selfRef) await onDisconnect(this.selfRef).remove();
 
       const handle = (type: 'joined' | 'changed') => (snapshot: ChildSnapshot) => {
         const otherUid = snapshot.key;
@@ -282,6 +286,7 @@ class PresenceService {
    * another client may have swept it first, or the rules may predate this.
    */
   async #sweepGhost(mapId: string, uid: string): Promise<void> {
+    if (isLookingOnly(authService)) return;
     const db = getRealtimeDb();
     if (!db) return;
     try {
@@ -328,6 +333,7 @@ class PresenceService {
    * shouldPublish(); this just performs the write.
    */
   async publish(state: LocalPresenceState): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.selfRef) return false;
 
     const wire = { ...encodePresence(state), t: serverTimestamp() };

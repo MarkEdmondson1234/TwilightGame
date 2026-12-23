@@ -13,6 +13,7 @@
 import { doc, setDoc, onSnapshot, arrayUnion, type Unsubscribe } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG } from '../constants';
 import { reportError } from '../utils/errorReporting';
 import { decodeContributions } from '../multiplayer/harvestFeastContributions';
@@ -74,6 +75,7 @@ class HarvestFeastService {
    * arrayUnion dedupes server-side, so no read-before-write race.
    */
   async contributeMeal(year: number, mealItemId: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.isAvailable()) return false;
 
     try {
