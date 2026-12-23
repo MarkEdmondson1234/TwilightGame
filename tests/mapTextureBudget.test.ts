@@ -25,7 +25,12 @@ import { fileURLToPath } from 'url';
 import { mapManager } from '../maps/MapManager';
 import { TILE_LEGEND } from '../constants';
 import { tileAssets } from '../assets';
-import { getCoreTextureUrls, getTexturesForMap, SEASON_KEYS } from '../utils/mapTextureSet';
+import {
+  getCoreTextureUrls,
+  getNeighbourNPCUrls,
+  getTexturesForMap,
+  SEASON_KEYS,
+} from '../utils/mapTextureSet';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC_PREFIX = '/TwilightGame/';
@@ -135,6 +140,17 @@ describe('Map texture sets', () => {
     const winter = getTexturesForMap('village', 'winter');
     expect(winter).toContain(tileAssets.cottage_medium_winter);
     expect(winter).not.toContain(tileAssets.cottage_medium_spring);
+  });
+
+  it('knows who lives next door, so they can be fetched before the player arrives', () => {
+    const urls = getNeighbourNPCUrls('village');
+    // Mr Fox stands in a room layer, not in the map's own NPC list.
+    const inLayers = mapManager.getMap('shop')!.layers!.filter((layer) => layer.type === 'npc');
+    expect(inLayers.length).toBeGreaterThan(0);
+    for (const { npc } of inLayers) {
+      expect(urls).toContain(npc.sprite);
+      expect(getTexturesForMap('shop')).toContain(npc.sprite);
+    }
   });
 
   it('core set plus any single map fits in the mobile texture budget', () => {

@@ -52,7 +52,7 @@ import { HighlightLayer } from '../utils/pixi/HighlightLayer';
 import { ThoughtBubbleLayer } from '../utils/pixi/ThoughtBubbleLayer';
 import { WeatherManager } from '../utils/WeatherManager';
 import { shouldShowWeather } from '../data/weatherConfig';
-import { useDownloadAhead } from './useDownloadAhead';
+import { useDownloadAhead, useNeighbourDownloads } from './useDownloadAhead';
 import { getCoreTextureUrls, getResidentTextureUrls, toSeasonKey } from '../utils/mapTextureSet';
 import { mapManager } from '../maps/MapManager';
 import { gameState } from '../GameState';
@@ -676,11 +676,12 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
       (offsetChanged ||
         npcManager.getVersion() !== drawnNpcVersionRef.current ||
         speaking ||
-        npcSpeechShownRef.current)
+        npcSpeechShownRef.current ||
+        npcLayerRef.current.isWaitingForTexture())
     ) {
       drawnNpcVersionRef.current = npcManager.getVersion();
       npcSpeechShownRef.current = speaking;
-      void npcLayerRef.current.renderNPCs(
+      npcLayerRef.current.renderNPCs(
         collectSceneNPCs(mapId, backgroundImageLayerRef.current),
         characterScale,
         gridOffset,
@@ -702,7 +703,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
       if (hasWork || remoteLayerActiveRef.current) {
         remoteLayerActiveRef.current = hasWork;
         const localPos = localPlayerPosRef.current;
-        void remotePlayerLayerRef.current.renderRemotePlayers(
+        remotePlayerLayerRef.current.renderRemotePlayers(
           remotePlayers,
           characterScale,
           gridOffset,
@@ -733,6 +734,8 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
 
   // Not started yet (a phone on the title page): fetch the first map's files.
   useDownloadAhead(!enabled && isMapInitialized, currentMapId, seasonKey);
+  const [loadedMapId, setLoadedMapId] = useState<string | null>(null);
+  useNeighbourDownloads(loadedMapId === currentMapId ? currentMapId : null);
 
   // =========================================================================
   // EFFECT: PixiJS Initialization
@@ -1412,6 +1415,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
     void (async () => {
       await textureManager.loadUrls(keep);
       if (cancelled) return;
+      setLoadedMapId(currentMapId);
       // Re-render so anything that was missing while the map drew now appears.
       setTextureVersion((v) => v + 1);
       textureManager.evictExcept(keep, pixiAppRef.current?.stage);

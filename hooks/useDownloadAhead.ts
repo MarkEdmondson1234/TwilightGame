@@ -1,9 +1,13 @@
 import { useEffect } from 'react';
 import { gameState } from '../GameState';
 import { downloadAhead } from '../utils/downloadAhead';
-import { getResidentTextureUrls, toSeasonKey } from '../utils/mapTextureSet';
+import { getNeighbourNPCUrls, getResidentTextureUrls, toSeasonKey } from '../utils/mapTextureSet';
 import { getCachedPerformanceSettings } from '../utils/performanceTier';
+import { textureManager } from '../utils/TextureManager';
 import { textureFileUrl } from '../utils/textureVariants';
+
+/** One at a time: this must never compete with what the current area still needs. */
+const NEIGHBOUR_DOWNLOADS = 1;
 
 /**
  * While `waiting` (the title page is up and the renderer is not started), fetch
@@ -22,4 +26,19 @@ export function useDownloadAhead(waiting: boolean, mapId: string, season: string
     ).map((url) => textureFileUrl(url, halfResolutionSprites));
     return downloadAhead(urls, maxConcurrentTextureLoads);
   }, [waiting, mapId, season]);
+}
+
+/**
+ * Once an area has everything it needs (null until then), fetch the people next
+ * door, so they are there when the player walks in rather than popping up later.
+ */
+export function useNeighbourDownloads(mapId: string | null): void {
+  useEffect(() => {
+    if (!mapId) return;
+    const { halfResolutionSprites } = getCachedPerformanceSettings();
+    const urls = getNeighbourNPCUrls(mapId)
+      .filter((url) => !textureManager.hasTexture(url))
+      .map((url) => textureFileUrl(url, halfResolutionSprites));
+    return downloadAhead(urls, NEIGHBOUR_DOWNLOADS);
+  }, [mapId]);
 }
