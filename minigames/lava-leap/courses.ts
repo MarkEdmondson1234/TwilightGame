@@ -24,8 +24,8 @@ export interface Course {
 export const COURSES: Record<CourseId, Course> = {
   lava: {
     id: 'lava',
-    name: 'Lava crossing',
-    description: 'Learn Frost and Wind before choosing a deeper passage.',
+    name: 'Lava Crossing',
+    description: 'Learn Frost and Wind, and cross the great lava river.',
     power: 'frost',
     width: 3900,
     platforms: [

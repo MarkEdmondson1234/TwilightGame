@@ -761,6 +761,23 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     collisionOffsetY: 0,
   },
   {
+    tileType: TileType.LAVA_LEAP_CAVE,
+    spriteWidth: 4, // 4 tiles wide (mine entrance with rocks)
+    spriteHeight: 4, // 4 tiles tall
+    offsetX: -1.5, // Center the sprite on the anchor tile
+    offsetY: -1.5, // Extends 3 tiles upward from anchor
+    image: tileAssets.mine_entrance_crystal,
+    enableFlip: false,
+    enableRotation: false,
+    enableScale: false,
+    enableBrightness: false,
+    // Collision only at the entrance opening (center area at bottom)
+    collisionWidth: 2,
+    collisionHeight: 1,
+    collisionOffsetX: -0.5,
+    collisionOffsetY: 0,
+  },
+  {
     tileType: TileType.WIZARD_TRIALS_ENTRANCE,
     spriteWidth: 3.45, // 3 tiles wide, +15%  - freestanding stone archway door
     spriteHeight: 3.45, // 3 tiles tall, +15%

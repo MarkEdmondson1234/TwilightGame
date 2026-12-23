@@ -6,6 +6,7 @@ import { Direction } from '../../types';
 import { Z_MINI_GAME } from '../../zIndex';
 import {
   CRYSTALS,
+  createStageState,
   createState,
   enterBranch,
   rescue,
@@ -19,7 +20,8 @@ import { lavaSoundEvents } from './soundEvents';
 import { COURSES, type CourseId } from './courses';
 import { ExpeditionOverlay } from './ExpeditionOverlay';
 import { CrystalArtwork } from './CrystalArtwork';
-import { unlockLavaPassage } from './progression';
+import { recordFinishedRun } from './progression';
+import { stageHere } from '../../utils/lavaProgress';
 import { LeapOnlineOverlay } from './LeapOnlineOverlay';
 import { LeapViews } from './LeapViews';
 import { useLeapMultiplayer } from './useLeapMultiplayer';
@@ -31,7 +33,11 @@ interface Progress {
   earthUnlocked?: boolean;
   routesCompleted?: CourseId[];
   bestGems?: number;
+  /** Most treasures found in each stage played on its own. */
+  stageGems?: Partial<Record<CourseId, number>>;
 }
+/** For finishing a stage, or the whole expedition, for the first time. */
+const STAGE_GOLD = 30;
 const emptyInput = (): Input => ({ left: false, right: false, jump: false, power: false });
 
 export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
@@ -43,9 +49,17 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
   const [saved] = useState<Progress>(() =>
     playtest ? {} : (context.storage.load<Progress>() ?? {})
   );
+  /** The one stage this lava level has. Null for the whole expedition, anywhere else. */
+  const [levelStage] = useState(() =>
+    playtest ? null : stageHere(context.gameState?.currentMapId)
+  );
+  const freshRun = (mode: PlayMode) =>
+    levelStage && mode !== 'race'
+      ? createStageState(levelStage, mode === 'solo' && saved.windUnlocked === true)
+      : createState(mode === 'race' || (mode === 'solo' && saved.windUnlocked === true));
   const simulation = useRef({
-    ...createState(saved.windUnlocked === true),
-    earthUnlocked: saved.earthUnlocked === true,
+    ...freshRun('solo'),
+    earthUnlocked: saved.earthUnlocked === true || (levelStage !== null && levelStage !== 'lava'),
   });
   const [frame, setFrame] = useState(() => ({ ...simulation.current }));
   const [mode, setMode] = useState<'intro' | 'playing' | 'paused'>('intro');
@@ -63,7 +77,9 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
     context.gameState?.currentMapId ?? 'practice',
     character.name ?? 'Explorer',
     character.characterId ?? 'character1',
-    simulation
+    simulation,
+    levelStage ?? 'lava',
+    levelStage !== null
   );
   const network = useRef(multiplayer);
   network.current = multiplayer;
@@ -78,7 +94,7 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
   const course = COURSES[frame.courseId];
   const totalGems = frame.bankedGems + frame.collected.length;
   const availableGems =
-    (frame.courseId === 'lava' ? 0 : COURSES.lava.gems.length) + course.gems.length;
+    (levelStage || frame.courseId === 'lava' ? 0 : COURSES.lava.gems.length) + course.gems.length;
   const active = CRYSTALS[frame.crystal];
   const clearInput = () => {
     keys.current.clear();
@@ -226,18 +242,26 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
     setFrame({ ...simulation.current });
   };
   const finish = () => {
-    if (claimed.current || !simulation.current.won || frame.courseId === 'lava') return;
+    // A race is for fun: it starts with every crystal, so it never counts.
+    if (claimed.current || !simulation.current.won || playMode === 'race') return;
+    if (!levelStage && frame.courseId === 'lava') return;
     claimed.current = true;
-    unlockLavaPassage(simulation.current, playtest);
+    const bridgeRose = recordFinishedRun(simulation.current, levelStage, playtest);
+    const firstTime = levelStage ? !saved.routesCompleted?.includes(levelStage) : !saved.completed;
     onComplete({
       success: true,
       score: totalGems,
-      goldReward: playtest || saved.completed ? 0 : 30,
+      goldReward: playtest || !firstTime ? 0 : STAGE_GOLD,
       message: playtest
         ? 'Practice crossing complete!'
-        : saved.completed
-          ? 'Another brilliant crossing!'
-          : 'Lava Leap complete! You earned 30 gold.',
+        : [
+            firstTime
+              ? `${course.name} complete! You earned ${STAGE_GOLD} gold.`
+              : 'Another brilliant crossing!',
+            bridgeRose ? 'Stones grind, and a bridge rises from the lava.' : '',
+          ]
+            .join(' ')
+            .trim(),
       progressData: playtest
         ? undefined
         : {
@@ -245,7 +269,14 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
             earthUnlocked: true,
             routesCompleted: [...new Set([...(saved.routesCompleted ?? []), frame.courseId])],
             completed: true,
-            bestGems: Math.max(saved.bestGems ?? 0, totalGems),
+            ...(levelStage
+              ? {
+                  stageGems: {
+                    ...saved.stageGems,
+                    [levelStage]: Math.max(saved.stageGems?.[levelStage] ?? 0, totalGems),
+                  },
+                }
+              : { bestGems: Math.max(saved.bestGems ?? 0, totalGems) }),
           },
     });
   };
@@ -333,7 +364,9 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
         </div>
         <div className="ll-score">
           ◆ {totalGems}/{availableGems}
-          <small>treasures · best {saved.bestGems ?? 0}</small>
+          <small>
+            treasures · best {(levelStage ? saved.stageGems?.[levelStage] : saved.bestGems) ?? 0}
+          </small>
         </div>
         <button
           onClick={() => {
@@ -344,7 +377,12 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
         >
           {mode === 'paused' ? 'Resume' : 'Pause'}
         </button>
-        <button onClick={onClose}>Leave</button>
+        {/* Leaving with the stage already won must not lose the bridge. */}
+        <button
+          onClick={() => (levelStage && frame.won && playMode !== 'race' ? finish() : onClose())}
+        >
+          Leave
+        </button>
       </header>
       <div className="ll-stage" ref={stage}>
         <LeapViews
@@ -365,7 +403,7 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
           backToSolo={() => {
             clearInput();
             setPlayMode('solo');
-            simulation.current = createState();
+            simulation.current = freshRun('solo');
             setFrame({ ...simulation.current });
             setMode('intro');
           }}
@@ -376,12 +414,13 @@ export const LavaLeapGame: React.FC<MiniGameComponentProps> = ({
             totalGems={totalGems}
             availableGems={availableGems}
             playtest={playtest}
+            levelStage={levelStage}
             playMode={playMode}
             chooseMode={(choice) => {
               clearInput();
               simulation.current = {
-                ...createState(choice === 'race'),
-                earthUnlocked: choice === 'race',
+                ...freshRun(choice),
+                ...(choice === 'race' ? { earthUnlocked: true } : {}),
               };
               setFrame({ ...simulation.current });
               setPlayMode(choice);

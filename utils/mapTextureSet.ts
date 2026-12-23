@@ -210,8 +210,9 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
     collect(out, ...Object.values(weatherVaneAssets));
   }
 
-  // Loose stones edging the mine walls, drawn by MineWalls
-  if (tileTypes.has(TileType.MINE_WALL)) collect(out, tileAssets.wall_stones);
+  // Loose stones edging the mine walls and the lava, drawn by MineWalls and LavaSea
+  if (tileTypes.has(TileType.MINE_WALL) || tileTypes.has(TileType.LAVA_SEA))
+    collect(out, tileAssets.wall_stones);
 
   const seen = new Set<TileType>();
   for (const tileType of tileTypes) tileImages(tileType, season, seen, out);

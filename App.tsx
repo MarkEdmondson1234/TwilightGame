@@ -155,6 +155,7 @@ import ShopUI from './components/ShopUI';
 import FurnitureCatalogueUI from './components/FurnitureCatalogueUI';
 import GiftModal, { type GiftResult } from './components/GiftModal';
 import MineLift from './components/MineLift';
+import { useLavaLevels } from './hooks/useLavaLevels';
 import { useMineLift } from './hooks/useMineLift';
 import BasketModal from './components/BasketModal';
 import HarvestFeastModal from './components/HarvestFeastModal';
@@ -1001,6 +1002,19 @@ const App: React.FC = () => {
     onOpen: useCallback(() => openUI('mineLift'), [openUI]),
     onClose: closeMineLift,
     onMapTransition: handleMapTransition,
+    onShowToast: showToast,
+  });
+
+  useLavaLevels({
+    currentMapId,
+    onEnterStage: useCallback(
+      () =>
+        openUI('miniGame', {
+          activeMiniGameId: 'lava-leap',
+          miniGameTriggerData: { triggerType: 'direct' },
+        }),
+      [openUI]
+    ),
     onShowToast: showToast,
   });
 

@@ -181,6 +181,12 @@ export enum TileType {
   ORE_IRON,
   ORE_GOLD,
   MINE_LIFT, // Rides between every fifth level (maps/mine/lift.ts)
+  // Lava levels (see maps/lava/)
+  LAVA_ROCK, // Cooled rock: the islands you walk on
+  LAVA_SEA, // Molten and solid to walk into: the walls of the maze
+  LAVA_BRIDGE, // Two tiles square, between two islands
+  LAVA_BRIDGE_SUNK, // Under the lava until this level's stage is finished
+  LAVA_LEAP_CAVE, // The way into the level's Lava Leap stage
 }
 
 export interface Position {

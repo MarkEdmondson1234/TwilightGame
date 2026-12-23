@@ -3,6 +3,7 @@
  * Handles all keyboard input for the game
  */
 
+import { enterLeapCaveNearby } from '../utils/lavaProgress';
 import { openLiftNearby } from '../utils/mineLift';
 import { mineNearby } from '../utils/mineNearby';
 import { useEffect, useRef, type MutableRefObject } from 'react';
@@ -349,6 +350,7 @@ export function useKeyboardControls(config: KeyboardControlsConfig) {
         );
 
         if (openLiftNearby(playerPosRef.current, currentMapId)) return;
+        if (enterLeapCaveNearby(playerPosRef.current, currentMapId)) return;
 
         // A rock within reach of the pickaxe. Null when there is a door or somebody to talk to.
         const swing = mineNearby(playerPosRef.current, currentMapId);

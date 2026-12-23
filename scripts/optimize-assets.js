@@ -367,8 +367,8 @@ async function optimizeTiles() {
         .png({ palette: false, quality: COMPRESSION_QUALITY, compressionLevel: 9 })
         .toFile(outputPath);
     }
-    // Sheet of nine mine stones (each needs its own share of the pixels), and the 3x3 tile lift
-    else if (file.includes('wall_stones') || file.includes('mine_lift')) {
+    // Sheet of nine mine stones (each needs its own share of the pixels), the 3x3 tile lift and the lava bridge
+    else if (file.includes('wall_stones') || file.includes('mine_lift') || file.includes('lava_bridge')) {
       await sharp(inputPath)
         .resize(512, 512, { fit: 'inside', withoutEnlargement: true })
         .png({ palette: false, quality: COMPRESSION_QUALITY, compressionLevel: 9 })

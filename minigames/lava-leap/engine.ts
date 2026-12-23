@@ -247,6 +247,12 @@ export function step(s: State, input: Input, dt: number, shared?: SharedEffects)
   }
 }
 
+/** One stage on its own, with the crystals the ones before it teach. */
+export function createStageState(stage: CourseId, windUnlocked = false): State {
+  if (stage === 'lava') return createState(windUnlocked);
+  return enterBranch({ ...createState(true), won: true }, stage);
+}
+
 /** All three exits from the junction lead to separate playable chambers. */
 export function enterBranch(s: State, courseId: CourseId): State {
   if (!s.won || s.courseId !== 'lava' || courseId === 'lava') return s;

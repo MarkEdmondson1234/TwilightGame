@@ -139,6 +139,7 @@ export enum GameEvent {
 
   /** The player wants to ride the mine lift */
   MINE_LIFT_OPENED = 'mine:lift_opened',
+  LEAP_CAVE_ENTERED = 'lava:leap_cave_entered',
 
   // Fruit tree events
   FRUIT_TREE_CHANGED = 'fruitTree:changed',
@@ -202,6 +203,7 @@ export interface EventPayloads {
   };
   [GameEvent.MAP_TILE_CHANGED]: { mapId: string; x: number; y: number };
   [GameEvent.MINE_LIFT_OPENED]: Record<string, never>;
+  [GameEvent.LEAP_CAVE_ENTERED]: Record<string, never>;
   [GameEvent.NPC_DESPAWNED]: {
     npcId: string;
     mapId: string;

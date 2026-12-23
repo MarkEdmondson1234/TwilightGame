@@ -31,6 +31,7 @@ import { yuleCelebrationManager } from './YuleCelebrationManager';
 import { debugLog } from './debugLog';
 import { ensureTinyWreathTable } from './tinyWreathLesson';
 import { setSlowMinuteContext } from './sessionDiagnostics';
+import { applyLavaProgress } from './lavaProgress';
 import { applyMineProgress } from './mineProgress';
 import { getSlowMinuteRuntimeContext } from './diagnosticsRuntimeContext';
 
@@ -415,7 +416,7 @@ export async function initializeGameAssets(
       const playerLoc = gameState.getPlayerLocation();
       newMap = generateRandomShop(seed, playerLoc.mapId, playerLoc.position);
     } else if (mapType === 'lava') {
-      newMap = generateLavaMap(seed, generatedDepth);
+      newMap = applyLavaProgress(generateLavaMap(seed, generatedDepth), generatedDepth);
     }
 
     if (newMap) {

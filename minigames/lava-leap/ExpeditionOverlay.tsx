@@ -9,6 +9,8 @@ interface Props {
   totalGems: number;
   availableGems: number;
   playtest: boolean;
+  /** Set in a lava level, which has one stage rather than the whole expedition. */
+  levelStage?: CourseId | null;
   playMode?: PlayMode;
   chooseMode?: (mode: 'coop' | 'race') => void;
   saved: { completed?: boolean; routesCompleted?: CourseId[] };
@@ -23,6 +25,7 @@ export function ExpeditionOverlay({
   totalGems,
   availableGems,
   playtest,
+  levelStage = null,
   playMode = 'solo',
   chooseMode,
   saved,
@@ -32,6 +35,8 @@ export function ExpeditionOverlay({
   returnToCheckpoint,
 }: Props) {
   const course = COURSES[frame.courseId];
+  const atJunction = !levelStage && frame.courseId === 'lava';
+  const firstTime = levelStage ? !saved.routesCompleted?.includes(levelStage) : !saved.completed;
   return (
     <>
       {(mode !== 'playing' || frame.won) && (
@@ -40,14 +45,16 @@ export function ExpeditionOverlay({
             <span className="ll-panel-icon">❄ &nbsp; ≈</span>
             <h2>
               {frame.won
-                ? frame.courseId === 'lava'
+                ? atJunction
                   ? 'Three paths into the deep'
                   : `${course.name} complete!`
                 : mode === 'paused'
                   ? 'A moment to breathe'
-                  : 'A little courage. A little crystal magic.'}
+                  : levelStage
+                    ? COURSES[levelStage].name
+                    : 'A little courage. A little crystal magic.'}
             </h2>
-            {frame.won && frame.courseId === 'lava' ? (
+            {frame.won && atJunction ? (
               <>
                 <p>
                   You found the Earth crystal! It seals nearby vents and linked groups for four
@@ -72,9 +79,12 @@ export function ExpeditionOverlay({
                   You found {totalGems} of {availableGems} treasures.{' '}
                   {playtest
                     ? 'Practice complete. Your saved adventure is unchanged.'
-                    : saved.completed
-                      ? 'Try another route next time.'
-                      : 'Your first crossing earns 30 gold.'}
+                    : firstTime
+                      ? 'Your first crossing earns 30 gold.'
+                      : levelStage
+                        ? 'Come back whenever you like.'
+                        : 'Try another route next time.'}
+                  {levelStage === 'lava' && ' You found the Earth crystal, too!'}
                 </p>
                 <button onClick={finish}>Return to the caverns</button>
               </>
@@ -98,8 +108,10 @@ export function ExpeditionOverlay({
             ) : (
               <>
                 <p>
-                  Cross the lava rivers, discover Wind and Earth, then choose one of three cave
-                  passages. Falls bring you back to a safe haven with your treasures intact.
+                  {levelStage
+                    ? `${COURSES[levelStage].description} Reach the far side and Cinder will raise the bridge that leads deeper.`
+                    : 'Cross the lava rivers, discover Wind and Earth, then choose one of three cave passages.'}{' '}
+                  Falls bring you back to a safe haven with your treasures intact.
                 </p>
                 <p>
                   <strong>Move:</strong> A/D or arrows · <strong>Jump:</strong> W / ↑

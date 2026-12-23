@@ -141,12 +141,14 @@ export function StaminaBar({
     <>
       {/* Invisible hover area */}
       <div
+        // It floats over the player's head, so a tap on it is for whatever is behind it.
+        data-world-overlay="true"
         style={hoverAreaStyle}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       />
       {/* Visible stamina bar */}
-      <div style={containerStyle}>
+      <div data-world-overlay="true" style={containerStyle}>
         <div style={fillStyle} />
       </div>
       {/* Pulse animation styles */}

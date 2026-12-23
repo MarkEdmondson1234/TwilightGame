@@ -21,6 +21,7 @@ import {
 import { MINING } from '../../constants';
 import { MINE_ROCKS } from '../../data/mining';
 import { gameState } from '../../GameState';
+import { LAVA_SPAWN } from '../lava/levels';
 import { createSeededRandom } from '../../utils/seededRandom';
 import { createGoblinNPC } from '../../utils/npcs/mine/goblin';
 import { createNigelNPC } from '../../utils/npcs/mine/nigel';
@@ -36,7 +37,6 @@ import { isGoblinLevel, mazeSize, oreForDepth, themeForDepth } from './themes';
 const WAY_IN: Position = { x: 1, y: 12 };
 export const MINE_SPAWN: Position = { x: 4, y: 12 };
 /** Where the lava levels drop the player when they take the goblin's passage. */
-const LAVA_SPAWN: Position = { x: 3, y: 15 };
 
 /** Creatures keep this far (in steps) from the way in, and from each other. */
 const CREATURE_MIN_STEPS = 12;
@@ -264,7 +264,7 @@ export function generateRandomCave(
         fromPosition: doorwayOf(spot),
         tileType: TileType.MINE_ENTRANCE,
         toMapId: 'RANDOM_LAVA',
-        toPosition: LAVA_SPAWN,
+        toPosition: { ...LAVA_SPAWN },
         label: 'Enter Lava Levels',
       });
       debugLog('Cave', `Restored lava entrance at (${spot.x}, ${spot.y}) for cave_${seed}`);

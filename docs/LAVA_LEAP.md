@@ -1,8 +1,13 @@
 # Lava Leap
 
 A side-scrolling crystal adventure. **Cinder the Guide**, a lava frog worker,
-waits on protected ground near each lava level's entrance. Click or tap Cinder
-and choose **Lava Leap**, or talk first to learn about the crystal crossing.
+waits beside the crystal cave on the big island of each lava level. Walk up to the
+cave and press E, click or tap it, or choose **Lava Leap** on Cinder.
+
+In a lava level the game is **one stage**, a different one each level
+(`maps/lava/levels.ts`), and finishing it raises the bridge to the way deeper
+(`utils/lavaProgress.ts`, one `lava_leap_<stage>` quest each). Anywhere else it is the
+whole expedition: the lava crossing, then a choice of three passages.
 The optional **diamond marker at (5, 8) in the Wizard Trials chamber** also launches
 the game. The chamber is one of the special rooms
 discovered when travelling deeper through the lava caverns. Its existing Test of
@@ -22,7 +27,7 @@ This starts a fresh practice run without saving unlocks, best scores or awarding
 - Wind is discovered in the middle cavern and remains unlocked on later visits.
 - Amber chute warnings last 1.3 seconds, followed by a 1.2-second eruption.
 - Falls return to the latest safe haven without losing collected treasures.
-- The first completed crossing awards 30 gold. Replays record the best treasure
+- The first time each stage is finished awards 30 gold. Replays record the best treasure
   count without repeatedly granting gold. Leaving early awards nothing.
 
 Progress uses the framework's per-minigame browser storage, not cloud saves.

@@ -275,6 +275,8 @@ export interface MapDefinition {
    *  and indoor/outdoor placement rules (e.g. a background-image outdoor room whose
    *  colorScheme is 'indoor'). Falls back to `colorScheme` when unset. */
   darknessColorScheme?: string;
+  /** Lava levels only: how dark it is away from the lava, from 0 (bright) to 1 (utils/pixi/LavaLight.ts). */
+  lavaDarkness?: number;
   windowViews?: WindowView[]; // Windows showing outside scenes
   sourceMapId?: string; // For window views: which map player came from
   characterScale?: number; // Scale multiplier for player/NPCs (default: 1.0)
