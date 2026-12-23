@@ -20,6 +20,7 @@ export {
   createDuckNPC,
   createSpringPeriwinkleNPC,
   createKittenNPC,
+  createGeorgeNPC,
   createHomeKittenNPC,
   // Home/Family NPCs
   createMumNPC,

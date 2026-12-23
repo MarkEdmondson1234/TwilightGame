@@ -658,6 +658,12 @@ export const npcAssets = {
   sparrow_flight_wings_down:
     '/TwilightGame/assets-optimized/npcs/sparrow/sparrow_flight_wings_down.png',
   sparrow_portrait: '/TwilightGame/assets-optimized/npcs/sparrow/sparrow_sitting.png',
+  // George the bat (tool pedlar by the village mine)
+  george_left_1: '/TwilightGame/assets-optimized/npcs/george/george_left_1.png',
+  george_left_2: '/TwilightGame/assets-optimized/npcs/george/george_left_2.png',
+  george_right_1: '/TwilightGame/assets-optimized/npcs/george/george_right_1.png',
+  george_right_2: '/TwilightGame/assets-optimized/npcs/george/george_right_2.png',
+  george_portrait: '/TwilightGame/assets-optimized/npcs/george/george_left_1.png',
   // Eugene the owl (forest bird - asleep by day, awake at night)
   eugene_asleep_1: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_1.png',
   eugene_asleep_2: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_2.png',

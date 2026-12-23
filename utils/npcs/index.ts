@@ -17,6 +17,7 @@ export {
   createDuckNPC,
   createSpringPeriwinkleNPC,
   createKittenNPC,
+  createGeorgeNPC,
   createHomeKittenNPC,
 } from './villageNPCs';
 
