@@ -106,7 +106,9 @@ async function open(device: Device) {
   const { startPlayTracking } = await import('../utils/playActivity');
   const { writeProgress } = await import('../utils/localProgress');
   stopOldPage = () => {
-    gameState.flushSave = () => false;
+    // Not by replacing flushSave: restoreAllMocks() would put a mocked one back,
+    // and this page's save timer would land on the next test's device.
+    Object.assign(gameState, { savesFrozen: true });
     syncManager.destroy();
   };
   const saved = gameState.loadInventory();

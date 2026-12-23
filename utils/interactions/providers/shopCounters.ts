@@ -8,7 +8,8 @@
 
 import type { AvailableInteraction, InteractionContext, ProviderResult } from '../types';
 import { Season, TimeManager } from '../../TimeManager';
-import { SHELLA_NPC_ID } from '../../npcs/seaSideNPCs';
+import { SHELLA_ASLEEP_NPC_ID, SHELLA_NPC_ID } from '../../npcs/seaSideNPCs';
+import { isBeachNight } from '../../npcs/beachHours';
 import { isMagicShopMapId } from '../../../maps/magicShopId';
 
 export function shopCounterProvider(ctx: InteractionContext): ProviderResult {
@@ -39,6 +40,17 @@ export function shopCounterProvider(ctx: InteractionContext): ProviderResult {
     tileX >= 9 &&
     tileX <= 13
   ) {
+    if (isBeachNight()) {
+      interactions.push({
+        type: 'npc',
+        label: 'Shella is asleep',
+        icon: '💤',
+        color: '#60a5fa',
+        data: { npcId: SHELLA_ASLEEP_NPC_ID },
+        execute: () => onNPC?.(SHELLA_ASLEEP_NPC_ID),
+      });
+      return { interactions, exclusive: true };
+    }
     interactions.push(
       {
         type: 'npc',
