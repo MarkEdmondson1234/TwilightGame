@@ -287,8 +287,11 @@ const CombatEncounterInner: React.FC<
     npcSprite: string;
   }
 > = ({ config, npcName, npcSprite, context, onComplete }) => {
-  // Read once: the level cannot change during a fight. It is 0 outside the mines.
-  const [clues] = useState(() => cluesAtLevel(gameState.getCaveDepth()));
+  // Read once: the level cannot change during a fight. Leaving the mines or the
+  // forest puts its depth back to 0, so only the place you are in counts.
+  const [clues] = useState(() =>
+    cluesAtLevel(Math.max(gameState.getCaveDepth(), gameState.getForestDepth()))
+  );
   const combat = useCombatLogic(
     config,
     context.actions,
@@ -307,14 +310,14 @@ const CombatEncounterInner: React.FC<
   );
 
   const currentEnemySprite = useMemo(() => {
-    if (state.phase === 'telegraph' && state.telegraphedMove) {
+    if (state.phase === 'telegraph' && state.telegraphedMove && clues.moveColour) {
       return config.actionSprites?.[state.telegraphedMove] ?? npcSprite;
     }
     if ((state.phase === 'reveal' || state.phase === 'result') && state.actualMove) {
       return config.actionSprites?.[state.actualMove] ?? npcSprite;
     }
     return npcSprite;
-  }, [state.phase, state.telegraphedMove, state.actualMove, config, npcSprite]);
+  }, [state.phase, state.telegraphedMove, state.actualMove, clues, config, npcSprite]);
 
   const [showItemPicker, setShowItemPicker] = useState(false);
   const [stamina, setStamina] = useState(context.actions.getStamina());

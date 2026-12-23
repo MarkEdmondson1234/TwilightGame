@@ -55,7 +55,7 @@ Small, grumpy creatures wander the tunnels. They only chase you if they can see 
 
 **Block** beats Strike, **Strike** beats Dodge, and **Dodge** beats Block. Work out what your opponent is about to do, then pick the move that beats it. Watch out: they sometimes pretend!
 
-The deeper you go, the less you are told:
+The deeper you go, the less you are told. (It's the same with the Umbra Wolf in the forest.)
 
 - **Levels 1 to 4:** the winning button lights up
 - **From level 5:** no more lit-up button, but you still see a picture of their move

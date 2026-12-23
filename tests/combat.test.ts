@@ -24,10 +24,10 @@ import {
   timeToChoose,
 } from '../minigames/combat-encounter/combatClues';
 
-describe('clues in the mines', () => {
+describe('clues in the mines and the forest', () => {
   const count = (level: number) => Object.values(cluesAtLevel(level)).filter(Boolean).length;
 
-  it('gives every clue outside the mines and near the top, then loses one at a time', () => {
+  it('gives every clue near the way in, then loses one at a time', () => {
     expect([0, 1, 4, 5, 9, 10, 19, 20, 50].map(count)).toEqual([3, 3, 3, 2, 2, 1, 1, 0, 0]);
   });
 
