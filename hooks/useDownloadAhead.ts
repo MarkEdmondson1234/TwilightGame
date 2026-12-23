@@ -3,7 +3,7 @@ import { gameState } from '../GameState';
 import { downloadAhead } from '../utils/downloadAhead';
 import { getResidentTextureUrls, toSeasonKey } from '../utils/mapTextureSet';
 import { getCachedPerformanceSettings } from '../utils/performanceTier';
-import { resolveTextureUrl } from '../utils/textureVariants';
+import { textureFileUrl } from '../utils/textureVariants';
 
 /**
  * While `waiting` (the title page is up and the renderer is not started), fetch
@@ -19,7 +19,7 @@ export function useDownloadAhead(waiting: boolean, mapId: string, season: string
       toSeasonKey(season),
       character?.characterId,
       character?.outfit
-    ).map((url) => resolveTextureUrl(url, halfResolutionSprites));
+    ).map((url) => textureFileUrl(url, halfResolutionSprites));
     return downloadAhead(urls, maxConcurrentTextureLoads);
   }, [waiting, mapId, season]);
 }

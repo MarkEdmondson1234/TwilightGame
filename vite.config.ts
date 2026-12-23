@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
+import { webpTextures } from './scripts/webp-textures.mjs';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '');
@@ -26,6 +27,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       tailwindcss(),
       react(),
+      webpTextures(),
       // Uploads source maps so Sentry stack traces show real file names and
       // line numbers instead of minified `Ri()` / `wW()`. Must come after the
       // other plugins so it sees the final built output.
