@@ -34,7 +34,7 @@ import {
 import { getCharacterSpriteUrls } from './assetPreloader';
 import { resolveOutfit } from './characterOutfits';
 import { mapManager } from '../maps/MapManager';
-import type { MapDefinition, NPC } from '../types';
+import type { MapDefinition, NPC, TileData } from '../types';
 import { TileType } from '../types';
 import { CAVE_DRIP_PLACEMENTS } from '../data/caveDrips';
 import { hasWeatherVane, WEATHER_VANE } from '../data/weatherVane';
@@ -102,6 +102,25 @@ export function getCoreTextureUrls(
   return [...urls];
 }
 
+/**
+ * The images a tile draws in this season, or null when it has no seasonal art
+ * for it and falls back to its plain `image`.
+ *
+ * Same rule as SpriteLayer and TileLayer: a listed season wins (an empty list
+ * means "draw nothing"), then `default`. The fallback is then never drawn, and
+ * fetching it anyway had phones downloading spring cottages in winter before
+ * the village could appear. A tile with a `getImage` resolver keeps its fallback.
+ */
+function seasonalArt(
+  data: Pick<TileData, 'seasonalImages' | 'getImage'> | undefined,
+  season: SeasonKey
+): string[] | null {
+  const seasonal = data?.seasonalImages;
+  if (!seasonal || data?.getImage) return null;
+  if (season in seasonal) return seasonal[season] ?? null;
+  return seasonal.default.length > 0 ? seasonal.default : null;
+}
+
 /** Every image a TileData entry can render in the given season. */
 function tileImages(
   tileType: TileType,
@@ -115,16 +134,15 @@ function tileImages(
   const data = TILE_LEGEND[tileType];
   if (!data) return;
 
-  collect(out, data.image, data.animationFrames);
+  collect(out, data.animationFrames);
 
-  if (data.seasonalImages) {
-    // Current season only, plus the always-applicable defaults. Loading all four
-    // quadrupled the cost of every tree — the village's seasonal oak and birch
-    // variants alone are 4MB each — for art that is out of season three
-    // quarters of the time. The season rolls over on a day boundary and
-    // reloadForSeason() re-prefetches; requestTexture() covers the gap.
-    collect(out, data.seasonalImages.default, data.seasonalImages[season]);
-  }
+  // Current season only. Loading all four quadrupled the cost of every tree —
+  // the village's seasonal oak and birch variants alone are 4MB each — for art
+  // that is out of season three quarters of the time. The season rolls over on
+  // a day boundary and the renderer re-prefetches; requestTexture() covers the gap.
+  const seasonal = seasonalArt(data, season);
+  if (seasonal) collect(out, seasonal);
+  else collect(out, data.image, data.seasonalImages?.default, data.seasonalImages?.[season]);
   if (data.weatherImages) {
     // Weather flips within a session and these are small, so keep them all.
     for (const images of Object.values(data.weatherImages)) collect(out, images);
@@ -156,7 +174,9 @@ function spriteImages(tileTypes: Set<TileType>, season: SeasonKey, out: Set<stri
   for (const entry of SPRITE_METADATA) {
     if (!tileTypes.has(entry.tileType)) continue;
     if (CAVE_DRIP_PLACEMENTS.has(entry.tileType)) collect(out, animationAssets.cave_drip);
-    collect(out, entry.image, entry.animationFrames);
+    collect(out, entry.animationFrames);
+    // The tile's seasonal art (added by tileImages) replaces the default image.
+    if (!seasonalArt(TILE_LEGEND[entry.tileType], season)) collect(out, entry.image);
     const seasonal = (entry as { seasonalImages?: Record<string, string | string[]> })
       .seasonalImages;
     if (seasonal) collect(out, seasonal.default, seasonal[season]);

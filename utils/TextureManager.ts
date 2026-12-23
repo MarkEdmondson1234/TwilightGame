@@ -22,6 +22,7 @@ import { startDiagnosticOperation, logTextureEviction } from './sessionDiagnosti
 import { Assets, type Texture, type Container } from 'pixi.js';
 import { getCachedPerformanceSettings } from './performanceTier';
 import { debugLog } from './debugLog';
+import { downloadInFlight } from './downloadAhead';
 import { resolveTextureUrl } from './textureVariants';
 
 /** Bytes per pixel for an RGBA texture. */
@@ -137,6 +138,7 @@ class TextureManager {
     // Start loading
     const promise = (async () => {
       await this.unloading.get(fetchUrl);
+      await downloadInFlight(fetchUrl);
       return Assets.load<Texture>(fetchUrl);
     })()
       .then((texture) => {
