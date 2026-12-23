@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Clover Village art</title>
+<style>
+  :root { --paper: #f7f1e3; --card: #fffaf0; --ink: #3f2d22; --soft: #745f50; --line: #d8c7a8; --green: #4a6741; --warn: #8a4b12; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.45 Georgia, serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 30px; margin: 0 0 16px; } h2 { font-size: 21px; margin: 36px 0 10px; }
+  button, .button { font: inherit; border: 0; border-radius: 10px; min-height: 46px; padding: 10px 18px; background: var(--green); color: #fff; cursor: pointer; text-decoration: none; display: inline-block; }
+  button:disabled { opacity: .55; }
+  button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible + label { outline: 3px solid var(--ink); outline-offset: 2px; }
+  #drop { border: 2px dashed var(--line); border-radius: 16px; background: var(--card); padding: 28px 16px; text-align: center; }
+  #drop.over { border-color: var(--green); background: #eef3e6; }
+  #drop p { margin: 12px 0 0; color: var(--soft); }
+  #pick { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .item { display: flex; gap: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin: 10px 0; }
+  .item img { width: 104px; height: 104px; object-fit: contain; border-radius: 8px; flex: none; background: repeating-conic-gradient(#e4dccb 0 25%, #fff 0 50%) 0 0 / 18px 18px; }
+  .item div { flex: 1; min-width: 0; } .name { color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
+  textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 58px; resize: vertical; }
+  .warn { color: var(--warn); font-size: 15px; } #status { min-height: 1.5em; margin: 12px 0; }
+  .done { display: flex; flex-wrap: wrap; gap: 10px; } .done img { width: 72px; height: 72px; object-fit: contain; }
+  summary { cursor: pointer; padding: 11px 0; border-bottom: 1px solid var(--line); } details .done { padding: 12px 0; }
+  .quiet { color: var(--soft); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clover Village art</h1>
+  <div id="drop">
+    <input id="pick" type="file" accept="image/*,.heic,.heif" multiple />
+    <label class="button" for="pick">Choose pictures</label>
+    <p>Or drag them here, or copy one in Messages and paste it.</p>
+  </div>
+  <div id="chosen"></div>
+  <button id="send" hidden>Send</button>
+  <p id="status" role="status"></p>
+  <section id="preview" hidden>
+    <h2>Try it in the game</h2>
+    <p id="about"></p>
+    <a class="button" href="/TwilightGame/">Play the preview</a>
+    <p class="quiet">A practice copy. It never touches your real saved game.</p>
+  </section>
+  <h2>Waiting to go in the game</h2>
+  <div id="waiting"></div>
+  <h2>Sent and added to the game</h2>
+  <div id="done" class="done"></div>
+  <h2>All the art in the game</h2>
+  <div id="gallery"></div>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, props = {}, ...children) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+  const headers = { 'X-Art-Inbox': '1' };
+  const say = (text) => ($('status').textContent = text);
+  let chosen = [];
+
+  function choose(files) {
+    for (const file of files) {
+      if (!file.type.startsWith('image/') && !/\.hei[cf]$/i.test(file.name)) continue;
+      const note = make('textarea', { placeholder: 'What is it? For example: the maypole for the spring festival' });
+      note.setAttribute('aria-label', `What is ${file.name}?`);
+      const entry = { file, note };
+      const remove = make('button', { textContent: 'Remove', onclick: () => {
+        chosen = chosen.filter((other) => other !== entry);
+        entry.row.remove();
+        $('send').hidden = !chosen.length;
+      } });
+      entry.row = make('div', { className: 'item' },
+        make('img', { src: URL.createObjectURL(file), alt: '' }),
+        make('div', {}, note, make('p', { className: 'name', textContent: file.name }), remove));
+      chosen.push(entry);
+      $('chosen').append(entry.row);
+    }
+    $('send').hidden = !chosen.length;
+    say('');
+  }
+
+  async function request(url, options) {
+    const response = await fetch(url, options);
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error);
+    return body;
+  }
+
+  $('send').onclick = async () => {
+    $('send').disabled = true;
+    const problems = [];
+    let sent = 0;
+    for (const entry of [...chosen]) {
+      say(`Sending ${entry.file.name}…`);
+      const query = new URLSearchParams({ name: entry.file.name, note: entry.note.value.trim() });
+      try {
+        const result = await request(`/api/art?${query}`, { method: 'POST', headers, body: entry.file });
+        sent++;
+        problems.push(...result.warnings.map((warning) => `${result.file}: ${warning}`));
+        if (result.alreadyHere) problems.push(`${result.file} was already here, so it was not added twice.`);
+        chosen = chosen.filter((other) => other !== entry);
+        entry.row.remove();
+      } catch (error) {
+        problems.push(`${entry.file.name} was not sent. ${error.message}`);
+      }
+    }
+    $('send').disabled = false;
+    $('send').hidden = !chosen.length;
+    say(sent ? `${sent === 1 ? '1 picture' : `${sent} pictures`} sent. Now ask Claude to add the new art.` : '');
+    for (const problem of problems) $('status').append(make('span', { className: 'warn' }, make('br'), problem));
+    await show();
+  };
+
+  async function show() {
+    const { art, preview } = await request('/api/art');
+    const thumb = (file) => `/thumb/${encodeURIComponent(file)}`;
+    $('waiting').replaceChildren(...art.filter((item) => item.status !== 'done').map((item) => {
+      const note = make('textarea', { value: item.note, placeholder: 'What is it?' });
+      note.setAttribute('aria-label', `What is ${item.file}?`);
+      const state = make('span');
+      note.onchange = async () => {
+        try {
+          await request('/api/note', { method: 'POST', headers, body: JSON.stringify({ file: item.file, note: note.value.trim() }) });
+          state.textContent = ' · saved';
+        } catch { state.textContent = ' · not saved, try again'; }
+      };
+      return make('div', { className: 'item' }, make('img', { src: thumb(item.file), alt: '', loading: 'lazy' }),
+        make('div', {}, note, make('p', { className: 'name' }, item.file, state)));
+    }));
+    if (!$('waiting').children.length) $('waiting').append(make('p', { className: 'quiet', textContent: 'Nothing waiting.' }));
+    $('done').replaceChildren(...art.filter((item) => item.status === 'done')
+      .map((item) => make('img', { src: thumb(item.file), alt: item.file, title: item.file, loading: 'lazy' })));
+    $('preview').hidden = !preview;
+    if (preview) {
+      const when = new Date(preview.builtAt).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
+      $('about').textContent = `${preview.about || 'Latest version'} (made ${when})`;
+    }
+  }
+
+  async function showGallery() {
+    const folders = await request('/api/game-art');
+    $('gallery').replaceChildren(...folders.map(({ name, files }) => {
+      const pictures = make('div', { className: 'done' });
+      const folder = make('details', {}, make('summary', { textContent: `${name.replaceAll('_', ' ')} (${files.length})` }), pictures);
+      folder.ontoggle = () => { // Pictures load only when a folder is opened
+        if (!folder.open || pictures.children.length) return;
+        pictures.append(...files.map((file) => make('img', {
+          src: `/game-thumb/${file.split('/').map(encodeURIComponent).join('/')}`, alt: file, title: file, loading: 'lazy', width: 72, height: 72,
+        })));
+      };
+      return folder;
+    }));
+  }
+
+  $('pick').onchange = () => { choose($('pick').files); $('pick').value = ''; };
+  addEventListener('dragover', (event) => { event.preventDefault(); $('drop').classList.add('over'); });
+  addEventListener('dragleave', (event) => { if (!event.relatedTarget) $('drop').classList.remove('over'); });
+  addEventListener('drop', (event) => {
+    event.preventDefault();
+    $('drop').classList.remove('over');
+    if (event.dataTransfer.files.length) choose(event.dataTransfer.files);
+    else say('That did not come across as a picture. Copy it in Messages and paste it here instead.');
+  });
+  addEventListener('paste', (event) => {
+    if (event.clipboardData.files.length) { event.preventDefault(); choose(event.clipboardData.files); }
+  });
+  Promise.all([show(), showGallery()]).catch(() => say('Could not load the list. Refresh the page to try again.'));
+</script>
+</body>
+</html>
