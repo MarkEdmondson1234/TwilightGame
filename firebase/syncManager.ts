@@ -33,13 +33,20 @@ import {
   markProgressExchanged,
   restoreProgress,
 } from '../utils/localProgress';
-import { decideSignInSync, LOCAL_SAVE_OWNER_SIGNED_OUT } from './syncDecision';
+import {
+  decideSignInSync,
+  leftBehindBy,
+  LOCAL_SAVE_OWNER_SIGNED_OUT,
+  ownerSeenBy,
+} from './syncDecision';
 
 // ============================================
 // Constants
 // ============================================
 
 const SYNC_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+/** Offline, an upload never finishes; signing out must not wait for ever. */
+const SIGN_OUT_WAIT_MS = 10_000;
 const GAME_VERSION = '1.0.0';
 const DEFAULT_SLOT = 'slot_1';
 
@@ -111,9 +118,12 @@ class SyncManager {
   /** The account whose local and cloud saves have been compared. No uploads before that. */
   private reconciledUid: string | null = null;
   private reconciling = false;
+  /** A guest's game may be adopted by the account they make next; a player's may not. */
+  private lastPlayerWasGuest = false;
   /** Latest version known to be in the cloud. */
   private cloudVersion = 0;
   private stopWatchingCloud: (() => void) | null = null;
+  private uploading: Promise<void> | null = null;
 
   /**
    * Initialize sync manager
@@ -124,6 +134,7 @@ class SyncManager {
     authService.onAuthStateChange((authState) => {
       if (authState.isAuthenticated && !authState.isLoading) {
         // User signed in - sync immediately
+        this.lastPlayerWasGuest = authState.isAnonymous;
         this.onSignIn();
       } else if (!authState.isAuthenticated && !authState.isLoading) {
         // User signed out - stop periodic sync. From here on the local save
@@ -134,7 +145,7 @@ class SyncManager {
         this.stopWatchingCloud = null;
         this.reconciledUid = null;
         this.updateState({ conflict: null });
-        this.setLocalSaveOwner(LOCAL_SAVE_OWNER_SIGNED_OUT);
+        this.tagSignedOutSave();
       }
     });
 
@@ -148,7 +159,8 @@ class SyncManager {
       if (authService.getState().isLoading) return;
       const uid = authService.getUserId();
       if (uid && this.reconciledUid !== uid) return;
-      this.setLocalSaveOwner(uid ?? LOCAL_SAVE_OWNER_SIGNED_OUT);
+      if (uid) this.setLocalSaveOwner(uid);
+      else this.tagSignedOutSave();
     });
 
     eventBus.on(GameEvent.LOCAL_PROGRESS_SAVED, () => {
@@ -189,7 +201,7 @@ class SyncManager {
 
       const cloudMeta = await this.getCloudSyncMeta();
       this.cloudVersion = cloudMeta?.lastCloudSync ?? 0;
-      const localOwner = this.getLocalSaveOwner();
+      const localOwner = this.getLocalSaveOwner(uid);
 
       const decision = decideSignInSync({
         uid,
@@ -350,7 +362,7 @@ class SyncManager {
       throw new Error('There is no room on this device to store your saved game.');
     }
     this.reloading = true;
-    restoreProgress(progress, uid, this.getLocalSaveOwner());
+    restoreProgress(progress, uid, this.getLocalSaveOwner(uid));
     this.setLocalSaveOwner(uid);
     this.setSyncedVersion(uid, version);
     setUnsyncedPlay(false);
@@ -371,6 +383,16 @@ class SyncManager {
    * Upload current game state to cloud
    */
   async uploadToCloud(slotId: string = DEFAULT_SLOT): Promise<void> {
+    const upload = this.upload(slotId);
+    this.uploading = upload;
+    try {
+      await upload;
+    } finally {
+      if (this.uploading === upload) this.uploading = null;
+    }
+  }
+
+  private async upload(slotId: string): Promise<void> {
     const uid = authService.getUserId();
     if (!uid || !authService.isAuthenticated()) {
       debugLog('SyncManager', 'Not authenticated, skipping upload');
@@ -482,9 +504,17 @@ class SyncManager {
    * Sync before sign-out. Call BEFORE authService.signOut() so auth token is still valid.
    */
   async syncBeforeSignOut(): Promise<void> {
-    if (!authService.isAuthenticated() || !hasUnsyncedPlay()) return;
+    if (!authService.isAuthenticated()) return;
+    const finish = async () => {
+      // An upload counts its play as synced from the moment it starts. Signing
+      // out halfway lost that play as soon as the next player took the device.
+      await this.uploading?.catch(() => {});
+      if (hasUnsyncedPlay()) await this.uploadToCloud();
+      else await this.uploading; // One that began in the meantime
+    };
+    const giveUp = new Promise<void>((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS));
     try {
-      await this.uploadToCloud();
+      await Promise.race([finish(), giveUp]);
       debugLog('SyncManager', 'Final sync before sign-out completed');
     } catch (error) {
       console.warn('[SyncManager] Final sync before sign-out failed:', error);
@@ -600,8 +630,18 @@ class SyncManager {
   }
 
   /** null on a save written before the owner tag existed. */
-  private getLocalSaveOwner(): string | null {
-    return localStorage.getItem(LOCAL_SAVE_OWNER_KEY);
+  private getLocalSaveOwner(uid: string): string | null {
+    return ownerSeenBy(uid, localStorage.getItem(LOCAL_SAVE_OWNER_KEY));
+  }
+
+  /** Nobody is signed in: is the game here a player's copy, or nobody's? */
+  private tagSignedOutSave(): void {
+    const tag = localStorage.getItem(LOCAL_SAVE_OWNER_KEY);
+    if (!tag || this.lastPlayerWasGuest || !gameState.hasSelectedCharacter()) {
+      this.setLocalSaveOwner(LOCAL_SAVE_OWNER_SIGNED_OUT);
+    } else if (!tag.startsWith(LOCAL_SAVE_OWNER_SIGNED_OUT)) {
+      this.setLocalSaveOwner(leftBehindBy(tag));
+    }
   }
 
   private setLocalSaveOwner(owner: string): void {

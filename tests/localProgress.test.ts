@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 const DIRECT_WRITES: Record<string, string> = {
   'GameState.ts': 'the save itself',
   'firebase/syncManager.ts': 'sync bookkeeping',
+  'firebase/sunholoAuth.ts': 'one-time sign-in secret, must never leave the device',
   'utils/localProgress.ts': 'the one route for progress',
   'utils/playActivity.ts': 'sync bookkeeping',
   'services/aiChatHistory.ts': 'synced as the conversations document',

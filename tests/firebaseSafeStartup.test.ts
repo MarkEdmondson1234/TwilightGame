@@ -21,6 +21,7 @@ vi.mock('../firebase/index', () => ({
     return { app: {}, auth: {}, db: {} };
   },
   authService: {
+    completeSunholoSignIn: async () => {},
     initialize: () => {
       calls.authInitialize += 1;
     },
@@ -35,9 +36,8 @@ vi.mock('../firebase/index', () => ({
 
 describe('firebase/safe startup', () => {
   it('still initialises Firebase when another caller started the module load first', async () => {
-    const { whenFirebaseSettled, safeInitializeFirebase, isFirebaseLoaded } = await import(
-      '../firebase/safe'
-    );
+    const { whenFirebaseSettled, safeInitializeFirebase, isFirebaseLoaded } =
+      await import('../firebase/safe');
 
     // Presence asks first; the game initialiser follows in the same tick, while
     // the dynamic import is still in flight.

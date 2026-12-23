@@ -14,6 +14,8 @@
 import { describe, it, expect } from 'vitest';
 import {
   decideSignInSync,
+  leftBehindBy,
+  ownerSeenBy,
   LOCAL_SAVE_OWNER_SIGNED_OUT,
   type SignInSyncInput,
 } from '../firebase/syncDecision';
@@ -86,6 +88,15 @@ describe('decideSignInSync: somebody else’s game on this device', () => {
 
   it('starts a new account fresh rather than inheriting another account’s game', () => {
     expect(decide({ localOwner: SOMEONE_ELSE, cloudVersion: 0 })).toBe('reset-foreign');
+  });
+
+  it('never gives a new login the game another player signed out of', () => {
+    const tag = leftBehindBy(SOMEONE_ELSE);
+    expect(decide({ localOwner: ownerSeenBy(ME, tag), cloudVersion: 0 })).toBe('reset-foreign');
+    // The player themselves gets it back, exactly as before the tag named them.
+    expect(ownerSeenBy(SOMEONE_ELSE, tag)).toBe(LOCAL_SAVE_OWNER_SIGNED_OUT);
+    expect(ownerSeenBy(ME, LOCAL_SAVE_OWNER_SIGNED_OUT)).toBe(LOCAL_SAVE_OWNER_SIGNED_OUT);
+    expect(ownerSeenBy(ME, null)).toBeNull();
   });
 
   it('does nothing when there is no save anywhere', () => {

@@ -375,6 +375,7 @@ export async function safeInitializeFirebase() {
       try {
         const result = await mod.initializeFirebase();
         if (result) {
+          await mod.authService.completeSunholoSignIn();
           mod.authService.initialize();
           mod.syncManager.initialize();
           debugLog('App', 'Firebase, auth, and sync manager initialized');

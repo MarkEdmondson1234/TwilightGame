@@ -11,6 +11,7 @@ const cloud = vi.hoisted(() => ({
   meta: null as null | { lastCloudSync: number; deviceId: string },
   save: null as null | { state: never; progress?: Record<string, string> },
   readFails: false,
+  writing: null as null | Promise<void>,
   watchers: new Set<(meta: unknown) => void>(),
   loading: false,
   uid: 'me',
@@ -48,6 +49,7 @@ vi.mock('../firebase/cloudSaveService', async () => ({
   cloudSaveService: {
     loadGame: async () => structuredClone(cloud.save),
     saveGame: async (_slot: string, state: never, _time: number, meta: Meta) => {
+      await cloud.writing;
       const { collectProgress } = await import('../utils/localProgress');
       cloud.save = structuredClone({ state, progress: collectProgress() });
       cloud.meta = { ...meta };
@@ -133,21 +135,23 @@ async function open(device: Device) {
   return { gameState, inventoryManager, syncManager, writeProgress, reload, signIn, play };
 }
 
-const newCharacter = { characterId: 'character1', name: 'Nomi' } as never;
+/** Every field: a character with gaps is not recognised when the game next opens. */
+const newCharacter = {
+  characterId: 'character1',
+  name: 'Nomi',
+  ...Object.fromEntries(
+    'skin hairStyle hairColor eyeColor clothesStyle clothesColor shoesStyle shoesColor glasses weapon'
+      .split(' ')
+      .map((field) => [field, 'a'])
+  ),
+} as never;
 
 /** A laptop and a tablet that both hold the same synced game. */
 async function twoSyncedDevices() {
   const laptop = new Device();
   const tablet = new Device();
   let game = await open(laptop);
-  game.gameState.selectCharacter({
-    ...(newCharacter as object),
-    ...Object.fromEntries(
-      'skin hairStyle hairColor eyeColor clothesStyle clothesColor shoesStyle shoesColor glasses weapon'
-        .split(' ')
-        .map((field) => [field, 'a'])
-    ),
-  } as never);
+  game.gameState.selectCharacter(newCharacter);
   game.play('crop_potato');
   await game.signIn();
   game = await open(tablet);
@@ -161,7 +165,14 @@ async function twoSyncedDevices() {
 
 describe('one account on two devices', () => {
   beforeEach(() => {
-    Object.assign(cloud, { meta: null, save: null, readFails: false, loading: false, uid: 'me' });
+    Object.assign(cloud, {
+      meta: null,
+      save: null,
+      readFails: false,
+      writing: null,
+      loading: false,
+      uid: 'me',
+    });
   });
   afterEach(() => {
     stopOldPage();
@@ -312,6 +323,48 @@ describe('one account on two devices', () => {
     await onLaptop.syncManager.syncNow();
     await (await open(tablet)).signIn();
     expect(JSON.parse(tablet.storage.getItem(CHAINS)!)).toEqual({ ghost: stage(6) });
+  });
+
+  it('does not sign out while a save is still on its way', async () => {
+    const page = await open(new Device());
+    page.gameState.selectCharacter(newCharacter);
+    await page.signIn();
+    page.play('crop_potato');
+    let arrive = () => {};
+    cloud.writing = new Promise((resolve) => (arrive = resolve));
+    const saving = page.syncManager.syncNow();
+    let signedOut = false;
+    const leaving = page.syncManager.syncBeforeSignOut().then(() => (signedOut = true));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(signedOut).toBe(false);
+    arrive();
+    await Promise.all([saving, leaving]);
+    expect(cloudItems()).toContain('crop_potato');
+  });
+
+  it('starts a second child fresh after the first signs out of a shared tablet', async () => {
+    const tablet = new Device();
+    let page = await open(tablet);
+    page.gameState.selectCharacter(newCharacter);
+    page.play('crop_potato');
+    await page.signIn();
+    authListeners.current?.({ isAuthenticated: false, isLoading: false });
+    const firstChild = { save: cloud.save, meta: cloud.meta };
+
+    cloud.uid = 'sibling';
+    Object.assign(cloud, { save: null, meta: null });
+    page = await open(tablet);
+    await page.signIn();
+    expect(page.reload).toHaveBeenCalledTimes(1);
+    expect(cloud.save).toBeNull();
+    expect(page.gameState.hasSelectedCharacter()).toBe(false);
+
+    // And the first child still has theirs.
+    Object.assign(cloud, { uid: 'me', ...firstChild });
+    page = await open(tablet);
+    await page.signIn();
+    page = await open(tablet);
+    expect(page.inventoryManager.hasItem('crop_potato', 1)).toBe(true);
   });
 
   it('keeps each account’s quests apart on a shared device', async () => {

@@ -10,6 +10,21 @@
 /** Owner tag of a save played while signed out. */
 export const LOCAL_SAVE_OWNER_SIGNED_OUT = 'local';
 
+/**
+ * The tag for a game left behind when its account signs out. Without it that
+ * game looked like nobody's, and the next new login on the device adopted it:
+ * a second child on a shared tablet would start with the first one's game.
+ */
+export const leftBehindBy = (uid: string): string => `${LOCAL_SAVE_OWNER_SIGNED_OUT}:${uid}`;
+
+/** The tag as `uid` should see it: their own left-behind game counts as signed-out play. */
+export function ownerSeenBy(uid: string, tag: string | null): string | null {
+  const prefix = leftBehindBy('');
+  if (!tag?.startsWith(prefix)) return tag;
+  const owner = tag.slice(prefix.length);
+  return owner === uid ? LOCAL_SAVE_OWNER_SIGNED_OUT : owner;
+}
+
 export type SignInSyncDecision =
   | 'upload'
   | 'download'

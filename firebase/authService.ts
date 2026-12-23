@@ -4,6 +4,7 @@
  * Handles user authentication for TwilightGame:
  * - Email/password sign up and sign in
  * - Google sign in
+ * - Sunholo sign in, with a username or email (firebase/sunholoAuth.ts)
  * - Anonymous sign in (play without account)
  * - Account linking (convert anonymous to permanent)
  * - User profile management
@@ -12,6 +13,7 @@
 import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  signInWithCustomToken,
   signInWithPopup,
   GoogleAuthProvider,
   signInAnonymously as firebaseSignInAnonymously,
@@ -19,6 +21,7 @@ import {
   EmailAuthProvider,
   signOut as firebaseSignOut,
   onAuthStateChanged,
+  updateProfile,
   type User,
   type UserCredential,
 } from 'firebase/auth';
@@ -27,6 +30,7 @@ import { getFirebaseAuth, getFirebaseDb, isFirebaseInitialized } from './config'
 import { type UserProfile, FIRESTORE_PATHS } from './types';
 import { reportError, setErrorReportingUser } from '../utils/errorReporting';
 import { debugLog } from '../utils/debugLog';
+import { finishSignIn, noteSignInFailed } from './sunholoAuth';
 
 // ============================================
 // Types
@@ -38,6 +42,14 @@ export interface AuthState {
   isAuthenticated: boolean;
   isAnonymous: boolean;
   profileError?: string | null;
+  /** What a Sunholo sign-in allows. Empty for guests and Google. */
+  roles?: PlayerRoles;
+}
+
+export interface PlayerRoles {
+  admin?: boolean;
+  /** A parent or teacher who looks after children's logins */
+  adult?: boolean;
 }
 
 type AuthStateListener = (state: AuthState) => void;
@@ -50,6 +62,7 @@ class AuthService {
   private profileError: string | null = null;
   private currentUser: User | null = null;
   private isLoading = true;
+  private roles: PlayerRoles = {};
   private listeners: Set<AuthStateListener> = new Set();
   /**
    * Run before the token is dropped. Anything that owns a per-user record the
@@ -80,8 +93,52 @@ class AuthService {
       if (this.currentUser?.uid !== user?.uid) this.profileError = null;
       this.currentUser = user;
       this.isLoading = false;
+      this.roles = {};
       this.notifyListeners();
+      if (user && !user.isAnonymous) void this.readRoles(user);
     });
+  }
+
+  /** Roles travel in the token. Told to listeners only if there are any. */
+  private async readRoles(user: User): Promise<void> {
+    try {
+      const { claims } = await user.getIdTokenResult();
+      if (this.currentUser?.uid !== user.uid) return;
+      this.roles = { admin: claims.admin === true, adult: claims.adult === true };
+      if (this.roles.admin || this.roles.adult) this.notifyListeners();
+    } catch {
+      // Offline with an expired token: no extra buttons until the next start.
+    }
+  }
+
+  /**
+   * Finish a sign-in this page has just come back from. Runs before anything
+   * listens for the player, so the guest who left and the player who returned
+   * are never both compared with the save on this device.
+   */
+  async completeSunholoSignIn(): Promise<void> {
+    const auth = getFirebaseAuth();
+    const player = await finishSignIn(
+      async () => {
+        await auth.authStateReady();
+        // A guest signing in for the first time keeps their game.
+        return auth.currentUser?.isAnonymous ? auth.currentUser.getIdToken() : null;
+      },
+      (error) => reportError(error, 'auth', { action: 'finishSunholoSignIn' })
+    );
+    if (!player) return;
+    try {
+      const { user } = await signInWithCustomToken(auth, player.token);
+      const name = player.name.slice(0, 50) || 'Player';
+      await this.syncProfile(user, async () => {
+        if (user.displayName !== name) await updateProfile(user, { displayName: name });
+        if (await this.profileExists(user.uid)) await this.updateLastLogin(user.uid);
+        else await this.createUserProfile(user, name);
+      });
+    } catch (error) {
+      noteSignInFailed();
+      reportError(error, 'auth', { action: 'signInWithCustomToken' });
+    }
   }
 
   /**
@@ -124,6 +181,7 @@ class AuthService {
       isLoading: this.isLoading,
       isAuthenticated: this.currentUser !== null,
       isAnonymous: this.currentUser?.isAnonymous ?? false,
+      roles: this.roles,
     };
   }
 
