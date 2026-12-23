@@ -8,6 +8,8 @@
 import { getSpriteConfig } from './characterSprites';
 import { DEFAULT_OUTFIT, getSpriteDir } from './characterOutfits';
 import { debugLog } from './debugLog';
+import { getCachedPerformanceSettings } from './performanceTier';
+import { resolveTextureUrl } from './textureVariants';
 
 interface PreloadOptions {
   onProgress?: (loaded: number, total: number) => void;
@@ -102,7 +104,10 @@ export async function preloadAllAssets(
   // <img>s that load from the network cache in a blink when opened.
   const characterId = options?.characterId ?? 'character1';
   const urls = getCharacterSpriteUrls(characterId, options?.outfit ?? DEFAULT_OUTFIT);
-  const uniqueUrls = [...new Set(urls)];
+  // The file TextureManager will ask for: on a phone that is the @half sibling,
+  // and warming the full one instead just delayed the title by a wasted download.
+  const { halfResolutionSprites } = getCachedPerformanceSettings();
+  const uniqueUrls = [...new Set(urls.map((url) => resolveTextureUrl(url, halfResolutionSprites)))];
 
   await preloadImages(uniqueUrls, options);
 }

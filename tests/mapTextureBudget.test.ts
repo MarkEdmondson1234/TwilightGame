@@ -23,6 +23,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 import { mapManager } from '../maps/MapManager';
+import { TILE_LEGEND } from '../constants';
+import { tileAssets } from '../assets';
 import { getCoreTextureUrls, getTexturesForMap, SEASON_KEYS } from '../utils/mapTextureSet';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -109,6 +111,30 @@ describe('Map texture sets', () => {
       );
     }
     expect(missing).toEqual([]);
+  });
+
+  it('fetches the art each season draws, and not the default it replaces', () => {
+    const problems: string[] = [];
+    for (const mapId of mapManager.getAllMapIds()) {
+      const types = new Set(mapManager.getMap(mapId)!.grid.flat());
+      for (const season of SEASON_KEYS) {
+        const urls = new Set(getTexturesForMap(mapId, season));
+        for (const type of types) {
+          const seasonal = TILE_LEGEND[type]?.seasonalImages;
+          if (!seasonal) continue;
+          const drawn = season in seasonal ? seasonal[season] : seasonal.default;
+          for (const url of drawn ?? []) {
+            if (!urls.has(url)) problems.push(`${mapId} (${season}) never fetches ${url}`);
+          }
+        }
+      }
+    }
+    expect(problems).toEqual([]);
+
+    // Spring cottages in winter were part of a 33MB download before the village appeared.
+    const winter = getTexturesForMap('village', 'winter');
+    expect(winter).toContain(tileAssets.cottage_medium_winter);
+    expect(winter).not.toContain(tileAssets.cottage_medium_spring);
   });
 
   it('core set plus any single map fits in the mobile texture budget', () => {
