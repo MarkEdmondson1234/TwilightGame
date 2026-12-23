@@ -1,0 +1,238 @@
+/*
+ * The conversation screen. Sizes follow the screen itself (container queries on
+ * .dialogue-screen), not the window, because on touch the screen shrinks when
+ * the keyboard opens.
+ */
+.dialogue-screen {
+  container: dialogue-screen / size;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgb(30 30 50 / 0.85) 0%, rgb(20 20 35 / 0.95) 100%);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.dialogue-screen > * {
+  --panel: clamp(290px, 46cqh, 400px); /* Height of the box */
+  --character: min(45cqw, 76cqh);
+}
+.dialogue-panel {
+  position: absolute !important;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  translate: -50% 0;
+  width: min(
+    100cqw - max(12px, env(safe-area-inset-left)) - max(12px, env(safe-area-inset-right)),
+    980px
+  );
+  height: var(--panel);
+  display: flex;
+  flex-direction: column;
+}
+
+/* The characters stand behind the box, which hides their feet */
+.dialogue-character {
+  position: absolute;
+  bottom: calc(var(--panel) - 0.33 * var(--character));
+  width: 45cqw;
+  height: var(--character);
+  object-fit: contain;
+  object-position: bottom;
+  pointer-events: none;
+}
+.dialogue-character-you {
+  left: 0;
+  transform: scaleX(-1);
+  filter: drop-shadow(0 0 40px rgb(100 200 255 / 0.4));
+}
+.dialogue-character-them {
+  right: 0;
+  filter: drop-shadow(0 0 40px rgb(255 200 100 / 0.4));
+}
+
+.dialogue-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: -34px; /* The sign hangs over the chalk line */
+  margin-bottom: 6px;
+}
+.dialogue-header .wooden-sign {
+  max-width: 60%;
+  margin-right: auto;
+}
+.dialogue-portrait {
+  display: none;
+  height: 50px;
+  width: 80px;
+  object-fit: cover; /* Drawings have a lot of empty space round them */
+  object-position: 50% 28%;
+}
+.dialogue-header-actions,
+.dialogue-header > .dialogue-header-button {
+  margin-top: 30px; /* Below the chalk line */
+}
+.dialogue-header-button {
+  padding: 3px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #f0dcc0;
+  background: rgb(40 30 25 / 0.6);
+  border: 1px solid rgb(210 160 90 / 0.45);
+  cursor: pointer;
+}
+
+/* Words beside replies when there is width; words above replies when there is not */
+.dialogue-content {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: minmax(0, 1fr) fit-content(42%);
+  grid-template-rows: minmax(0, 1fr);
+}
+.dialogue-content:has(.dialogue-typing) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+[data-dialogue-history] {
+  min-width: 0;
+}
+.dialogue-controls {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px 4px;
+}
+.dialogue-replies {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+}
+.dialogue-reply {
+  flex: none;
+  padding: 7px 14px;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: left;
+  color: #faebd7;
+  background: linear-gradient(180deg, rgb(139 90 43 / 0.9), rgb(101 67 33 / 0.95));
+  border: 1.5px solid rgb(210 160 90 / 0.7);
+  border-radius: 8px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.15);
+  cursor: pointer;
+}
+.dialogue-reply-soft {
+  background: rgb(60 50 40 / 0.75);
+  color: #e3b98a;
+  border-color: rgb(180 140 90 / 0.5);
+}
+.dialogue-reply:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.dialogue-continue {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 4px 8px;
+  font-size: 14px;
+  color: #d8c4ae;
+  cursor: pointer;
+}
+.dialogue-continue img {
+  height: 18px;
+  animation: dialogue-arrow 0.9s ease-in-out infinite alternate;
+}
+@keyframes dialogue-arrow {
+  to {
+    translate: 0 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialogue-continue img {
+    animation: none;
+  }
+}
+@media (hover: hover) {
+  .dialogue-reply:not(:disabled):hover {
+    filter: brightness(1.2);
+  }
+  .dialogue-header-button:hover,
+  .dialogue-continue:hover {
+    color: #ffd9a8;
+  }
+}
+.dialogue-screen button:focus-visible {
+  outline: 2px solid #ffe3b8;
+  outline-offset: 1px;
+}
+.dialogue-typing {
+  display: flex;
+  gap: 8px;
+}
+.dialogue-typing input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 12px;
+  font-size: 16px; /* Smaller makes iOS zoom the page */
+  color: #faebd7;
+  background: rgb(45 35 25 / 0.9);
+  border: 1.5px solid rgb(180 130 70 / 0.6);
+  border-radius: 8px;
+}
+
+.dialogue-screen[data-touch] button {
+  min-height: 44px;
+  touch-action: manipulation;
+}
+
+/* Tall and narrow: a phone held upright */
+@container dialogue-screen (max-width: 560px) {
+  .dialogue-screen > * {
+    --panel: 62cqh;
+    --character: min(90cqw, 46cqh);
+  }
+  .painted-panel.dialogue-panel {
+    --chalk: 0.55;
+  }
+  .dialogue-character-you {
+    display: none;
+  }
+  .dialogue-character-them {
+    left: 0;
+    width: 100cqw;
+  }
+  .dialogue-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(38%, 1fr) fit-content(60%);
+  }
+}
+/* Too short for anything but the box: a phone on its side, or typing */
+@container dialogue-screen (max-height: 480px) {
+  .dialogue-screen > * {
+    --panel: calc(100cqh - 26px);
+  }
+  .dialogue-panel {
+    bottom: 2px;
+  }
+  .painted-panel.dialogue-panel {
+    --chalk: 0.5;
+  }
+  .dialogue-character {
+    display: none;
+  }
+  .dialogue-portrait {
+    display: block;
+  }
+  .dialogue-header {
+    margin-top: -26px;
+    margin-bottom: 4px;
+  }
+  .dialogue-header-actions,
+  .dialogue-header > .dialogue-header-button {
+    margin-top: 18px;
+  }
+}

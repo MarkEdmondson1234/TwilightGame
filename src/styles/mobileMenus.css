@@ -260,43 +260,6 @@
   background: #5c4a3d;
 }
 
-/* Choices can scroll without squeezing away the conversation history. */
-[data-mobile-menu='dialogue'] [data-dialogue-panel] {
-  width: calc(100% - max(16px, env(safe-area-inset-left)) - max(16px, env(safe-area-inset-right)));
-  height: calc(100% - max(8px, env(safe-area-inset-top)) - max(8px, env(safe-area-inset-bottom)));
-  bottom: max(8px, env(safe-area-inset-bottom));
-  max-width: 900px;
-}
-[data-mobile-menu='dialogue'] [data-dialogue-content] {
-  overflow-y: auto !important;
-  overscroll-behavior: contain;
-}
-[data-mobile-menu='dialogue'] [data-dialogue-content] > * {
-  flex-shrink: 0;
-}
-[data-mobile-menu='dialogue'] [data-dialogue-history] {
-  flex: none;
-  height: clamp(120px, 25dvh, 220px);
-}
-[data-mobile-menu='dialogue'] [data-dialogue-history]:has(> button) > .overflow-y-auto {
-  padding-top: 44px;
-}
-[data-mobile-menu='dialogue'] [data-dialogue-choices] {
-  max-height: none !important;
-  overflow: visible;
-}
-[data-mobile-menu='dialogue'] button {
-  min-height: 44px;
-  touch-action: manipulation;
-}
-[data-mobile-menu='dialogue'] [data-dialogue-choices] button {
-  font-size: 14px;
-}
-[data-mobile-menu='dialogue'] input,
-[data-mobile-menu='dialogue'] textarea {
-  font-size: 16px;
-}
-
 [data-mobile-menu='gift'] {
   height: 100%;
   max-height: 100%;

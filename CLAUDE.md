@@ -672,6 +672,17 @@ See `MAP_GUIDE.md` for complete instructions. Quick reference:
 
 Example: `G` for grass, `R` for rock, `#` for walls, `F` for floor, `D` for door
 
+## Menu and Conversation Layout
+
+The painted box is `components/PaintedPanel.tsx` (corners fixed, edges stretch) and `WoodenSign`; its
+art is cut from the drawings by `scripts/build-panel-art.mjs`. **Lay contents out normally inside it;
+never place them over artwork by percentages** — a picture stretched to the screen with words pinned
+on top lines up at one size only, which is why the chat box kept needing realignment.
+
+After changing a shop or conversation screen run `node scripts/ui-check/run.mjs` (15 s, `--shots <dir>`
+for pictures). It opens each in a real browser at eight sizes and fails on anything cut off,
+overlapping or stretched; CI runs it too. Add a new full-screen menu to `scripts/ui-check/gallery.tsx`.
+
 ## Asset Management
 
 See `ASSETS.md` for complete asset guidelines. Key points:

@@ -1,0 +1,450 @@
+/* The shop: goods on wooden shelves, the player's bag on paper, prices on labels. */
+.shop-backdrop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgb(24 20 28 / 0.72);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.shop-screen {
+  --row: 104px;
+  --ink: #4a3228;
+  --paper: #f3e6cc;
+  width: min(100%, 1120px);
+  height: min(100%, 760px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  container: shop / size;
+}
+
+.shop-header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1;
+}
+.shop-keeper {
+  position: relative;
+  flex: none;
+  width: 88px;
+  height: 88px;
+  margin: -34px 0 -8px;
+  overflow: hidden;
+}
+.shop-keeper img {
+  position: absolute;
+  max-width: none;
+}
+.shop-header .wooden-sign {
+  min-width: 0;
+  margin-right: auto;
+  font-size: 22px;
+}
+.shop-purse {
+  position: relative;
+  flex: none;
+  width: 92px;
+  height: 66px;
+}
+.shop-purse img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* The drawing has empty space above and below */
+}
+.shop-purse span {
+  position: absolute;
+  inset: 30% 0 0;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  font-size: 17px;
+  color: var(--ink);
+}
+.shop-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 26px;
+  line-height: 1;
+  color: #faebd7;
+  background: #8b4a2f;
+  border: 2px solid #d9a066;
+  cursor: pointer;
+}
+
+.shop-tabs,
+.shop-filters {
+  display: flex;
+  gap: 6px;
+}
+.shop-tabs button,
+.shop-filters button {
+  flex: none;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--paper);
+  background: rgb(40 28 20 / 0.45);
+  border: 1px solid rgb(243 230 204 / 0.35);
+  cursor: pointer;
+}
+.shop-tabs button {
+  border-radius: 8px;
+  padding: 6px 16px;
+  font-size: 16px;
+}
+.shop-tabs button[aria-selected='true'],
+.shop-filters button[aria-pressed='true'] {
+  color: var(--ink);
+  background: var(--paper);
+  font-weight: bold;
+}
+
+.shop-panels {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.shop-panels[data-tabbed] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.shop-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.shop-panel[hidden] {
+  display: none;
+}
+.shop-panel-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.shop-panel h3 {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--paper);
+}
+
+.shop-shelves,
+.shop-bag {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: 8px;
+}
+.shop-shelves {
+  background: var(--shop-wall);
+  box-shadow: inset 0 0 28px rgb(0 0 0 / 0.4);
+}
+.shop-bag {
+  background: var(--paper);
+  box-shadow: inset 0 0 22px rgb(150 110 60 / 0.45);
+}
+.shop-bag > p {
+  padding: 24px;
+  text-align: center;
+  color: var(--ink);
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  grid-auto-rows: var(--row);
+  min-height: 100%;
+  align-content: start;
+}
+/* One plank per row, carrying on down the wall when the stock runs out */
+.shop-shelves .shop-grid {
+  background: var(--shelf-art) 0 0 / auto var(--row);
+}
+.shop-slot {
+  position: relative;
+  min-width: 0;
+  height: var(--row);
+  padding: 10px 6px 21px; /* Things stand on the plank */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  cursor: pointer;
+}
+.shop-slot > img,
+.shop-item-icon {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+  filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.35));
+  transition: translate 0.15s;
+}
+.shop-item-icon {
+  font-size: 40px;
+  line-height: 1.6;
+}
+.shop-label {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  translate: -50% 0;
+  padding: 0 7px;
+  border-radius: 3px;
+  font-size: 13px;
+  font-weight: bold;
+  line-height: 18px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
+.shop-bag .shop-label {
+  background: #e2c796;
+}
+.shop-slot:disabled {
+  cursor: not-allowed;
+}
+.shop-slot:disabled > * {
+  opacity: 0.45;
+}
+@media (hover: hover) {
+  .shop-slot:not(:disabled):hover > img {
+    translate: 0 -5px;
+  }
+}
+.shop-screen button:focus-visible,
+.trade-dialog button:focus-visible {
+  outline: 3px solid #ffe3b8;
+  outline-offset: -2px;
+}
+
+.shop-feedback {
+  position: absolute !important;
+  bottom: 34px;
+  left: 50%;
+  translate: -50% 0;
+  max-width: 80%;
+  padding: 8px 18px;
+  border-radius: 8px;
+  color: #fff;
+  background: #4a6741;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.5);
+}
+.shop-feedback[data-ok='false'] {
+  background: #8b3a2f;
+}
+.shop-feedback:empty {
+  display: none;
+}
+
+.trade-holder {
+  max-height: 100%;
+  width: min(100%, 420px);
+  display: flex;
+}
+.trade-dialog {
+  --ink: #4a3228;
+  width: 100%;
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+  color: var(--ink);
+  background: #f3e6cc;
+  border: 4px solid #8b5a2b;
+  border-radius: 14px;
+  box-shadow:
+    0 10px 40px rgb(0 0 0 / 0.6),
+    inset 0 0 26px rgb(150 110 60 / 0.4);
+}
+.trade-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.trade-item > img,
+.trade-item > .shop-item-icon {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  object-fit: contain;
+}
+.trade-item h3 {
+  font-size: 21px;
+  font-weight: bold;
+  line-height: 1.2;
+}
+.trade-item p {
+  font-size: 14px;
+  line-height: 1.35;
+}
+.trade-quantity {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.trade-quantity button {
+  min-width: 48px;
+  height: 48px;
+  border-radius: 24px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #faebd7;
+  background: #8b5a2b;
+  cursor: pointer;
+}
+.trade-quantity button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.trade-quantity output {
+  min-width: 56px;
+  text-align: center;
+  font-size: 28px;
+  font-weight: bold;
+}
+.trade-total {
+  text-align: center;
+  font-size: 17px;
+}
+.trade-total strong {
+  font-size: 22px;
+}
+.trade-total small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.trade-actions {
+  display: flex;
+  gap: 10px;
+}
+.trade-actions button {
+  flex: 1;
+  min-height: 48px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #fff;
+  background: #4a6741;
+  cursor: pointer;
+}
+.trade-actions .trade-cancel {
+  color: var(--ink);
+  background: #dcc59b;
+}
+
+.shop-screen[data-touch] .shop-filters button {
+  min-height: 44px;
+}
+.shop-screen[data-touch] .shop-tabs button {
+  min-height: 44px;
+}
+
+/* Tabs mean less width: filters scroll sideways instead of wrapping */
+.shop-panels[data-tabbed] .shop-panel-top {
+  flex-wrap: nowrap;
+}
+.shop-panels[data-tabbed] .shop-filters {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+@media (max-width: 560px) {
+  .shop-backdrop {
+    padding: 8px;
+  }
+  .painted-panel.shop-screen {
+    --chalk: 0.5;
+    --row: 94px;
+  }
+  .shop-header {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .shop-keeper {
+    width: 60px;
+    height: 60px;
+    margin: -6px 0 -4px;
+  }
+  .shop-header .wooden-sign {
+    flex: 1;
+    font-size: 17px;
+    padding-inline: 14px;
+  }
+  .shop-purse {
+    width: 74px;
+    height: 53px;
+  }
+  .shop-purse span {
+    font-size: 14px;
+  }
+  .shop-tabs {
+    order: 1;
+    width: 100%;
+  }
+  .shop-tabs button {
+    flex: 1;
+  }
+  .shop-panels[data-tabbed] h3 {
+    display: none;
+  }
+}
+@media (max-height: 480px) {
+  .shop-backdrop {
+    padding: 6px;
+  }
+  .painted-panel.shop-screen {
+    --chalk: 0.45;
+    --row: 88px;
+    gap: 4px;
+  }
+  .shop-keeper {
+    width: 48px;
+    height: 48px;
+    margin: 0 0 -4px;
+  }
+  .shop-header .wooden-sign {
+    font-size: 17px;
+    min-height: 40px;
+  }
+  .shop-purse {
+    width: 66px;
+    height: 47px;
+  }
+  .shop-purse span {
+    font-size: 13px;
+  }
+  .shop-panels[data-tabbed] h3 {
+    display: none;
+  }
+  .trade-dialog {
+    padding: 10px 14px;
+    gap: 8px;
+  }
+  .trade-item > img {
+    width: 52px;
+    height: 52px;
+  }
+  .trade-item p {
+    display: none;
+  }
+  .trade-total small {
+    display: inline;
+    margin-left: 8px;
+  }
+  .trade-holder {
+    width: min(100%, 520px);
+  }
+}

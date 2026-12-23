@@ -6,11 +6,12 @@
  * the player view the full conversation history in a larger overlay.
  */
 
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, useContext } from 'react';
 import { createPortal } from 'react-dom';
 import ChatBubble from '../ChatBubble';
 import { type DisplayMessage } from '../../hooks/useChatHistory';
 import { DIALOGUE_FONT, TEXT_FONT } from './dialogueHelpers';
+import { DialogueHeaderSlot } from './dialogueHeaderSlot';
 import { TimeManager } from '../../utils/TimeManager';
 
 interface DialogueChatHistoryProps {
@@ -141,6 +142,7 @@ const DialogueChatHistory: React.FC<DialogueChatHistoryProps> = ({
   onTypewriterDone,
 }) => {
   const [expanded, setExpanded] = useState(false);
+  const headerSlot = useContext(DialogueHeaderSlot);
   const expandedScrollRef = useRef<HTMLDivElement>(null);
   const hasHistory = messages.length > 1;
 
@@ -174,34 +176,25 @@ const DialogueChatHistory: React.FC<DialogueChatHistoryProps> = ({
 
   return (
     <>
+      {/* In the frame's header, so it can never cover the words */}
+      {hasHistory &&
+        !expanded &&
+        headerSlot &&
+        createPortal(
+          <button onClick={() => setExpanded(true)} className="dialogue-header-button">
+            View history
+          </button>,
+          headerSlot
+        )}
       {/* Inline chat area */}
       <div data-dialogue-history className="relative flex-1 min-h-0 flex flex-col">
-        {/* Expand button — only show when there's history to browse */}
-        {hasHistory && !expanded && (
-          <button
-            onClick={() => setExpanded(true)}
-            className="absolute top-0 right-0 text-xs px-2 py-0.5 transition-colors duration-200"
-            style={{
-              fontFamily: DIALOGUE_FONT,
-              color: 'rgba(180, 160, 140, 0.7)',
-              background: 'rgba(40, 30, 25, 0.5)',
-              borderRadius: '0 0 0 6px',
-              border: 'none',
-              zIndex: 1,
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = '#d4a373')}
-            onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(180, 160, 140, 0.7)')}
-          >
-            View history
-          </button>
-        )}
         <div
           ref={scrollRef}
           className="flex-1 min-h-0 overflow-y-auto chat-scrollbar flex flex-col"
           onScroll={onScroll}
           style={{ WebkitOverflowScrolling: 'touch' }}
         >
-          <div style={{ marginTop: 'auto' }}>
+          <div>
             <MessageList
               messages={messages}
               npcName={npcName}

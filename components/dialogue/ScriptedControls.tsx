@@ -10,7 +10,7 @@ import { type DialogueNode, type DialogueResponse } from '../../types';
 import { cookingManager } from '../../utils/CookingManager';
 import { TimeManager } from '../../utils/TimeManager';
 import { decorationManager } from '../../utils/DecorationManager';
-import { TEXT_FONT } from './dialogueHelpers';
+import { uiAssets } from '../../assets';
 
 interface ScriptedControlsProps {
   dialogue: DialogueNode;
@@ -79,6 +79,12 @@ function filterResponses(responses: DialogueResponse[] | undefined): DialogueRes
   });
 }
 
+const ContinueButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
+  <button onClick={onClick} className="dialogue-continue">
+    Click to continue <img src={uiAssets.panel_arrow} alt="" />
+  </button>
+);
+
 const ScriptedControls: React.FC<ScriptedControlsProps> = ({
   dialogue,
   canUseAI,
@@ -87,95 +93,28 @@ const ScriptedControls: React.FC<ScriptedControlsProps> = ({
 }) => {
   const filtered = filterResponses(dialogue.responses);
 
-  const continueButton = (
-    <button
-      onClick={onClose}
-      className="text-xs transition-colors duration-200"
-      style={{ fontFamily: TEXT_FONT, color: 'rgba(180, 160, 140, 0.8)' }}
-      onMouseEnter={(e) => (e.currentTarget.style.color = '#d4a373')}
-      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(180, 160, 140, 0.8)')}
-    >
-      Click to continue ▼
-    </button>
-  );
-
   if (filtered.length === 0 && !canUseAI) {
-    return (
-      <div className="flex-shrink-0 flex justify-center" style={{ padding: '6px 6% 8px' }}>
-        {continueButton}
-      </div>
-    );
+    return <ContinueButton onClick={onClose} />;
   }
 
   return (
-    <div
-      data-dialogue-choices
-      className="flex-shrink-0 overflow-y-auto"
-      style={{ padding: '6px 6% 8px', maxHeight: '90px' }}
-    >
-      <div className="flex flex-wrap gap-1.5 justify-center items-center">
-        {/* No scripted responses to show (only reachable when canUseAI is true —
-            see the early return above) — still needs a way to dismiss the box
-            without going into AI chat. */}
-        {filtered.length === 0 && continueButton}
-        {filtered.map((response, index) => (
-          <button
-            key={index}
-            onClick={() => onResponse(response)}
-            className="px-3 py-1 text-xs transition-all duration-200 ease-out transform hover:scale-105 active:scale-95"
-            style={{
-              fontFamily: TEXT_FONT,
-              background:
-                'linear-gradient(180deg, rgba(139, 90, 43, 0.85) 0%, rgba(101, 67, 33, 0.95) 100%)',
-              color: '#faebd7',
-              border: '1.5px solid rgba(210, 160, 90, 0.7)',
-              borderRadius: '6px',
-              boxShadow: '0 1px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
-              textShadow: '0 1px 2px rgba(0, 0, 0, 0.4)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background =
-                'linear-gradient(180deg, rgba(160, 110, 55, 0.9) 0%, rgba(120, 80, 40, 0.95) 100%)';
-              e.currentTarget.style.borderColor = 'rgba(230, 180, 100, 0.9)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background =
-                'linear-gradient(180deg, rgba(139, 90, 43, 0.85) 0%, rgba(101, 67, 33, 0.95) 100%)';
-              e.currentTarget.style.borderColor = 'rgba(210, 160, 90, 0.7)';
-            }}
-          >
-            {response.text}
-          </button>
-        ))}
-
-        {/* AI chat option */}
-        {canUseAI && (
-          <button
-            onClick={() => onResponse('__AI_CHAT__')}
-            className="px-3 py-1 text-xs transition-all duration-200 ease-out transform hover:scale-105 active:scale-95"
-            style={{
-              fontFamily: TEXT_FONT,
-              background:
-                'linear-gradient(180deg, rgba(160, 110, 55, 0.7) 0%, rgba(120, 80, 40, 0.85) 100%)',
-              color: '#faebd7',
-              border: '1.5px solid rgba(210, 160, 90, 0.5)',
-              borderRadius: '6px',
-              boxShadow: '0 1px 4px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
-              textShadow: '0 1px 2px rgba(0, 0, 0, 0.4)',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background =
-                'linear-gradient(180deg, rgba(180, 130, 65, 0.8) 0%, rgba(140, 95, 50, 0.9) 100%)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background =
-                'linear-gradient(180deg, rgba(160, 110, 55, 0.7) 0%, rgba(120, 80, 40, 0.85) 100%)';
-            }}
-          >
-            Chat freely...
-          </button>
-        )}
-      </div>
+    <div data-dialogue-choices className="dialogue-replies">
+      {/* No scripted responses, only the AI option: still needs a way to finish
+          without going into AI chat. */}
+      {filtered.length === 0 && <ContinueButton onClick={onClose} />}
+      {filtered.map((response, index) => (
+        <button key={index} onClick={() => onResponse(response)} className="dialogue-reply">
+          {response.text}
+        </button>
+      ))}
+      {canUseAI && (
+        <button
+          onClick={() => onResponse('__AI_CHAT__')}
+          className="dialogue-reply dialogue-reply-soft"
+        >
+          Chat freely...
+        </button>
+      )}
     </div>
   );
 };
