@@ -38,7 +38,7 @@ export function createVillageChildNPC(id: string, position: Position, name: stri
           npcAssets.mary_skip_3,
           npcAssets.mary_skip_2,
         ],
-        animationSpeed: 170,
+        animationSpeed: 220,
         idleSprites: [npcAssets.little_girl],
         idleUpSprites: [npcAssets.mary_up_stand],
         directionalSprites: {
