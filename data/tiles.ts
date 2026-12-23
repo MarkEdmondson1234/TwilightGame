@@ -206,6 +206,41 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     image: [tileAssets.lava_floor_tileable],
     textureGridSize: 4,
   },
+  [TileType.LAVA_ROCK]: {
+    name: 'Cooled Lava',
+    color: 'bg-palette-maroon',
+    collisionType: CollisionType.WALKABLE,
+    image: [tileAssets.lava_rock_tileable],
+    textureGridSize: 4,
+  },
+  // The sea and the bridges are drawn by utils/pixi/LavaSea.ts.
+  [TileType.LAVA_SEA]: {
+    name: 'Lava',
+    color: 'bg-palette-orange',
+    collisionType: CollisionType.SOLID,
+    image: [tileAssets.lava_sea_tileable],
+    textureGridSize: 4,
+  },
+  [TileType.LAVA_BRIDGE]: {
+    name: 'Stone Bridge',
+    color: 'bg-palette-maroon',
+    collisionType: CollisionType.WALKABLE,
+    image: [tileAssets.lava_bridge],
+  },
+  [TileType.LAVA_BRIDGE_SUNK]: {
+    name: 'Sunken Bridge',
+    color: 'bg-palette-orange',
+    collisionType: CollisionType.SOLID,
+    image: [tileAssets.lava_bridge],
+  },
+  [TileType.LAVA_LEAP_CAVE]: {
+    name: 'Crystal Cave',
+    color: 'bg-palette-maroon',
+    collisionType: CollisionType.SOLID,
+    baseType: TileType.LAVA_ROCK,
+    baseVisible: true,
+    image: [], // Uses multi-tile sprite from SPRITE_METADATA
+  },
   [TileType.CAVE_ROCK]: {
     name: 'Cave Rock',
     color: 'bg-palette-gray',

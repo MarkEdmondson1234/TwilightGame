@@ -87,6 +87,12 @@ export const explorationMethods = {
     return this.state.lavaDepth;
   },
 
+  /** As setForestDepth, for coming back up from the lair. */
+  setLavaDepth(this: GameStateManager, depth: number): void {
+    this.state.lavaDepth = Math.max(0, Math.floor(depth));
+    this.notify();
+  },
+
   resetLavaDepth(this: GameStateManager): void {
     this.state.lavaDepth = 0;
     this.notify();

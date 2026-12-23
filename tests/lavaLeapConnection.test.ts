@@ -1,7 +1,8 @@
 // @vitest-environment node
 /** Two independent transports against an in-memory RTDB adapter (no production writes). */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createState } from '../minigames/lava-leap/engine';
+import { createStageState, createState } from '../minigames/lava-leap/engine';
+import type { CourseId } from '../minigames/lava-leap/courses';
 import type { LeapRun, LeapPeer } from '../minigames/lava-leap/multiplayer';
 
 const db = vi.hoisted(() => {
@@ -113,7 +114,7 @@ afterEach(async () => {
   await Promise.all(sessions.map((session) => session.close()));
   vi.useRealTimers();
 });
-async function join(uid: string, mode: 'race' | 'coop' = 'coop') {
+async function join(uid: string, mode: 'race' | 'coop' = 'coop', stage?: CourseId) {
   db.uid = uid;
   const received: { run?: LeapRun; peers: LeapPeer[] } = { peers: [] };
   const failed = vi.fn();
@@ -126,7 +127,9 @@ async function join(uid: string, mode: 'race' | 'coop' = 'coop') {
       received.run = run;
       received.peers = peers;
     },
-    failed
+    failed,
+    stage,
+    stage !== undefined
   );
   sessions.push(connection);
   return { connection, received, failed };
@@ -167,6 +170,15 @@ describe('two-device Lava Leap transport', () => {
     await b.connection.publish({ ...createState(), collected: [5], won: true }, cast);
     expect(a.received.run?.gems).toBe(0);
     expect(a.received.run?.won).toBe(false);
+  });
+  it("starts both players on a lava level's own stage, with the crystals it needs", async () => {
+    const a = await join('alice', 'coop', 'forge');
+    const b = await join('bob', 'coop', 'forge');
+    expect(b.received.run?.id).toBe(a.received.run?.id);
+    expect(b.received.run).toMatchObject({ course: 'forge', wind: true, earth: true, won: false });
+    vi.setSystemTime(105000);
+    await a.connection.publish({ ...createStageState('forge'), won: true }, cast);
+    expect(b.received.run?.won).toBe(true);
   });
   it('records one race winner and does not share pickups between racers', async () => {
     const a = await join('alice', 'race');

@@ -83,6 +83,10 @@ export const tileAssets = {
   torch02: '/TwilightGame/assets-optimized/tiles/torch02.png',
   cave_lake: '/TwilightGame/assets-optimized/tiles/cave_lake.png',
   mine_crystal: '/TwilightGame/assets-optimized/tiles/mine_crystal.png',
+  lava_rock_tileable: '/TwilightGame/assets-optimized/tiles/lava/lava_rock_tileable.png',
+  lava_sea_tileable: '/TwilightGame/assets-optimized/tiles/lava/lava_sea_tileable.png',
+  lava_bridge: '/TwilightGame/assets-optimized/tiles/lava/lava_bridge.png',
+  mine_entrance_crystal: '/TwilightGame/assets-optimized/tiles/lava/mine_entrance_crystal.png',
   lava_lake_01: '/TwilightGame/assets-optimized/tiles/lava_lake01.png',
   lava_lake_02: '/TwilightGame/assets-optimized/tiles/lava_lake02.png',
   // Garden lamp post — seasonal day/night variants

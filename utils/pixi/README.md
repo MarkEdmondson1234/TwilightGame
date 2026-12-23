@@ -13,6 +13,8 @@ touching asset loading.
 | `PixiLayer.ts`                                                                              | Abstract base class for layers                                                                                   |
 | `PixiLayerManager.ts`                                                                       | Coordinates all layers                                                                                           |
 | `TileLayer.ts`                                                                              | Background tiles (colour fill + tile sprites), farm plot states                                                  |
+| `LavaSea.ts` | The lava between a lava level's islands, and its bridges (owned by `TileLayer`) |
+| `LavaLight.ts` | The dark of a lava level, lit by its rivers: painted once per level (owned by `TileLayer`) |
 | `MineWalls.ts`                                                                              | The rock between mine tunnels, as one rough shape edged with loose stones (owned by `TileLayer`)                 |
 | `SpriteLayer.ts`                                                                            | Multi-tile sprites (furniture, buildings, trees), background and foreground passes                               |
 | `BackgroundImageLayer.ts`                                                                   | Painted room backgrounds for interiors                                                                           |

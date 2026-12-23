@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType, type NPC } from '../../types';
+import { LAVA_SPAWN } from '../lava/levels';
 import { parseGrid } from '../gridParser';
 import { createWizardTrialsMordecaiOrNull } from '../../utils/npcs/mine';
 
@@ -69,7 +70,7 @@ export const wizardTrials: MapDefinition = {
       fromPosition: { x: 1, y: 6 },
       tileType: TileType.MINE_ENTRANCE,
       toMapId: 'RANDOM_LAVA',
-      toPosition: { x: 27, y: 7 },
+      toPosition: { ...LAVA_SPAWN },
       label: 'Exit Cavern',
     },
   ],

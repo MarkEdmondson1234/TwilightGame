@@ -42,7 +42,8 @@ interface HUDProps {
 const HUD: React.FC<HUDProps> = ({ mapName, selectedItemId, selectedItemQuantity, compact = false }) => {
   const gold = useGameState((s) => s.gold);
   const forestDepth = useGameState((s) => s.forestDepth);
-  const caveDepth = useGameState((s) => s.caveDepth);
+  // The lava levels are still inside the mines, but their names say how deep they are.
+  const caveDepth = useGameState((s) => (s.lavaDepth > 0 ? 0 : s.caveDepth));
   // Same fallback as gameState.getWaterLevel(), read as a selector so a
   // watering action re-renders this and a stamina commit does not.
   const waterLevel = useGameState((s) => s.wateringCan?.currentLevel ?? WATERING_CAN.CAPACITY);
