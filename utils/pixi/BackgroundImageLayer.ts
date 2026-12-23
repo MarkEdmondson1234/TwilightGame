@@ -29,6 +29,7 @@ import {
   type LayerCondition,
   type TimeLayerCondition,
 } from '../../types';
+import { RoomLights } from './RoomLights';
 import { getRoomLayerUrls, matchesTimeCondition } from '../timeLayerCondition';
 import { Z_PARALLAX_FAR, Z_PLAYER } from '../../zIndex';
 import { npcManager } from '../../NPCManager';
@@ -102,6 +103,8 @@ export class BackgroundImageLayer {
   // Paintings for another hour or season: not downloaded until the clock reaches them
   private laterTimeLayers: Array<{ layer: ImageRoomLayer; map: MapDefinition }> = [];
   private changingTimeLayers = false;
+  // Flickering candles, each set lying over the painting it was cut from
+  private roomLights: RoomLights[] = [];
   // Interval polling the game clock to toggle timeLayerEntries visibility, cleared in dispose()
   private timeCheckIntervalId: ReturnType<typeof setInterval> | null = null;
   // Unsubscribe functions for this instance's EventBus listeners, released in dispose()
@@ -260,6 +263,7 @@ export class BackgroundImageLayer {
         layerSprite.sprite.y = layerSprite.baseY * viewportScale;
       }
     }
+    for (const lights of this.roomLights) lights.follow();
   }
 
   /**
@@ -485,6 +489,11 @@ export class BackgroundImageLayer {
     else this.foregroundSprites.push(layerSprite);
     this.stageRef?.addChild(layerSprite.sprite);
     this.foregroundSpritesOnStage.push(layerSprite.sprite);
+    if (layer.lights && layer.artWidth) {
+      const lights = new RoomLights(layerSprite.sprite, layer.lights, layer.artWidth);
+      this.stageRef?.addChild(lights.container);
+      this.roomLights.push(lights);
+    }
   }
 
   /**
@@ -697,6 +706,7 @@ export class BackgroundImageLayer {
       layerSprite.sprite.width = scaledWidth;
       layerSprite.sprite.height = scaledHeight;
     }
+    for (const lights of this.roomLights) lights.follow();
   }
 
   /**
@@ -722,6 +732,8 @@ export class BackgroundImageLayer {
   clear(): void {
     this.loadGeneration++;
     this.pendingLoad = null;
+    for (const lights of this.roomLights) lights.destroy();
+    this.roomLights = [];
     // Destroy background sprites
     for (const layerSprite of this.backgroundSprites) {
       layerSprite.sprite.destroy();

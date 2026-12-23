@@ -48,6 +48,8 @@ touching asset loading.
   ground tiles are each their own group (`isRenderGroup`), because snowflakes alone rebuilt the
   entire scene on 158 of 180 frames. Give a layer that churns, or a big one that never does, its
   own group. Not for layers that depth-sort with the player. Guarded by `tests/renderGroups.test.ts`.
+- **Painted candles flicker** through `lights` on a room's image layer (`RoomLights.ts`; the magic
+  shop has them). It brightens the painting's own brushstrokes; don't lay a round glow over the art.
 - **Per-frame values stay out of React state** — read refs (`playerPosRef`, `remotePlayerManager`).
 
 To add a layer, use the `add-pixi-component` skill.

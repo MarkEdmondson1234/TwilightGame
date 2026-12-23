@@ -1,4 +1,4 @@
-import { type MapDefinition, type Position, TileType, type RoomLayer } from '../../types';
+import { type MapDefinition, type Position, TileType, type RoomLayer, type RoomLight } from '../../types';
 import { parseGrid } from '../gridParser';
 import { Z_PARALLAX_FAR, Z_SPRITE_FOREGROUND } from '../../zIndex';
 import { createGoddessOfEyesNPC, GODDESS_OF_EYES_ID } from '../../utils/npcs/goddessOfEyes';
@@ -52,6 +52,25 @@ const CHARACTER_SCALE = 2.125;
 /** The Goddess's final on-screen scale (her scale × CHARACTER_SCALE), as tuned in game. */
 const GODDESS_ON_SCREEN_SCALE = 3.8 * 2.5;
 
+/** The candles, the cauldron's embers, and the light the candles throw on wall and floor. */
+const MAGIC_SHOP_LIGHTS: RoomLight[] = [
+  // Two candles on the middle shelf
+  { x: 704, y: 236, radiusX: 75, radiusY: 85, strength: 0.7 },
+  { x: 741, y: 228, radiusX: 75, radiusY: 85, strength: 0.7 },
+  // Along the back table, left to right
+  { x: 700, y: 392, radiusX: 90, radiusY: 95, strength: 0.7 },
+  { x: 763, y: 380, radiusX: 85, radiusY: 100, strength: 0.7 },
+  { x: 837, y: 385, radiusX: 75, radiusY: 90, strength: 0.7 },
+  { x: 1031, y: 385, radiusX: 90, radiusY: 100, strength: 0.7 },
+  { x: 1086, y: 392, radiusX: 85, radiusY: 100, strength: 0.7 },
+  // Embers in the cauldron
+  { x: 1303, y: 362, radiusX: 70, radiusY: 60, strength: 0.9 },
+  // Gold on the edge of the stone wall, and on the floor
+  { x: 612, y: 350, radiusX: 60, radiusY: 190, strength: 0.5 },
+  { x: 860, y: 690, radiusX: 190, radiusY: 65, strength: 0.5 },
+  { x: 1090, y: 690, radiusX: 150, radiusY: 60, strength: 0.5 },
+];
+
 const magicShopLayers: RoomLayer[] = [
   // Layer 1: Background (walls, shelves, back table, plants — behind everything)
   {
@@ -64,6 +83,8 @@ const magicShopLayers: RoomLayer[] = [
     height: 540, // 16:9 aspect ratio
     scale: 1.3,
     centered: true,
+    lights: MAGIC_SHOP_LIGHTS,
+    artWidth: 1920,
   },
 
   // The shopkeeper — Shatakshiama, the Goddess of Eyes, floating by the plants.
