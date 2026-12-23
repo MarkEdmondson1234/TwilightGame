@@ -9,6 +9,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { mainCheckout, pageLink } from './checkout.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
 const env = { ...process.env, SENTRY_AUTH_TOKEN: '' };
@@ -19,10 +20,12 @@ for (const file of ['.env.example', '.env', '.env.local']) {
   for (const [, name] of names) env[name] = '';
 }
 
-const next = join(root, 'dist-preview.next');
-const live = join(root, 'dist-preview');
+// Built from this checkout, served from the main one.
+const served = mainCheckout();
+const next = join(served, 'dist-preview.next');
+const live = join(served, 'dist-preview');
 rmSync(next, { recursive: true, force: true });
-execFileSync('npx', ['vite', 'build', '--outDir', next, '--logLevel', 'warn'], {
+execFileSync('npx', ['vite', 'build', '--outDir', next, '--emptyOutDir', '--logLevel', 'warn'], {
   cwd: root,
   env,
   stdio: 'inherit',
@@ -38,4 +41,5 @@ writeFileSync(
 );
 rmSync(live, { recursive: true, force: true });
 renameSync(next, live);
-console.log('Preview ready.');
+const link = pageLink(served);
+console.log(link ? `Preview ready: ${link}TwilightGame/` : 'Preview ready.');

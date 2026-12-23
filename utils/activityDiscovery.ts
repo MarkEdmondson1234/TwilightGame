@@ -35,11 +35,11 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
   {
     id: 'crate-trail',
     title: 'Play the Crate Trail',
-    hint: 'Talk to the village child.',
+    hint: 'Talk to Mary.',
     invitation:
-      'The village child sketches a delivery path in the dirt. “Oh no! Crates everywhere! Can you help me get through?”',
+      'Mary sketches a delivery path in the dirt. “Oh no! Crates everywhere! Can you help me get through?”',
     directions:
-      'Interact with the village child and choose Play Crate Trail. Push crates to reach the golden door. Try Undo, Restart or Hint whenever you like. It costs nothing and is available all year.',
+      'Interact with Mary and choose Play Crate Trail. Push crates to reach the golden door. Try Undo, Restart or Hint whenever you like. It costs nothing and is available all year.',
   },
   {
     id: 'painting',
@@ -90,12 +90,12 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
   {
     id: 'pumpkin-carving',
     title: 'Carve a pumpkin',
-    hint: 'Bring a pumpkin to the village child.',
+    hint: 'Bring a pumpkin to Mary.',
     itemId: 'crop_pumpkin',
     invitation:
-      'The village child is full of ideas for spooky pumpkin faces. Perhaps you could make one together?',
+      'Mary is full of ideas for spooky pumpkin faces. Perhaps you could make one together?',
     directions:
-      'In autumn, bring a pumpkin to the village child. Interact with her and choose Carve Pumpkin. Mr Fox sells pumpkin seeds for growing your own. One pumpkin is used when you finish carving; you can come back to make another.',
+      'In autumn, bring a pumpkin to Mary. Interact with her and choose Carve Pumpkin. Mr Fox sells pumpkin seeds for growing your own. One pumpkin is used when you finish carving; you can come back to make another.',
   },
   {
     id: 'wreath-making',

@@ -53,7 +53,7 @@ The NPC will go out of their way to help you.
 - Help her with his funeral
 - She will tell you stories of her youth with her sister, who became a witch
 
-### The Little Girl - Celia
+### The Little Girl - Mary
 
 **Crisis**: She is alone with her mother, who becomes ill.
 

@@ -1,7 +1,7 @@
 /**
  * Dog NPC Factory Function
  *
- * A loyal dog that follows the village child.
+ * A loyal dog that follows Mary.
  */
 
 import { type NPC, type Position } from '../../../types';
@@ -69,7 +69,7 @@ export function createDogNPC(
       },
       {
         id: 'beast_about_self',
-        text: "I love Celia - she's my best friend! I hope she'll rub my belly later, or maybe scratch my ear. Do you think you could ask her?",
+        text: "I love Mary - she's my best friend! I hope she'll rub my belly later, or maybe scratch my ear. Do you think you could ask her?",
         requiredPotionEffect: 'beast_tongue',
         responses: [
           { text: 'I might mention it to her', nextId: 'beast_thanks' },

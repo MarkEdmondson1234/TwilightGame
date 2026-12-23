@@ -316,6 +316,8 @@ export interface AnimatedNPCStates {
     [stateName: string]: {
       sprites: string[]; // Array of sprite paths for animation frames (default/fallback)
       animationSpeed: number; // Milliseconds per frame
+      idleSprites?: string[]; // Shown instead while standing still (a wanderer's pauses, talking)
+      idleUpSprites?: string[]; // The same, seen from behind: paused while facing up
       transitionsTo?: {
         // Optional state transitions
         [eventName: string]: string; // Event name -> target state

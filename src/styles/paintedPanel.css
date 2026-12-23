@@ -1,0 +1,45 @@
+/*
+ * Measurements are in pixels of the drawing (panel_frame.png, 894x284), times
+ * --chalk: how big the chalk line is drawn. Slice = where the corners end.
+ */
+.painted-panel {
+  --chalk: 0.75;
+  position: relative;
+  box-sizing: border-box;
+  padding: calc(46px * var(--chalk)) calc(50px * var(--chalk)) calc(36px * var(--chalk))
+    calc(46px * var(--chalk));
+}
+.painted-panel-frame {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 0 solid transparent;
+  border-image-slice: 80 70 80 95 fill;
+  border-image-width: calc(80px * var(--chalk)) calc(70px * var(--chalk)) calc(80px * var(--chalk))
+    calc(95px * var(--chalk));
+  border-image-repeat: stretch;
+}
+.painted-panel > :not(.painted-panel-frame) {
+  position: relative;
+}
+.wooden-sign {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  min-height: 46px;
+  padding: 6px 22px 9px;
+  border: 0 solid transparent;
+  border-image-slice: 30 40 34 40 fill;
+  border-image-width: 18px 24px 20px 24px;
+  font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  font-weight: bold;
+  font-size: 20px;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: #4a3228;
+  text-shadow: 0 1px 2px rgb(255 255 255 / 0.5);
+}

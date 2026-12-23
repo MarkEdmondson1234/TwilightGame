@@ -239,7 +239,7 @@ export const CRAFTED_DECORATION_ITEMS: Record<string, ItemDefinition> = {
     name: 'seasonal_snowman',
     displayName: 'Snowman',
     category: ItemCategory.DECORATION,
-    description: 'A cheerful snowman, built with the little girl on a snowy day.',
+    description: 'A cheerful snowman, built with Mary on a snowy day.',
     stackable: false,
     sellPrice: 0,
     icon: '⛄',

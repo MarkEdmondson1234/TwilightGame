@@ -6,9 +6,6 @@ import DialogueFrame from '../components/dialogue/DialogueFrame';
 import TransitionIndicators from '../components/TransitionIndicators';
 import { useMouseControls } from '../hooks/useMouseControls';
 import type { MapDefinition } from '../types';
-vi.mock('../hooks/useDialogueAnimation', () => ({
-  useDialogueAnimation: () => ({ currentFrame: '/frame.png' }),
-}));
 vi.mock('../hooks/useTouchDevice', () => ({ useTouchDevice: () => true }));
 afterEach(() => vi.restoreAllMocks());
 

@@ -500,7 +500,7 @@ class YuleCelebrationManagerClass {
       } else if (config.originalId === 'old_woman_knitting') {
         npc = createOldWomanKnittingNPC(config.celebrationId, config.position, 'Althea');
       } else if (config.originalId === 'child') {
-        npc = createVillageChildNPC(config.celebrationId, config.position, 'Little Girl');
+        npc = createVillageChildNPC(config.celebrationId, config.position, 'Mary');
       }
       if (npc) {
         npcManager.addDynamicNPC(npc);

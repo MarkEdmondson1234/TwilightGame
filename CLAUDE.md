@@ -309,6 +309,20 @@ for how to spot and clear duplicate processes.
 - `npm run art-review` - Render before/after contact sheets of any artwork changed
   against `origin/main`, into `art-review/`
 
+## Showing the Owner: Add Art Page and Preview
+
+The owner plays from a laptop or phone, not this machine, so **give them a link, not a localhost
+address or a file path**. A private page (Tailscale only) is always running on the rig:
+
+- `node scripts/art-inbox/cli.mjs link` prints its address and which preview is on it now. Never
+  commit that address: this repository is public.
+- **Preview:** `node scripts/art-inbox/build-preview.mjs "What to look at"` builds your checkout
+  (without Firebase or Sentry) and puts it on the page. Works from a git worktree too. There is
+  **one** preview, shared by every session, so check with `link` before replacing one the owner may
+  still be judging. It builds uncommitted files as well, including another agent's.
+- **Pictures:** the owner uploads artwork there with a note. `node scripts/art-inbox/cli.mjs` lists
+  what is waiting. The `add-new-art` skill has the steps.
+
 ## Reviewing Artwork Changes
 
 Every asset change reviews as "Binary files differ", so a PR can halve a
@@ -672,6 +686,17 @@ See `MAP_GUIDE.md` for complete instructions. Quick reference:
 6. Register in `maps/index.ts`
 
 Example: `G` for grass, `R` for rock, `#` for walls, `F` for floor, `D` for door
+
+## Menu and Conversation Layout
+
+The painted box is `components/PaintedPanel.tsx` (corners fixed, edges stretch) and `WoodenSign`; its
+art is cut from the drawings by `scripts/build-panel-art.mjs`. **Lay contents out normally inside it;
+never place them over artwork by percentages** — a picture stretched to the screen with words pinned
+on top lines up at one size only, which is why the chat box kept needing realignment.
+
+After changing a shop or conversation screen run `node scripts/ui-check/run.mjs` (15 s, `--shots <dir>`
+for pictures). It opens each in a real browser at eight sizes and fails on anything cut off,
+overlapping or stretched; CI runs it too. Add a new full-screen menu to `scripts/ui-check/gallery.tsx`.
 
 ## Asset Management
 

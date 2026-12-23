@@ -8,7 +8,7 @@ export const crateTrailDefinition: MiniGameDefinition = {
   id: 'crate-trail',
   displayName: 'Play Crate Trail',
   description:
-    'Help the village child clear a tiny delivery path. Undo and try again whenever you like.',
+    'Help Mary clear a tiny delivery path. Undo and try again whenever you like.',
   icon: '📦',
   colour: '#a16207',
   component: CrateTrailGame,

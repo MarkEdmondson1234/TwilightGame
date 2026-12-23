@@ -96,7 +96,7 @@ const npcs = [
   // Row 2: Village folk (pinned — factory bakes in seasonalLocations that would relocate them)
   createVillageElderNPC('debug_elder', { x: 6, y: 10 }, 'Village Elder'),
   pinToDebugMap(createOldWomanKnittingNPC('debug_old_woman', { x: 10, y: 10 }, 'Granny')),
-  pinToDebugMap(createVillageChildNPC('debug_child', { x: 14, y: 10 }, 'Little Girl')),
+  pinToDebugMap(createVillageChildNPC('debug_child', { x: 14, y: 10 }, 'Mary')),
   createMumNPC('debug_mum', { x: 18, y: 10 }, 'Mum'),
 
   // Row 3: Shopkeeper + Goddess of Eyes

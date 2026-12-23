@@ -345,7 +345,7 @@ export function createShopkeeperNPC(
       // Mr Fox explains his feelings — this starts the quest
       {
         id: 'mfp_explanation',
-        text: "Well... *clears throat* ...truth be told, I have rather developed a — a — a *fondness* for Miss Periwinkle. The rabbit who visits young Celia. She is — she is quite extraordinary, in my view. Clever, and kind, and she laughs at things I say even when they aren't entirely funny. And I find myself at a complete and utter loss about what to do about it.",
+        text: "Well... *clears throat* ...truth be told, I have rather developed a — a — a *fondness* for Miss Periwinkle. The rabbit who visits young Mary. She is — she is quite extraordinary, in my view. Clever, and kind, and she laughs at things I say even when they aren't entirely funny. And I find myself at a complete and utter loss about what to do about it.",
         responses: [
           {
             text: 'You could invite her on a picnic!',

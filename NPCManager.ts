@@ -339,7 +339,11 @@ class NPCManagerClass {
     if (!npc?.hostileConfig || !state) {
       console.warn(
         `[Combat] Cannot start a fight with ${npcId} (${route}): ` +
-          (!npc ? `not on map ${this.currentMapId}` : !npc.hostileConfig ? 'not hostile' : 'no state')
+          (!npc
+            ? `not on map ${this.currentMapId}`
+            : !npc.hostileConfig
+              ? 'not hostile'
+              : 'no state')
       );
       return false;
     }
@@ -502,6 +506,17 @@ class NPCManagerClass {
     return false;
   }
 
+  private isStandingStill(npc: NPC): boolean {
+    const state = this.npcStates.get(npc.id);
+    return (
+      npc.behavior === NPCBehavior.STATIC ||
+      this.frozenNPCIds.has(npc.id) ||
+      !state ||
+      state.isWaiting ||
+      state.isInDialogue
+    );
+  }
+
   /**
    * Update animated NPC states (for NPCs with state machines like the cat)
    * Returns true if any animation frame changed (needs re-render)
@@ -538,8 +553,16 @@ class NPCManagerClass {
         }
       }
 
-      // Apply per-state scale override (e.g., smaller during walk animation)
       const npcState = this.npcStates.get(npc.id);
+      if (currentState.idleSprites && this.isStandingStill(npc)) {
+        // Turns round to talk, whichever way it was facing
+        spriteArray =
+          (npc.direction === Direction.Up && !npcState?.isInDialogue
+            ? currentState.idleUpSprites
+            : undefined) ?? currentState.idleSprites;
+      }
+
+      // Apply per-state scale override (e.g., smaller during walk animation)
       if (npcState?.baseScale !== undefined) {
         const targetScale = currentState.scale ?? npcState.baseScale;
         if (npc.scale !== targetScale) {
@@ -902,8 +925,9 @@ class NPCManagerClass {
         if (state.isWaiting) {
           // Standing still until the next slot boundary — nothing to do.
         } else {
-          // Moving
-          if (timeSinceLastMove >= state.moveDuration) {
+          // Moving. Not `timeSinceLastMove`: that was taken before a new slot reset the
+          // clock, so it would end every walk on the frame it began.
+          if (currentTime - state.lastMoveTime >= state.moveDuration) {
             // Stop moving for the rest of this slot
             state.isWaiting = true;
           } else {

@@ -44,8 +44,8 @@ The kindly grandmotherly figure who spends her days knitting. She's been in the 
 - Village families and their history
 - Traditional wisdom and folk remedies
 
-### Village Child
-The curious little girl who wanders the village. She's playful, imaginative, and full of questions about everything.
+### Mary
+Mary is the curious little girl who skips around the village. She's playful, imaginative, and full of questions about everything.
 
 **Good topics to ask about:**
 - Games and playing

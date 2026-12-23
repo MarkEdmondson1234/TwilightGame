@@ -46,6 +46,11 @@ jobs:
           # Wait for server to be ready
           npx wait-on http://localhost:4000/TwilightGame/ --timeout 60000
 
+      # Shop and conversation screens at eight sizes: nothing cut off, overlapping
+      # or stretched. jsdom has no layout, so `verify` cannot tell.
+      - name: Check menu layout
+        run: node scripts/ui-check/run.mjs --url http://localhost:4000
+
       # One browser session, every map in perf/budgets.json, each measured
       # against a ceiling committed in that file. Writes perf-report.md and
       # perf-results.json; exits 1 on a breach. `|| true` so the report is still

@@ -7,7 +7,7 @@
  * Behaviour:
  * - Present for the first 3 days of every 8-day cycle (cycleLength:8, presentDays:3)
  * - Spring/Summer: wanders in the village, follows the little girl
- * - Autumn/Winter: stays inside house2 with the little girl, playing cards and checkers
+ * - Autumn/Winter: stays inside house2 with Mary, playing cards and checkers
  * - Two-frame blinking animation (like Mum)
  */
 
@@ -68,14 +68,14 @@ export function createSpringPeriwinkleNPC(
     dialogue: [
       {
         id: 'greeting',
-        text: "Oh, hello there! I'm Spring — I visit Celia every so often when I can get away from the city.",
+        text: "Oh, hello there! I'm Spring — I visit Mary every so often when I can get away from the city.",
         seasonalText: {
           spring:
             "Hello, friend! Spring is my absolute favourite time to visit — everything is so fresh and alive. I've been singing to the flowers already. Don't judge me!",
           summer:
             'Hello! What a glorious summer day. I had my ukulele out on the village green this morning — do you play any instruments?',
           autumn:
-            "Oh, hello! Celia and I have been inside all afternoon playing Go Fish. I'm afraid I'm a terrible cheat. Don't tell her!",
+            "Oh, hello! Mary and I have been inside all afternoon playing Go Fish. I'm afraid I'm a terrible cheat. Don't tell her!",
           winter:
             "Hello, love! We've been baking shortbread all afternoon — the whole house smells wonderful.",
         },
@@ -109,7 +109,7 @@ export function createSpringPeriwinkleNPC(
         text: "The city is exciting, but so loud. Here I can hear birdsong in the morning. And the roses! *she sighs happily* I stop at every rosebush I pass. Roses are my absolute weakness.",
         seasonalText: {
           spring:
-            "In spring the village roses are just beginning to bud. I can't walk past them without stopping for a look. Celia laughs at me every single time.",
+            "In spring the village roses are just beginning to bud. I can't walk past them without stopping for a look. Mary laughs at me every single time.",
           summer:
             "The summer roses here are spectacular. I've been pressing a few petals in my journal — purely for sentimental reasons.",
           autumn:
@@ -119,7 +119,7 @@ export function createSpringPeriwinkleNPC(
       },
       {
         id: 'loves_children',
-        text: "*she looks a little wistful* I do. I hope to have my own someday. Spending time with Celia is such a joy — she's such a bright little thing. It makes me think about what that might be like.",
+        text: "*she looks a little wistful* I do. I hope to have my own someday. Spending time with Mary is such a joy — she's such a bright little thing. It makes me think about what that might be like.",
       },
       {
         id: 'favourite_things',
@@ -134,18 +134,18 @@ export function createSpringPeriwinkleNPC(
         text: "*her eyes light up* I could talk about roses all day. Deep red ones are my favourite. There's something so romantic and timeless about a proper rose. Do you have any in your garden?",
         seasonalText: {
           summer:
-            "The red rosebushes here are absolutely breathtaking in summer. I sneak over and admire them when I think no one's watching. Celia always catches me!",
+            "The red rosebushes here are absolutely breathtaking in summer. I sneak over and admire them when I think no one's watching. Mary always catches me!",
         },
       },
       {
         id: 'loves_chocolate',
-        text: "Dark chocolate. Rich, proper chocolate — none of that watery stuff. It's my one true vice. *she laughs* I may have brought a bag of chocolates for Celia... and eaten half on the way here.",
+        text: "Dark chocolate. Rich, proper chocolate — none of that watery stuff. It's my one true vice. *she laughs* I may have brought a bag of chocolates for Mary... and eaten half on the way here.",
       },
       {
         id: 'visit_schedule',
         text: "I try to come whenever I can. The city makes it tricky to get away, but this place is worth the journey. When I'm not here, I think about the village all the time. I really do feel at home here.",
         responses: [
-          { text: 'Celia seems very fond of you.', nextId: 'celia_bond' },
+          { text: 'Mary seems very fond of you.', nextId: 'celia_bond' },
         ],
       },
       {

@@ -15,7 +15,7 @@ describe('activity discovery eligibility', () => {
     expect(canSkiHere('mushroom_forest', 'winter')).toBe(false);
   });
   it('requires the nearby host and correct season for pumpkin carving', () => {
-    const nearbyNpcs = [{ id: 'child', name: 'Village Child' }];
+    const nearbyNpcs = [{ id: 'child', name: 'Mary' }];
     expect(getActivityCandidates({ mapId: 'village', season: 'autumn', nearbyNpcs })).toEqual([
       { id: 'crate-trail', npcId: 'child' },
       { id: 'pumpkin-carving', npcId: 'child' },

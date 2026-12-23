@@ -2,7 +2,7 @@
  * SnowmanManager
  *
  * Places a snowman decoration at a random free tile whenever the player
- * finishes the "build_snowman" cutscene with the village child (see
+ * finishes the "build_snowman" cutscene with Mary (see
  * data/cutscenes/buildSnowman.ts and App.tsx's handleCutsceneComplete).
  * Replayable, so many snowmen can accumulate around the village over a
  * winter — check() removes all of them the moment the season changes,

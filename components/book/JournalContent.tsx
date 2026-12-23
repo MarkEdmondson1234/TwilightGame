@@ -192,7 +192,7 @@ const JournalContent: React.FC<JournalContentProps> = ({ theme }) => {
         type: 'quest',
         title: 'The child’s Crate Trail',
         subtitle:
-          'You cleared the delivery path. The village child is ready for another game whenever you like.',
+          'You cleared the delivery path. Mary is ready for another game whenever you like.',
         progressPercent: 100,
       });
 

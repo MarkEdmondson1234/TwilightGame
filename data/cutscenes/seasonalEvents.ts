@@ -6,7 +6,7 @@
  * and a seasonal decoration is placed in the village square by SeasonalEventManager.
  *
  * Festivals:
- *   Spring  day 42 — Mayday        (the Village Child)
+ *   Spring  day 42 — Mayday        (Mary)
  *   Summer  day 42 — Summer Solstice (the Old Woman Knitting)
  *   Autumn  day 42 — Harvest Festival (the Shopkeeper Fox)
  *   Winter  day 42 — Yule          (the Village Elder)
@@ -113,7 +113,7 @@ export const maydayCutscene: CutsceneDefinition = {
         },
       ],
       dialogue: {
-        speaker: 'Village Child',
+        speaker: 'Mary',
         text: "Oh, yay! I can't believe it's Mayday! I love all the singing and dancing! Spring is my favourite season!",
       },
       transitionOut: { type: 'fade', duration: 1000 },

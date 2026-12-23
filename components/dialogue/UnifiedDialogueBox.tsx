@@ -663,7 +663,7 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
       {/* Controls: scripted or AI (hidden until typewriter finishes) */}
       {mode === 'scripted' && currentDialogue ? (
         <div
-          className="transition-opacity duration-300"
+          className="dialogue-controls transition-opacity duration-300"
           style={{
             opacity: typewriterDone ? 1 : 0,
             pointerEvents: typewriterDone ? 'auto' : 'none',

@@ -26,7 +26,7 @@ export const NEWS_MILESTONES: Record<string, NewsMilestone> = {
     title: 'A clear path through the crates',
     headline: 'solved the Crate Trail',
     story:
-      'A neighbour has solved the village child’s Crate Trail. She has a short puzzle for you to try, too, with hints and as many retries as you like.',
+      'A neighbour has solved Mary’s Crate Trail. She has a short puzzle for you to try, too, with hints and as many retries as you like.',
     lead: 'crate-trail',
   },
   painting: {
@@ -71,7 +71,7 @@ export const NEWS_MILESTONES: Record<string, NewsMilestone> = {
     title: 'A pumpkin with personality',
     headline: 'carved a pumpkin',
     story:
-      'A neighbour has discovered pumpkin carving. The village child can show you how in autumn.',
+      'A neighbour has discovered pumpkin carving. Mary can show you how in autumn.',
     lead: 'pumpkin-carving',
     itemId: 'crop_pumpkin',
   },

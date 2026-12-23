@@ -546,6 +546,14 @@ export const potionAssets = {
 export const npcAssets = {
   little_girl: '/TwilightGame/assets-optimized/npcs/little_girl.png',
   little_girl_portrait: '/TwilightGame/assets-optimized/npcs/little_girl.png',
+  // Mary, the little girl, skipping (drawn facing left)
+  mary_skip_1: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_1.png',
+  mary_skip_2: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_2.png',
+  mary_skip_3: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_3.png',
+  // ...and from behind, walking up
+  mary_up_1: '/TwilightGame/assets-optimized/npcs/mary/mary_up_1.png',
+  mary_up_2: '/TwilightGame/assets-optimized/npcs/mary/mary_up_2.png',
+  mary_up_stand: '/TwilightGame/assets-optimized/npcs/mary/mary_up_stand.png',
   // Cat assets: Using originals (in subfolder, not auto-optimized by script)
   cat_sleeping_01: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_01.png',
   cat_sleeping_02: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_02.png',
@@ -817,6 +825,11 @@ export const uiAssets = {
   book_photo_album: '/TwilightGame/assets-optimized/ui/book_photo_album.png',
   wallet: '/TwilightGame/assets-optimized/ui/wallet.png',
   satchel: '/TwilightGame/assets-optimized/ui/satchel.png',
+  // Pieces of the conversation box and bookshelf, cut by scripts/build-panel-art.mjs
+  panel_frame: '/TwilightGame/assets-optimized/ui/panel_frame.png',
+  panel_sign: '/TwilightGame/assets-optimized/ui/panel_sign.png',
+  panel_arrow: '/TwilightGame/assets-optimized/ui/panel_arrow.png',
+  panel_shelf: '/TwilightGame/assets-optimized/ui/panel_shelf.png',
   // Open book UI - cottagecore book backgrounds for recipe/magic menus
   openbook_ui: '/TwilightGame/assets-optimized/ui/openbook_ui.png',
   magicbook_ui: '/TwilightGame/assets-optimized/ui/magicbook_ui.png',
@@ -832,16 +845,6 @@ export const dialogueAssets = {
   frame_05: '/TwilightGame/assets-optimized/dialogue/dialog_05.png',
   frame_06: '/TwilightGame/assets-optimized/dialogue/dialog_06.png',
 };
-
-// All dialogue frames as array for animation cycling
-export const dialogueFrames = [
-  '/TwilightGame/assets-optimized/dialogue/dialog_01.png',
-  '/TwilightGame/assets-optimized/dialogue/dialog_02.png',
-  '/TwilightGame/assets-optimized/dialogue/dialog_03.png',
-  '/TwilightGame/assets-optimized/dialogue/dialog_04.png',
-  '/TwilightGame/assets-optimized/dialogue/dialog_05.png',
-  '/TwilightGame/assets-optimized/dialogue/dialog_06.png',
-];
 
 // Dialogue character sprites - Special artwork for dialogue scenes (larger, more expressive)
 // These are optional - NPCs will fall back to portraitSprite > sprite if not defined

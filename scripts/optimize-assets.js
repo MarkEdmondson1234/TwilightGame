@@ -572,7 +572,12 @@ async function optimizeNPCs() {
     //
     // Nigel is the same case: seven frames, drawn at the same size, and the village
     // he visits is the map closest to the phone memory budget.
-    const size = /^(eugene|nigel)_/.test(file) ? 512 : NPC_SIZE;
+    //
+    // Mary has six frames in the same village, drawn at ~215 CSS px and mostly empty
+    // canvas (it has to match little_girl.png, her standing picture).
+    //
+    // The dog is drawn at ~128 CSS px.
+    const size = /^mary_/.test(file) ? 384 : /^(eugene|nigel|dog)_/.test(file) ? 512 : NPC_SIZE;
     //
     // fit:'inside' (not 'contain') preserves the source aspect ratio exactly instead
     // of padding non-square art out to a square. Padding shifts where the artwork sits

@@ -154,7 +154,7 @@ export const village: MapDefinition = {
       tileType: TileType.COTTAGE_STONE,
       toMapId: 'house2',
       toPosition: { x: 7.6, y: 6 },
-      label: "To Little Girl's House",
+      label: "To Mary's House",
       hasDoor: true,
     },
     {
@@ -238,7 +238,7 @@ export const village: MapDefinition = {
       speed: TIMING.NPC_ENTRY_WALK_SPEED,
       walkDirection: Direction.Left,
     }),
-    // Village Child - wandering little girl (moved to open area near path)
+    // Mary - wandering little girl (moved to open area near path)
     createVillageChildNPC('child', { x: 12, y: 8 }),
     // Add cat NPC using factory function - positioned left of old woman
     createCatNPC('village_cat', { x: 17, y: 26 }, 'Sleepy Cat'),

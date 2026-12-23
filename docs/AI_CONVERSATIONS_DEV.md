@@ -228,7 +228,7 @@ Per conversation:
 
 1. Add API key via F1 → Settings
 2. Talk to any AI-enabled NPC:
-   - **Village**: Village Elder, Old Woman, Village Child
+   - **Village**: Village Elder, Old Woman, Mary
    - **Home**: Mum (in living room or kitchen)
    - **Forest**: Chill Bear, The Witch
 3. Click "Chat freely..."
