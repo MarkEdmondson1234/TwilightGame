@@ -34,6 +34,7 @@ export interface LightSource {
   color?: number; // Glow tint hex (default: GLOW_COLOR)
   intensity?: number; // Base brightness 0-1 (default: 1.0)
   flickerAmount?: number; // Flicker intensity 0-1 (default: FLICKER_INTENSITY_RANGE)
+  offsetX?: number; // Horizontal offset in tile units
   offsetY?: number; // Vertical offset in tile units for glow origin (negative = up, for tall sprites)
 }
 
@@ -121,6 +122,12 @@ const DARKNESS_CONFIG: Record<
 
 const MAX_DARKNESS = 0.7;
 export const DEFAULT_DARKNESS_COLOR = 0x241e3b;
+/**
+ * For places darker than night. The usual purple, laid on this thickly, is a fog
+ * that hides walls and floor alike; near-black dims them and leaves them distinct.
+ */
+const PITCH_COLOR = 0x07060d;
+const PITCH_FROM = 0.6;
 
 // Darkness transition — linear lerp per 50ms tick
 // Step size chosen so a typical Day→Night transition (~0.25 change) takes ~3 seconds
@@ -243,6 +250,7 @@ export class DarknessLayer {
   private lastColorScheme = '';
   private lastTimeOfDay = '';
   private darknessColor: number = DEFAULT_DARKNESS_COLOR;
+  private fixedDarkness = false;
   private hasLights = false;
   private compositeScale = DEFAULT_DARKNESS_COMPOSITE_SCALE;
   private lastCompositeAt = 0;
@@ -275,7 +283,9 @@ export class DarknessLayer {
     hour: number,
     viewportWidth: number,
     viewportHeight: number,
-    instant = false
+    instant = false,
+    /** The map's own darkness, whatever the hour (MapDefinition.darkness). */
+    fixedDarkness?: number
   ): void {
     const config = DARKNESS_CONFIG[colorScheme];
 
@@ -291,8 +301,11 @@ export class DarknessLayer {
       return;
     }
 
+    this.fixedDarkness = fixedDarkness !== undefined;
     let darkness: number;
-    if (config.fixedNightValue !== undefined) {
+    if (fixedDarkness !== undefined) {
+      darkness = fixedDarkness;
+    } else if (config.fixedNightValue !== undefined) {
       darkness = TimeManager.isFixedNightWindow(hour) ? config.fixedNightValue : 0;
     } else {
       let baseDarkness = config.baseDarkness;
@@ -377,7 +390,7 @@ export class DarknessLayer {
     // so its local coordinates ARE screen pixels. We must apply zoom here so
     // the glow tracks the zoomed sprite position rather than the unzoomed one.
     this.torchScreenPositions = lightSources.map((ls) => ({
-      x: (ls.x * TILE_SIZE + TILE_SIZE / 2 - cameraX) * zoom,
+      x: (ls.x * TILE_SIZE + TILE_SIZE / 2 + (ls.offsetX ?? 0) * TILE_SIZE - cameraX) * zoom,
       y: (ls.y * TILE_SIZE + TILE_SIZE / 2 + (ls.offsetY ?? 0) * TILE_SIZE - cameraY) * zoom,
     }));
 
@@ -530,7 +543,9 @@ export class DarknessLayer {
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = 'source-over';
     ctx.globalAlpha = this.currentDarkness;
-    ctx.fillStyle = hexToRGB(this.darknessColor);
+    ctx.fillStyle = hexToRGB(
+      this.targetDarkness > PITCH_FROM && this.fixedDarkness ? PITCH_COLOR : this.darknessColor
+    );
     ctx.fillRect(0, 0, w, h);
 
     // 2. Punch light holes — per-torch radius, intensity, and position jitter
@@ -545,6 +560,7 @@ export class DarknessLayer {
         const radius = f.baseRadius * f.radiusScale * this.currentZoom * k;
         const cx = (pos.x + CANVAS_MARGIN + f.jitterX * this.currentZoom) * k;
         const cy = (pos.y + CANVAS_MARGIN + f.jitterY * this.currentZoom) * k;
+        if (cx < -radius || cy < -radius || cx > w + radius || cy > h + radius) continue;
 
         // Intensity affects the centre alpha of the gradient
         const centreAlpha = Math.min(f.intensity * f.baseIntensity, 1.0);

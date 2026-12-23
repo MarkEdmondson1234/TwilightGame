@@ -9,6 +9,9 @@ import { TileType, type TileData, CollisionType } from '../types';
 import { tileAssets, farmingAssets } from '../assets';
 import { resolveAppleTreeImage } from '../utils/fruitTreeRegistry';
 
+/** Mine crystals: a cool, steady glow, unlike a lantern's flicker. */
+const CRYSTAL_LIGHT = { color: 0x7fc4ff, intensity: 0.75, flickerAmount: 0.05 };
+
 export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
   // Outdoor tiles
   [TileType.GRASS]: {
@@ -498,6 +501,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.MINE_FLOOR,
     baseVisible: true,
     image: [tileAssets.mine_crystal],
+    lightSource: { ...CRYSTAL_LIGHT, radiusTiles: 2.4, offsetX: 0.5, offsetY: 0.5 },
     transforms: {
       enableFlip: true,
       enableScale: false,
@@ -512,6 +516,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.MINE_FLOOR,
     baseVisible: true,
     image: [tileAssets.mine_crystal],
+    lightSource: { ...CRYSTAL_LIGHT, radiusTiles: 3.8, offsetX: 1.5, offsetY: 1.5 },
     transforms: {
       enableFlip: true,
       enableScale: false,
@@ -526,6 +531,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.MINE_FLOOR,
     baseVisible: true,
     image: [tileAssets.mine_crystal],
+    lightSource: { ...CRYSTAL_LIGHT, radiusTiles: 5.5, offsetX: 2.5, offsetY: 2.5 },
     transforms: {
       enableFlip: true,
       enableScale: false,

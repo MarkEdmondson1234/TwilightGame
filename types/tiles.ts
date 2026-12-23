@@ -82,11 +82,13 @@ export interface TileData {
   ) => string | null;
   // Light source support (DarknessLayer punches light holes at these tiles)
   lightSource?: {
+    radiusTiles?: number; // Light radius in tiles, in place of `radius`
     radius?: number; // Light radius in pixels (default: TILE_SIZE * 3.5)
     color?: number; // Glow tint hex (default: 0xFFA54F amber)
     intensity?: number; // Base brightness 0-1 (default: 1.0)
     flickerAmount?: number; // Flicker intensity 0-1 (default: 0.15)
     activeTime?: 'always' | 'night'; // When light is active (default: 'always')
+    offsetX?: number; // Horizontal offset in tile units, for sprites wider than their tile
     offsetY?: number; // Vertical offset in tile units for glow origin (negative = up, for tall sprites)
   };
 }

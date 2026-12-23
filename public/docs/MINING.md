@@ -10,6 +10,10 @@ The mine entrance is at the top of the village. Every level is a maze, and the m
 
 You do not need to hold the pickaxe. As long as you own one, you will use your best.
 
+## Light and dark
+
+Some levels are bright and full of lanterns, some are dim, and from level 3 some are very dark. It changes from day to day. In the dark ones, look for lanterns and the blue glow of crystals: there is always a lantern by the way down.
+
 ## The lift
 
 There is a **lift** by the way in on level 1 and on every fifth level. Walk to level 5, 10, 15 and so on, and the lift will take you straight back there next time. Stand next to it and click it, tap it, or press **E**.

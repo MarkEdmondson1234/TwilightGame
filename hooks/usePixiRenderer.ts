@@ -21,7 +21,7 @@ import {
 import { useRef, useState, useEffect, useCallback, type MutableRefObject } from 'react';
 import * as PIXI from 'pixi.js';
 import { type Position, type Direction, type MapDefinition, type TileData, type NPC } from '../types';
-import { USE_SPRITE_SHADOWS, TILE_LEGEND, PLAYER_SIZE, TIMING } from '../constants';
+import { USE_SPRITE_SHADOWS, TILE_LEGEND, PLAYER_SIZE, TIMING, TILE_SIZE } from '../constants';
 import { createContextRecovery } from '../utils/pixi/contextRecovery';
 import { Z_DEPTH_SORTED_BASE } from '../zIndex';
 import { type VisibleRange } from '../utils/viewportUtils';
@@ -1248,10 +1248,13 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
             lights.push({
               x,
               y,
-              radius: tileDef.lightSource.radius,
+              radius: tileDef.lightSource.radiusTiles
+                ? tileDef.lightSource.radiusTiles * TILE_SIZE
+                : tileDef.lightSource.radius,
               color: tileDef.lightSource.color,
               intensity: tileDef.lightSource.intensity,
               flickerAmount: tileDef.lightSource.flickerAmount,
+              offsetX: tileDef.lightSource.offsetX,
               offsetY: tileDef.lightSource.offsetY,
             });
           }
@@ -1364,7 +1367,8 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
         currentTime.hour,
         window.innerWidth,
         window.innerHeight,
-        isMapTransition
+        isMapTransition,
+        map.darkness
       );
     }
   }, [

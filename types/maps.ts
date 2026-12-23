@@ -275,6 +275,8 @@ export interface MapDefinition {
    *  and indoor/outdoor placement rules (e.g. a background-image outdoor room whose
    *  colorScheme is 'indoor'). Falls back to `colorScheme` when unset. */
   darknessColorScheme?: string;
+  /** How dark it is here at any hour, 0 to 1, in place of the colour scheme's usual darkness. */
+  darkness?: number;
   /** Lava levels only: how dark it is away from the lava, from 0 (bright) to 1 (utils/pixi/LavaLight.ts). */
   lavaDarkness?: number;
   windowViews?: WindowView[]; // Windows showing outside scenes

@@ -31,6 +31,7 @@ import { MAGIC_SHOP_SPAWN } from '../definitions/magicShop';
 import { isLiftLevel, LIFT_POSITION } from './lift';
 import { CAVERN_TILES, cellOrigin, digMaze } from './maze';
 import { doorwayOf, MineGrid } from './mineGrid';
+import { mineLight } from './light';
 import { isGoblinLevel, mazeSize, oreForDepth, themeForDepth } from './themes';
 
 /** The way in, and where you arrive. The same on every level, so any map can link here. */
@@ -45,7 +46,6 @@ const MAX_CREATURES = 4;
 /** One rock or ore vein to about this many cells of maze. */
 const CELLS_PER_ROCK = 2.4;
 const CELLS_PER_ORE = 4.5;
-const MAX_TORCHES = 9;
 
 export function generateRandomCave(
   seed: number = Date.now(),
@@ -53,6 +53,7 @@ export function generateRandomCave(
 ): MapDefinition {
   const rng = createSeededRandom(seed);
   const theme = themeForDepth(depth);
+  const light = mineLight(seed, depth);
   const { cols, rows, caverns: cavernCount } = mazeSize(depth);
   const maze = digMaze(rng, cols, rows, cavernCount);
   const { width, height } = maze;
@@ -173,7 +174,7 @@ export function generateRandomCave(
   grid.put(1, 9, TileType.WALL_TORCH);
   const torches: Position[] = [];
   scatter(
-    MAX_TORCHES - 2,
+    light.lanterns - 2,
     () => TileType.WALL_TORCH,
     (x, y) => {
       if (!againstWall(x, y) || torches.some((t) => Math.hypot(t.x - x, t.y - y) < 7)) return false;
@@ -278,6 +279,7 @@ export function generateRandomCave(
     height,
     grid: tiles,
     colorScheme: 'cave',
+    darkness: light.darkness,
     isRandom: true,
     spawnPoint: { ...MINE_SPAWN },
     transitions,
