@@ -4,7 +4,7 @@
  * Mary skips only while she is moving sideways. Without the standing picture she
  * would skip on the spot through every pause and conversation.
  */
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
 import { npcManager } from '../NPCManager';
 import { npcAssets } from '../assets';
 import { Direction, type NPC } from '../types';
@@ -17,6 +17,7 @@ beforeEach(() => {
   mary = createVillageChildNPC('child', { x: 5, y: 5 });
   npcManager.registerNPCs('mary_test', [mary]);
   npcManager.setCurrentMap('mary_test');
+  npcManager.setNPCDialogueState('child', false); // movement state outlives re-registering
 });
 
 /** One picture update, with her walking `direction` and no wandering decisions. */
@@ -44,4 +45,23 @@ it('stands still when she stops, talks, or walks up and down', () => {
   expect(draw(Direction.Up, false)).toBe(npcAssets.little_girl);
   npcManager.setNPCDialogueState('child', true);
   expect(draw(Direction.Left, false)).toBe(npcAssets.little_girl);
+});
+
+it('keeps setting off again, turn after turn', () => {
+  // The walk timer once measured from the previous turn, so every wanderer in
+  // the game took one stroll after loading and then stood still for good.
+  vi.useFakeTimers({ now: 1_800_000_000_000 });
+  const walked: number[] = [];
+  for (let turn = 0; turn < 6; turn++) {
+    let distance = 0;
+    for (let ms = 0; ms < 2500; ms += 50) {
+      const before = { ...mary.position };
+      vi.advanceTimersByTime(50);
+      npcManager.updateNPCs(0.05);
+      distance += Math.abs(mary.position.x - before.x) + Math.abs(mary.position.y - before.y);
+    }
+    walked.push(distance);
+  }
+  vi.useRealTimers();
+  expect(walked.filter((distance) => distance > 0.2)).toHaveLength(6);
 });

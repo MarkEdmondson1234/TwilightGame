@@ -61,10 +61,13 @@
 }
 .dialogue-portrait {
   display: none;
+  position: relative;
   height: 50px;
-  width: 80px;
-  object-fit: cover; /* Drawings have a lot of empty space round them */
-  object-position: 50% 28%;
+  overflow: hidden;
+}
+.dialogue-portrait img {
+  position: absolute;
+  max-width: none;
 }
 .dialogue-header-actions,
 .dialogue-header > .dialogue-header-button {

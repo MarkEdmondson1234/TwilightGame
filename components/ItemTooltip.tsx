@@ -31,7 +31,9 @@ const ItemTooltip: React.FC<ItemTooltipProps> = ({ content, children, delay = 30
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseEnter = (e: React.MouseEvent) => {
+  const handlePointerEnter = (e: React.PointerEvent) => {
+    // A finger has no hover: a tap would leave the tooltip stuck over whatever it opened
+    if (e.pointerType !== 'mouse') return;
     // Clear any existing timeout
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -50,7 +52,7 @@ const ItemTooltip: React.FC<ItemTooltipProps> = ({ content, children, delay = 30
     }
   };
 
-  const handleMouseLeave = () => {
+  const hide = () => {
     // Clear timeout and hide tooltip
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
@@ -95,9 +97,10 @@ const ItemTooltip: React.FC<ItemTooltipProps> = ({ content, children, delay = 30
     <>
       <div
         ref={containerRef}
-        onMouseEnter={handleMouseEnter}
+        onPointerEnter={handlePointerEnter}
+        onPointerDown={hide}
         onMouseMove={handleMouseMove}
-        onMouseLeave={handleMouseLeave}
+        onPointerLeave={hide}
         className="contents"
       >
         {children}

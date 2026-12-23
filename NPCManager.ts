@@ -910,8 +910,9 @@ class NPCManagerClass {
         if (state.isWaiting) {
           // Standing still until the next slot boundary — nothing to do.
         } else {
-          // Moving
-          if (timeSinceLastMove >= state.moveDuration) {
+          // Moving. Not `timeSinceLastMove`: that was taken before a new slot reset the
+          // clock, so it would end every walk on the frame it began.
+          if (currentTime - state.lastMoveTime >= state.moveDuration) {
             // Stop moving for the rest of this slot
             state.isWaiting = true;
           } else {

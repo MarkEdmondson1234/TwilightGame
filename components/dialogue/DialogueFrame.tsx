@@ -13,6 +13,7 @@ import { useTouchDevice } from '../../hooks/useTouchDevice';
 import { useMenuViewport } from '../../hooks/useMenuViewport';
 import '../../src/styles/dialogue.css';
 import PaintedPanel, { WoodenSign } from '../PaintedPanel';
+import FacePortrait from './FacePortrait';
 import { DialogueHeaderSlot } from './dialogueHeaderSlot';
 import { Z_DIALOGUE, zClass } from '../../zIndex';
 
@@ -64,13 +65,7 @@ const DialogueFrame: React.FC<DialogueFrameProps> = ({
             </span>
           </WoodenSign>
           {/* Shown when the screen is too short for the characters above (issue #157) */}
-          <img
-            data-dialogue-portrait
-            src={npcSprite}
-            alt=""
-            aria-hidden="true"
-            className="dialogue-portrait"
-          />
+          <FacePortrait src={npcSprite} />
           <div ref={setHeaderSlot} className="dialogue-header-actions" />
           <button
             className="dialogue-header-button"
