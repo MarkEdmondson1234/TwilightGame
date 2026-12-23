@@ -4,7 +4,7 @@
       "$mapId": {
         ".read": "auth != null",
         "$uid": {
-          ".write": "auth != null && (auth.uid === $uid || (!newData.exists() && data.child('t').val() < now - 300000))",
+          ".write": "auth.token.world === true && (auth.uid === $uid || (!newData.exists() && data.child('t').val() < now - 300000))",
           ".validate": "newData.hasChildren(['n','c','x','y','d','t'])",
           "n": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
@@ -46,7 +46,7 @@
       "$mapId": {
         ".read": "auth != null",
         "$messageId": {
-          ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && data.child('u').val() === auth.uid))",
+          ".write": "auth.token.world === true && ((!data.exists() && newData.child('u').val() === auth.uid) || (!newData.exists() && data.child('u').val() === auth.uid))",
           ".validate": "newData.hasChildren(['u','n','m','t'])",
           "u": {
             ".validate": "newData.val() === auth.uid"
@@ -70,7 +70,7 @@
       "$mapId": {
         ".read": "auth != null",
         "$npcId": {
-          ".write": "auth != null && ((newData.exists() && newData.child('u').val() === auth.uid && (!data.exists() || data.child('u').val() === auth.uid || data.child('p').val() !== 'won')) || (!newData.exists() && data.child('u').val() === auth.uid))",
+          ".write": "auth.token.world === true && ((newData.exists() && newData.child('u').val() === auth.uid && (!data.exists() || data.child('u').val() === auth.uid || data.child('p').val() !== 'won')) || (!newData.exists() && data.child('u').val() === auth.uid))",
           ".validate": "newData.hasChildren(['u','n','e','p','r','h','hm','st','t'])",
           "u": {
             ".validate": "newData.val() === auth.uid"
@@ -118,9 +118,9 @@
       "$mapId": {
         ".read": "auth != null",
         "$npcId": {
-          ".write": "auth != null && !newData.exists() && root.child('battles').child($mapId).child($npcId).child('u').val() === auth.uid",
+          ".write": "auth.token.world === true && !newData.exists() && root.child('battles').child($mapId).child($npcId).child('u').val() === auth.uid",
           "$uid": {
-            ".write": "auth != null && auth.uid === $uid",
+            ".write": "auth.token.world === true && auth.uid === $uid",
             ".validate": "newData.hasChildren(['n','t'])",
             "n": {
               ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 20"
@@ -139,7 +139,7 @@
       "$mapId": {
         ".read": "auth != null",
         "$npcId": {
-          ".write": "auth != null",
+          ".write": "auth.token.world === true",
           ".validate": "newData.hasChildren(['m','t','u'])",
           "m": {
             ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 90"
@@ -160,7 +160,7 @@
       "$room": {
         ".read": "auth != null",
         "run": {
-          ".write": "auth != null && (!data.exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (data.child('guest').val() === '' && newData.child('guest').val() === auth.uid) || data.child('updatedAt').val() < now - 30000 || data.child('winner').val() !== '' || (data.child('won').val() === true && data.child('course').val() !== 'lava'))",
+          ".write": "auth.token.world === true && (!data.exists() || data.child('host').val() === auth.uid || data.child('guest').val() === auth.uid || (data.child('guest').val() === '' && newData.child('guest').val() === auth.uid) || data.child('updatedAt').val() < now - 30000 || data.child('winner').val() !== '' || (data.child('won').val() === true && data.child('course').val() !== 'lava'))",
           "id": {
             ".validate": "newData.isString() && newData.val().length <= 128"
           },
@@ -214,7 +214,7 @@
         "players": {
           "$run": {
             "$uid": {
-              ".write": "auth != null && auth.uid === $uid",
+              ".write": "auth.token.world === true && auth.uid === $uid",
               "run": {
                 ".validate": "newData.isString() && newData.val().length <= 128"
               },

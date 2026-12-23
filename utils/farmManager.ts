@@ -1,4 +1,5 @@
 import { getAuthService } from '../firebase/safe';
+import { isLookingOnly } from '../firebase/guestAccess';
 /**
  * FarmManager - Single Source of Truth for farm plot data
  *
@@ -15,7 +16,12 @@ import { TimeManager, Season } from './TimeManager';
 import { inventoryManager } from './inventoryManager';
 import { getSeedItemId, getCropItemId } from '../data/items';
 import { getTileCoords } from './mapUtils';
-import { GROWTH_THRESHOLDS, SHARED_FARM_MAP_IDS, GREENHOUSE_MAP_ID, NPC_GARDEN } from '../constants';
+import {
+  GROWTH_THRESHOLDS,
+  SHARED_FARM_MAP_IDS,
+  GREENHOUSE_MAP_ID,
+  NPC_GARDEN,
+} from '../constants';
 import { getWeatherZone, getWeatherForSlot, WEATHER_SLOT_HOURS } from '../data/weatherConfig';
 import { eventBus, GameEvent } from './EventBus';
 import { findRainWateringTimestamp } from './retroactiveRain';
@@ -248,8 +254,7 @@ class FarmManager {
       if (herbCrop?.isHerb) {
         // Greenhouse herbs never dormant — winter stays outside the glass.
         const isWinter =
-          plot.mapId !== GREENHOUSE_MAP_ID &&
-          TimeManager.getCurrentTime().season === Season.WINTER;
+          plot.mapId !== GREENHOUSE_MAP_ID && TimeManager.getCurrentTime().season === Season.WINTER;
 
         // READY herb → dormant when winter begins
         if (plot.state === FarmPlotState.READY && isWinter) {
@@ -891,6 +896,11 @@ class FarmManager {
       return;
     }
 
+    if (isLookingOnly(getAuthService())) {
+      this.syncSharedPlot(mapId, position); // Theirs alone; see flushDirtyPlots()
+      return;
+    }
+
     const plotId = this.getPlotKey(mapId, position);
     const harvestOwner = getAuthService().getState().user?.uid;
 
@@ -1471,6 +1481,8 @@ class FarmManager {
     if (!SHARED_FARM_MAP_IDS.has(mapId)) return;
     const key = this.getPlotKey(mapId, position);
     this.dirtySharedPlots.add(key);
+    const plot = this.plots.get(key);
+    if (plot) plot.guestOnly = isLookingOnly(getAuthService()) || undefined;
     debugLog('SharedFarm', `Marked dirty: ${key}`);
   }
 
@@ -1518,6 +1530,13 @@ class FarmManager {
 
       this.sharedListenerUnsub = service.onPlotsChanged((remotePlots) => {
         const now = Date.now();
+
+        // After a reload, keep what a guest did here before it.
+        if (isLookingOnly(getAuthService())) {
+          for (const [key, plot] of this.plots) {
+            if (plot.guestOnly) this.dirtySharedPlots.add(key);
+          }
+        }
 
         // Clean up expired entries from recentlyFlushed
         for (const [key, ts] of this.recentlyFlushed) {
@@ -1624,6 +1643,10 @@ class FarmManager {
    */
   private async flushDirtyPlots(): Promise<void> {
     if (this.dirtySharedPlots.size === 0) return;
+    // A guest's plots stay dirty: never sent, and never overwritten by the
+    // shared ones, so what they planted is still there for them (`guestOnly`
+    // carries that over a reload).
+    if (isLookingOnly(getAuthService())) return;
     // Nobody signed in, so nothing can be shared. That is not a failure: keep
     // the plots queued for a later sign-in and leave the reports for real ones.
     if (!getAuthService().getState().user) return;

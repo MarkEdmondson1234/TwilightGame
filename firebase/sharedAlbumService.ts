@@ -24,6 +24,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { reportError } from '../utils/errorReporting';
 import type { Photo } from '../types/photography';
 
@@ -131,6 +132,7 @@ class SharedAlbumService {
 
   /** Put a photo in the album for everyone. */
   async publish(photo: Photo, byName: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.isAvailable()) return false;
 
     try {
@@ -157,6 +159,7 @@ class SharedAlbumService {
 
   /** Take a photo back out of the album, whoever put it there. */
   async remove(photoId: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.isAvailable()) return false;
     try {
       await deleteDoc(doc(getFirebaseDb(), ALBUM_COLLECTION, photoId));

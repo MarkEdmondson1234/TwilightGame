@@ -498,22 +498,27 @@ class SyncManager {
 
   /**
    * Sync before sign-out. Call BEFORE authService.signOut() so auth token is still valid.
+   * False if the game has not reached the cloud: whoever plays here next would
+   * replace the only copy, so ask before signing out.
    */
-  async syncBeforeSignOut(): Promise<void> {
-    if (!authService.isAuthenticated()) return;
+  async syncBeforeSignOut(): Promise<boolean> {
+    if (!authService.isAuthenticated()) return true;
     const finish = async () => {
       // An upload counts its play as synced from the moment it starts. Signing
       // out halfway lost that play as soon as the next player took the device.
       await this.uploading?.catch(() => {});
       if (hasUnsyncedPlay()) await this.uploadToCloud();
       else await this.uploading; // One that began in the meantime
+      return true;
     };
-    const giveUp = new Promise<void>((resolve) => setTimeout(resolve, SIGN_OUT_WAIT_MS));
+    const giveUp = new Promise<boolean>((resolve) =>
+      setTimeout(() => resolve(false), SIGN_OUT_WAIT_MS)
+    );
     try {
-      await Promise.race([finish(), giveUp]);
-      debugLog('SyncManager', 'Final sync before sign-out completed');
+      return await Promise.race([finish(), giveUp]);
     } catch (error) {
       console.warn('[SyncManager] Final sync before sign-out failed:', error);
+      return false;
     }
   }
 

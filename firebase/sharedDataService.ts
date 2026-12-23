@@ -27,6 +27,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { debugLog } from '../utils/debugLog';
 import {
   type SharedConversationSummary,
@@ -106,6 +107,7 @@ class SharedDataService {
     sentiment: SharedConversationSummary['sentiment'] = 'neutral',
     gameContext: { season: string; gameDay: number }
   ): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.canContribute()) {
       debugLog('SharedData', 'Rate limited, skipping contribution');
       return false;
@@ -204,6 +206,7 @@ class SharedDataService {
 
   /** One immutable milestone per account/kind (and per recipe or crop), even across devices and retries. */
   async publishMilestone(milestoneId: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (
       !resolveMilestone(milestoneId) ||
       !isFirebaseInitialized() ||
@@ -299,6 +302,7 @@ class SharedDataService {
     location?: { mapId: string; mapName: string },
     metadata?: Record<string, unknown>
   ): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.canContribute()) {
       debugLog('SharedData', 'Rate limited, skipping contribution');
       return false;

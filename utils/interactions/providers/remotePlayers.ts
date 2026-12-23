@@ -18,6 +18,8 @@
 
 import type { AvailableInteraction, InteractionContext } from '../types';
 import { MULTIPLAYER } from '../../../constants';
+import { isLookingOnly } from '../../../firebase/guestAccess';
+import { getAuthService } from '../../../firebase/safe';
 import { remotePlayerManager } from '../../../multiplayer/RemotePlayerManager';
 
 export function remotePlayerProvider(ctx: InteractionContext): AvailableInteraction[] {
@@ -39,6 +41,21 @@ export function remotePlayerProvider(ctx: InteractionContext): AvailableInteract
 
   const interactions: AvailableInteraction[] = [];
   const { uid, name } = nearest;
+
+  // A guest is not seen by the others, so waving would go nowhere.
+  if (isLookingOnly(getAuthService())) {
+    return onStartChat
+      ? [
+          {
+            type: 'player_chat',
+            label: `Sign in to talk to ${name}`,
+            icon: '💬',
+            color: '#60a5fa',
+            execute: onStartChat,
+          },
+        ]
+      : [];
+  }
 
   // Naming them is the point: it confirms you have the right person before you act, which
   // a bare "Wave" does not when two players overlap.

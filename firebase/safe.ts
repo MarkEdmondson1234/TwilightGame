@@ -88,7 +88,7 @@ export type { SaveConflictInfo };
 const stubSyncManager = {
   initialize: () => {},
   syncNow: async () => {},
-  syncBeforeSignOut: async () => {},
+  syncBeforeSignOut: async () => true,
   getState: (): SyncState => ({
     status: 'offline',
     lastSyncTime: null,

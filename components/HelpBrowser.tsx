@@ -49,6 +49,8 @@ interface HelpBrowserProps {
 // Special "settings" tab identifier
 const SETTINGS_TAB = 'settings';
 const ACCOUNT_TAB = 'account';
+const NOT_SAVED_YET =
+  'Your game has not reached the cloud yet. Check the internet and try again. If you sign out now, someone else playing here could replace it.';
 
 const HelpBrowser: React.FC<HelpBrowserProps> = ({
   onClose,
@@ -82,6 +84,8 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
   const [authState, setAuthState] = useState<AuthState | null>(null);
   const [firebaseReady, setFirebaseReady] = useState<boolean | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(false);
+  /** The last sign-out stopped because the game had not reached the cloud. */
+  const [signOutUnsaved, setSignOutUnsaved] = useState(false);
   const [authError, setAuthError] = useState<string>('');
   const [syncState, setSyncState] = useState<SyncState | null>(null);
   const [syncLoading, setSyncLoading] = useState(false);
@@ -228,8 +232,13 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
     setAuthLoading(true);
     setAuthError('');
     try {
-      await getSyncManager().syncBeforeSignOut();
+      if (!(await getSyncManager().syncBeforeSignOut()) && !signOutUnsaved) {
+        setSignOutUnsaved(true);
+        setAuthError(NOT_SAVED_YET);
+        return;
+      }
       await getAuthService().signOut();
+      setSignOutUnsaved(false);
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : 'Sign out failed';
       setAuthError(message);
@@ -694,7 +703,8 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
 
                       {authState.user.isAnonymous && (
                         <p className="text-sm" style={{ color: colours.textLight }}>
-                          Playing as guest. Sign in to keep your saves safe!
+                          Playing as guest. Sign in to keep your saves safe
+                          {sunholoAuthUrl() ? ' and join in with other players' : ''}!
                         </p>
                       )}
                       {authState.user.isAnonymous && sunholoAuthUrl() && (
@@ -760,7 +770,11 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
                           border: '2px solid #6b3434',
                         }}
                       >
-                        {authLoading ? 'Signing out...' : 'Sign Out'}
+                        {authLoading
+                          ? 'Signing out...'
+                          : signOutUnsaved
+                            ? 'Sign Out Anyway'
+                            : 'Sign Out'}
                       </button>
                     </div>
                   ) : (

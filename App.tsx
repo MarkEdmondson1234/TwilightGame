@@ -98,6 +98,8 @@ import {
   Z_FULL_SCREEN_EFFECT,
   zClass,
 } from './zIndex';
+import { isLookingOnly, SIGN_IN_TO_JOIN } from './firebase/guestAccess';
+import { getAuthService } from './firebase/safe';
 import { iconAssets } from './iconAssets';
 import GameUIControls from './components/GameUIControls';
 import DebugCollisionBoxes from './components/DebugCollisionBoxes';
@@ -662,7 +664,15 @@ const App: React.FC = () => {
     playerName: gameState.getSelectedCharacter()?.name ?? 'Traveller',
   });
 
-  const startComposingChat = useCallback(() => setIsComposingChat(true), []);
+  /** Chat, gifts and cheers need a login; a guest is told so instead. */
+  const joinIn = useCallback(
+    (action: () => void) => {
+      if (isLookingOnly(getAuthService())) showToast(SIGN_IN_TO_JOIN, 'info');
+      else action();
+    },
+    [showToast]
+  );
+  const startComposingChat = useCallback(() => joinIn(() => setIsComposingChat(true)), [joinIn]);
   const stopComposingChat = useCallback(() => setIsComposingChat(false), []);
   const handleSendChat = useCallback(
     (text: string) => {
@@ -2864,7 +2874,7 @@ const App: React.FC = () => {
           a fight of our own the controller already hides it, and being in the
           inventory is no reason to stop following theirs. */}
       {isInWorld && spectatedBattle && (
-        <BattleSpectator battle={spectatedBattle.battle} onCheer={cheer} />
+        <BattleSpectator battle={spectatedBattle.battle} onCheer={() => joinIn(cheer)} />
       )}
 
       {/* Touch controls - hidden when any modal is open or cutscene playing */}

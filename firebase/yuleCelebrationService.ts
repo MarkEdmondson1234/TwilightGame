@@ -13,6 +13,7 @@
 import { doc, setDoc, onSnapshot, arrayUnion, type Unsubscribe } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG } from '../constants';
 import { reportError } from '../utils/errorReporting';
 import { decodeClaims } from '../multiplayer/yuleCelebrationClaims';
@@ -74,6 +75,7 @@ class YuleCelebrationService {
    * server-side, so no read-before-write race.
    */
   async claimGift(year: number, npcId: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.isAvailable()) return false;
 
     try {

@@ -14,9 +14,17 @@
  * Nothing here throws to callers.
  */
 
-import { doc, setDoc, deleteDoc, collection, onSnapshot, type Unsubscribe } from 'firebase/firestore';
+import {
+  doc,
+  setDoc,
+  deleteDoc,
+  collection,
+  onSnapshot,
+  type Unsubscribe,
+} from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG } from '../constants';
 import { reportError } from '../utils/errorReporting';
 import {
@@ -161,6 +169,7 @@ class SharedPlacedItemsService {
 
   /** Publish (or update) one item. */
   async writeItem(item: PlacedItem): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.isAvailable()) return false;
 
     try {
@@ -182,6 +191,7 @@ class SharedPlacedItemsService {
 
   /** Remove one item, whoever put it there. */
   async deleteItem(itemId: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     if (!this.isAvailable()) return false;
 
     try {

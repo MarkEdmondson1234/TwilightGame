@@ -24,6 +24,7 @@ import {
 } from 'firebase/database';
 import { getRealtimeDb } from './realtimeConfig';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { DEBUG } from '../constants';
 import { reportError, reportErrorOnce } from '../utils/errorReporting';
 import { serverNow } from '../multiplayer/serverClock';
@@ -152,6 +153,7 @@ class ChatService {
    * way, so a dropped message is retryable rather than lost.
    */
   async send(text: string, name: string): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     const db = getRealtimeDb();
     const uid = authService.getUserId();
     const mapId = this.roomMapId;

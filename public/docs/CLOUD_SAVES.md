@@ -12,22 +12,33 @@ Cloud Saves automatically backs up your game progress to the internet. This mean
 
 ## Getting Started
 
-### Sign in with Google
+### Signing In
 
-1. Press **F1** → **Settings** → **Account**
-2. Click **Sign in with Google**
-3. Choose your Google account
-4. Done! No password to remember
+1. On the title screen, choose **Account / Multiplayer** (or press **F1** → **Settings** in the game)
+2. Click the sign-in button
+3. Follow the steps on the sign-in page. You come straight back to the game
+
+**Children** sign in with the username and password their grown-up gave them. No email needed.
+**Grown-ups** sign in with their email. Grown-ups join by invitation.
+
+Sharing a tablet? Choose **Sign Out** when you have finished, so the next player gets their own game.
+
+### For Parents and Teachers
+
+Once you have signed in, **Look after your children's logins** appears under Account. There you can make a login for a child, give them a new password, pause a login or delete it.
+
+Please use a nickname rather than a child's full name.
 
 ### Play as Guest
 
-Want to try the game without an account?
+Want to try the game without a login?
 
 1. Click **Play as Guest**
-2. Your progress saves locally in your browser
-3. You can sign in later to keep your save safe
+2. Sign in later on the same device to keep the game you started
 
-**Note:** Guest progress is only saved in your current browser. Sign in to keep your save safe!
+Guests can see other players and everything in the shared world. Chatting, giving gifts and adding things for others to see need a login: until then, what you plant or put down in the village is only on your own device.
+
+If you clear your browser before signing in, a guest's game is lost.
 
 ## Managing Your Saves
 
@@ -47,26 +58,27 @@ Open the game on another device and it loads your newest save, then restarts onc
 
 If you played on both before they could sync, the game asks **"Which game do you want to keep?"** Pick the one you want carefully: the other one is lost.
 
-### Migrating Local Saves
+### Keeping a Guest's Game
 
-If you've been playing as a guest and then sign in:
-
-1. Sign in to your account
-2. You'll see a prompt: "Migrate local save?"
-3. Click **Yes** to copy your guest progress to the cloud
-4. Your progress is now safe!
+If you have been playing as a guest, sign in on the same device. The first time a login is used, your guest game becomes that player's game.
 
 ## Troubleshooting
 
 ### "Not signed in" message
 
-Make sure you've signed in. Check the Account section in Settings.
+Sign in from **Account** in Settings.
 
 ### Save not syncing
 
 - Check your internet connection
 - Click the cloud sync button in Settings to force a sync
 - Wait a moment and try again
+
+### Forgotten your password?
+
+**Children:** ask the grown-up who made your login. They can give you a new password.
+
+**Grown-ups:** choose **Reset my password** on the sign-in page.
 
 ### Playing offline
 
@@ -77,7 +89,7 @@ The game works offline! Your progress saves locally and syncs to the cloud when 
 - **Your data is yours** - We only store your game saves
 - **Secure storage** - Saves are stored in Google Cloud with encryption
 - **No tracking** - We don't track your gameplay or sell your data
-- **Delete anytime** - You can delete your account and all data from Settings
+- **Delete anytime** - A grown-up can delete a child's login, which deletes that child's saved game too
 
 ## What Gets Saved to the Cloud?
 
@@ -105,8 +117,7 @@ Your **Personal Garden** plots are saved in your personal cloud save as normal.
 
 1. **Sign in before playing** to ensure your progress syncs
 2. **Check the cloud icon** in Settings to see your sync status
-3. **Use Google sign-in** for the easiest experience
-4. **Sign in early** so you don't lose guest progress
-5. **NPC memories sync too** — Sign in on a new device and NPCs will still remember your conversations
+3. **Sign in early** so you don't lose guest progress
+4. **NPC memories sync too** — Sign in on a new device and NPCs will still remember your conversations
 
 Enjoy your adventure across all your devices!

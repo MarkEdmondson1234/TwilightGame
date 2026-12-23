@@ -30,6 +30,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { debugLog } from '../utils/debugLog';
 
 /**
@@ -70,6 +71,7 @@ function legacyPaintingDoc(userId: string, paintingId: string): string {
 class PaintingStorageService {
   /** Save a painting image to Firestore. Never throws; the result says why not. */
   async saveImage(paintingId: string, dataUrl: string, name: string): Promise<PaintingSaveResult> {
+    if (isLookingOnly(authService)) return { status: 'signed-out' };
     const userId = this.getUserId();
     if (!userId) return { status: 'signed-out' };
 
@@ -117,6 +119,7 @@ class PaintingStorageService {
    * Delete a painting image from Firestore.
    */
   async deleteImage(paintingId: string): Promise<void> {
+    if (isLookingOnly(authService)) return;
     const userId = this.getUserId();
     if (!userId) return;
 

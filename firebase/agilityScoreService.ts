@@ -10,6 +10,7 @@ import {
 } from 'firebase/firestore';
 import { getFirebaseDb, isFirebaseInitialized } from './config';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import {
   validCartRecord as validRecord,
   type CartRecord,
@@ -45,6 +46,7 @@ export const agilityScoreService = {
     );
   },
   async submit(record: CartRecord): Promise<boolean> {
+    if (isLookingOnly(authService)) return false;
     const uid = authService.getUserId();
     if (!isFirebaseInitialized() || !uid || !validRecord(record)) return false;
     try {

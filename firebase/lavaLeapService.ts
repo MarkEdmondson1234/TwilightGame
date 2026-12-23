@@ -11,6 +11,7 @@ import {
 } from 'firebase/database';
 import { getRealtimeDb } from './realtimeConfig';
 import { authService } from './authService';
+import { isLookingOnly } from './guestAccess';
 import { createStageState, createState, type State } from '../minigames/lava-leap/engine';
 import {
   decodePeer,
@@ -45,6 +46,9 @@ export async function connectLavaLeap(
   const db = getRealtimeDb();
   const uid = authService.getUserId();
   if (!db || !uid || !authService.isAuthenticated()) throw new Error('Sign in to play together.');
+  if (isLookingOnly(authService)) {
+    throw new Error('Sign in to play together. You can still play Solo.');
+  }
   const root = `lavaLeap/${roomKey(map, mode)}`;
   const runRef = ref(db, `${root}/run`);
   let offset = 0;
