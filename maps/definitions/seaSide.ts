@@ -10,6 +10,7 @@ import { Z_PARALLAX_FAR, Z_SPRITE_BACKGROUND, Z_SPRITE_FOREGROUND } from '../../
 import {
   createEugeneNPC,
   createEugeneNightNPC,
+  createMotherSeaNPC,
   createShellaAsleepNPC,
   createShellaNPC,
 } from '../../utils/npcFactories';
@@ -139,6 +140,13 @@ const seaSideLayers: RoomLayer[] = [
       visibilityConditions: { season: 'summer' },
       interactionRadius: 2.5,
     },
+    zIndex: Z_SPRITE_BACKGROUND,
+  },
+
+  // Mother Sea, out on the water. Winter only, when the summer folk have gone.
+  {
+    type: 'npc',
+    npc: createMotherSeaNPC({ x: 7.5, y: 4 }),
     zIndex: Z_SPRITE_BACKGROUND,
   },
 

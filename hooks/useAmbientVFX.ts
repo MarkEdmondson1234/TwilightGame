@@ -10,6 +10,8 @@ import { useEffect, useRef } from 'react';
 import { type Position, TileType } from '../types';
 import { getTileData, getTileCoords } from '../utils/mapUtils';
 import { gameState } from '../GameState';
+import { npcManager } from '../NPCManager';
+import { MOTHER_SEA_NPC_ID } from '../utils/npcs/forest/motherSea';
 
 interface AmbientVFXConfig {
   /** VFX trigger callback */
@@ -33,9 +35,6 @@ const STORM_LIGHTNING_CHANCE = 0.03; // 3% per check
 const WATER_SPARKLE_CHANCE = 0.05; // 5% per check
 const CHERRY_BLOSSOM_CHANCE = 0.02; // 2% per check
 const MOTHER_SEA_MAGIC_CHANCE = 0.08; // 8% per check (more frequent near the mystical spirit)
-
-// Mother Sea's position in the magical lake
-const MOTHER_SEA_POSITION = { x: 15, y: 13 };
 
 // Water tile types to check for proximity
 const WATER_TILES = new Set([
@@ -150,19 +149,22 @@ export function useAmbientVFX(config: AmbientVFXConfig): void {
         }
       }
 
-      // Mother Sea ambient magic (at the magical lake)
+      // Mother Sea ambient magic (at the Sea Side, in the season she is there)
       if (
-        currentMapId === 'magical_lake' &&
+        currentMapId === 'seaSide' &&
         now - lastMotherSeaCheck.current >= MOTHER_SEA_CHECK_INTERVAL
       ) {
         lastMotherSeaCheck.current = now;
 
-        if (Math.random() < MOTHER_SEA_MAGIC_CHANCE) {
+        const motherSea = npcManager
+          .getCurrentMapNPCs()
+          .find((npc) => npc.id === MOTHER_SEA_NPC_ID);
+        if (motherSea && Math.random() < MOTHER_SEA_MAGIC_CHANCE) {
           // Trigger sea_magic ring effect around Mother Sea's position
           // Add slight random offset to feel more organic
           const magicPos = {
-            x: MOTHER_SEA_POSITION.x + (Math.random() - 0.5) * 4,
-            y: MOTHER_SEA_POSITION.y + (Math.random() - 0.5) * 4,
+            x: motherSea.position.x + (Math.random() - 0.5) * 4,
+            y: motherSea.position.y + (Math.random() - 0.5) * 4,
           };
           triggerVFX('sea_magic', magicPos);
         }
