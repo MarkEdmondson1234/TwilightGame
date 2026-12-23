@@ -83,7 +83,9 @@ export class WeatherLayer {
 
     // Main container - must have a high z-index on the stage so weather
     // renders above all game world elements (tiles, sprites, buildings)
-    this.container = new PIXI.Container();
+    // Its own render group: particles appear and vanish nearly every frame, and
+    // each one otherwise makes Pixi rebuild the draw list of the whole scene.
+    this.container = new PIXI.Container({ isRenderGroup: true });
     this.container.sortableChildren = true;
     this.container.zIndex = Z_WEATHER_PARTICLES;
 

@@ -179,6 +179,9 @@ export class TileLayer extends PixiLayer {
 
   constructor() {
     super(0, true); // Z-index 0: Base tile layer
+    // Its own render group: scrolling moves it as one piece, and somebody changing
+    // depth on the stage does not rebuild the draw list of ~1,600 ground objects.
+    this.container.isRenderGroup = true;
     this.mineWalls = new MineWalls(this.container);
     this.lavaSea = new LavaSea(this.container);
   }

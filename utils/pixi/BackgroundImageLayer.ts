@@ -29,7 +29,7 @@ import {
   type LayerCondition,
   type TimeLayerCondition,
 } from '../../types';
-import { matchesTimeCondition } from '../timeLayerCondition';
+import { getRoomLayerUrls, matchesTimeCondition } from '../timeLayerCondition';
 import { Z_PARALLAX_FAR, Z_PLAYER } from '../../zIndex';
 import { npcManager } from '../../NPCManager';
 import { gameState } from '../../GameState';
@@ -99,6 +99,9 @@ export class BackgroundImageLayer {
   // Time-conditioned sprites (day/sunset/night and seasonal backgrounds) tracked for periodic
   // re-check - the same poll also catches a season rolling over while the player is in the room
   private timeLayerEntries: Array<{ sprite: PIXI.Sprite; condition: TimeLayerCondition }> = [];
+  // Paintings for another hour or season: not downloaded until the clock reaches them
+  private laterTimeLayers: Array<{ layer: ImageRoomLayer; map: MapDefinition }> = [];
+  private changingTimeLayers = false;
   // Interval polling the game clock to toggle timeLayerEntries visibility, cleared in dispose()
   private timeCheckIntervalId: ReturnType<typeof setInterval> | null = null;
   // Unsubscribe functions for this instance's EventBus listeners, released in dispose()
@@ -168,7 +171,7 @@ export class BackgroundImageLayer {
     // Periodically re-check day/night layer visibility against the game clock.
     // Nothing emits a regular "clock ticked" event, so this owns its own poll.
     this.timeCheckIntervalId = setInterval(
-      () => this.updateTimeLayers(),
+      () => void this.updateTimeLayers(),
       TIMING.TIME_LAYER_CHECK_MS
     );
   }
@@ -390,8 +393,19 @@ export class BackgroundImageLayer {
       return;
     }
 
+    // Ask for every painting at once; the loop below then places them in order.
+    for (const url of getRoomLayerUrls(map)) textureManager.requestTexture(url);
+
     for (const layer of layers) {
       if (generation !== this.loadGeneration) return;
+      if (
+        layer.type === 'image' &&
+        layer.condition?.type === 'time' &&
+        !this.checkLayerCondition(layer.condition)
+      ) {
+        this.laterTimeLayers.push({ layer, map });
+        continue;
+      }
       const isCobwebLayer = layer.condition?.type === 'cobweb';
       const isMessPileLayer = layer.condition?.type === 'mess_pile';
       const isBoulderLayer = layer.condition?.type === 'boulder';
@@ -447,24 +461,7 @@ export class BackgroundImageLayer {
             });
           }
 
-          // Time layers (e.g. day/night backgrounds): set initial visibility and
-          // register for periodic re-check against the game clock
-          if (isTimeLayer && layer.condition?.type === 'time') {
-            layerSprite.sprite.visible = this.checkLayerCondition(layer.condition);
-            this.timeLayerEntries.push({
-              sprite: layerSprite.sprite,
-              condition: layer.condition,
-            });
-          }
-
-          // Categorize by z-index for reference (background vs foreground)
-          if (layer.zIndex < Z_PLAYER) {
-            this.backgroundSprites.push(layerSprite);
-          } else {
-            this.foregroundSprites.push(layerSprite);
-          }
-          this.stageRef.addChild(layerSprite.sprite);
-          this.foregroundSpritesOnStage.push(layerSprite.sprite);
+          this.addLayerSprite(layer, layerSprite);
         }
       } else if (layer.type === 'npc') {
         // NPC layer - extract NPC with zIndexOverride set from layer's zIndex
@@ -477,12 +474,53 @@ export class BackgroundImageLayer {
     }
   }
 
+  /** Put a finished layer on the stage, and register it with the clock if it follows the time. */
+  private addLayerSprite(layer: ImageRoomLayer, layerSprite: LayerSprite): void {
+    if (layer.condition?.type === 'time') {
+      layerSprite.sprite.visible = this.checkLayerCondition(layer.condition);
+      this.timeLayerEntries.push({ sprite: layerSprite.sprite, condition: layer.condition });
+    }
+    // Categorize by z-index for reference (background vs foreground)
+    if (layer.zIndex < Z_PLAYER) this.backgroundSprites.push(layerSprite);
+    else this.foregroundSprites.push(layerSprite);
+    this.stageRef?.addChild(layerSprite.sprite);
+    this.foregroundSpritesOnStage.push(layerSprite.sprite);
+  }
+
   /**
    * Re-check the game clock and toggle visibility of any time-conditioned layers
    * (e.g. day/sunset/night backgrounds). Called on a periodic interval since nothing
    * emits a regular "clock ticked" event.
+   *
+   * A painting whose hour has come is downloaded first; the old one stays up
+   * until it is here, so sunset never begins with an empty sky.
    */
-  private updateTimeLayers(): void {
+  private async updateTimeLayers(): Promise<void> {
+    if (this.changingTimeLayers) return;
+    const due = this.laterTimeLayers.filter(({ layer }) => this.checkLayerCondition(layer.condition));
+    if (due.length > 0) {
+      const generation = this.loadGeneration;
+      this.changingTimeLayers = true;
+      const arrived = await Promise.all(
+        due.map(async (entry) => ({
+          entry,
+          layerSprite: await this.createImageLayerSprite(entry.layer, entry.map),
+        }))
+      ).finally(() => {
+        this.changingTimeLayers = false;
+      });
+      if (generation !== this.loadGeneration) {
+        arrived.forEach(({ layerSprite }) => layerSprite?.sprite.destroy());
+        return;
+      }
+      for (const { entry, layerSprite } of arrived) {
+        if (!layerSprite) continue;
+        this.addLayerSprite(entry.layer, layerSprite);
+        this.laterTimeLayers = this.laterTimeLayers.filter((later) => later !== entry);
+      }
+      // A failed download keeps the old painting up and is tried again at the next check.
+      if (arrived.some(({ layerSprite }) => !layerSprite)) return;
+    }
     if (this.timeLayerEntries.length === 0) return;
     const { hour, season } = TimeManager.getCurrentTime();
     const phase = TimeManager.getFixedDayPhase(hour);
@@ -717,6 +755,7 @@ export class BackgroundImageLayer {
     this.wallpaperLayerEntries = [];
     // Clear time-conditioned sprite tracking (the interval itself keeps running)
     this.timeLayerEntries = [];
+    this.laterTimeLayers = [];
 
     this.currentMapId = null;
   }
