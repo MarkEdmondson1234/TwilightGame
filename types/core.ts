@@ -180,6 +180,7 @@ export enum TileType {
   ORE_COPPER,
   ORE_IRON,
   ORE_GOLD,
+  MINE_LIFT, // Rides between every fifth level (maps/mine/lift.ts)
 }
 
 export interface Position {

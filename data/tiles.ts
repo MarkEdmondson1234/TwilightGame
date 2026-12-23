@@ -235,6 +235,14 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     collisionType: CollisionType.SOLID,
     image: [tileAssets.cracked_wall],
   },
+  [TileType.MINE_LIFT]: {
+    name: 'Mine Lift',
+    color: 'bg-palette-gray',
+    collisionType: CollisionType.SOLID,
+    baseType: TileType.MINE_FLOOR,
+    baseVisible: true,
+    image: [], // Uses multi-tile sprite from SPRITE_METADATA
+  },
   [TileType.ORE_COAL]: {
     name: 'Coal Rock',
     color: 'bg-palette-gray',

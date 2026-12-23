@@ -353,6 +353,8 @@ export const MINING = {
   REACH: 1.25,
   /** Tiles to search around a point for the anchor of the rock drawn there (giant crystal: 8). */
   LARGEST_ROCK: 8,
+  /** How near the lift you must stand to use it, in tiles. Less than from where you arrive. */
+  LIFT_REACH: 1.3,
 } as const;
 
 /**

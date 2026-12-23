@@ -3,6 +3,7 @@
  * Handles touch input for mobile devices
  */
 
+import { openLiftNearby } from '../utils/mineLift';
 import { mineNearby } from '../utils/mineNearby';
 import { type MutableRefObject, useCallback } from 'react';
 import { type Position } from '../types';
@@ -98,6 +99,8 @@ export function useTouchControls(config: TouchControlsConfig) {
       const currentTool = selectedItem?.id || 'hand'; // Use selected item or default to 'hand'
 
       debugLog('Touch Action', `Using tool: ${currentTool} (selected slot: ${selectedItemSlot})`);
+
+      if (openLiftNearby(playerPosRef.current, currentMapId)) return;
 
       // A rock within reach of the pickaxe. Null when there is a door or somebody to talk to.
       const swing = mineNearby(playerPosRef.current, currentMapId);

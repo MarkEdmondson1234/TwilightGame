@@ -12,6 +12,8 @@ import type { EventChainProgress } from './eventChainTypes';
 import { eventBus, GameEvent } from './EventBus';
 
 const EVENT_CHAINS_KEY = 'twilight_event_chains';
+/** Deepest lift stop reached in the mines. */
+export const MINE_LIFT_KEY = 'twilight_mine_lift';
 export const PROGRESS_KEYS: readonly string[] = [
   EVENT_CHAINS_KEY,
   'twilight_fruit_trees',
@@ -23,6 +25,7 @@ export const PROGRESS_KEYS: readonly string[] = [
   'wizard_trials_mordecai_revealed',
   'mfp_declined_final',
   'twilight_mine_day',
+  MINE_LIFT_KEY,
 ];
 export const PROGRESS_PREFIXES: readonly string[] = ['twilight_minigame_'];
 
@@ -124,9 +127,12 @@ function readBundle(key: string): ProgressBundle | undefined {
   }
 }
 
-/** Everything from both; the cloud wins a clash, except that the further-on quest wins. */
+/** Everything from both; the cloud wins a clash, except that the further-on quest and the deeper lift win. */
 export function joinProgress(local: ProgressBundle, cloud: ProgressBundle): ProgressBundle {
   const joined = { ...local, ...cloud };
+  if (local[MINE_LIFT_KEY] && Number(local[MINE_LIFT_KEY]) > Number(joined[MINE_LIFT_KEY])) {
+    joined[MINE_LIFT_KEY] = local[MINE_LIFT_KEY];
+  }
   if (local[EVENT_CHAINS_KEY] && cloud[EVENT_CHAINS_KEY]) {
     try {
       const chains = JSON.parse(cloud[EVENT_CHAINS_KEY]) as Record<string, EventChainProgress>;

@@ -137,6 +137,9 @@ export enum GameEvent {
   /** A tile of the current map was changed during play (rock mined, passage opened) */
   MAP_TILE_CHANGED = 'map:tile_changed',
 
+  /** The player wants to ride the mine lift */
+  MINE_LIFT_OPENED = 'mine:lift_opened',
+
   // Fruit tree events
   FRUIT_TREE_CHANGED = 'fruitTree:changed',
 
@@ -198,6 +201,7 @@ export interface EventPayloads {
     mapId: string;
   };
   [GameEvent.MAP_TILE_CHANGED]: { mapId: string; x: number; y: number };
+  [GameEvent.MINE_LIFT_OPENED]: Record<string, never>;
   [GameEvent.NPC_DESPAWNED]: {
     npcId: string;
     mapId: string;

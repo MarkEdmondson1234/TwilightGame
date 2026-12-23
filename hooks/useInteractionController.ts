@@ -662,6 +662,7 @@ export function useInteractionController(
       // Mining is the same: its provider measures the player's reach to the rock itself.
       const OWN_REACH_TYPES = new Set([
         'mine_rock',
+        'use_mine_lift',
         'prune_tree',
         'mulch_tree',
         'harvest_fruit_tree',

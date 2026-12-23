@@ -26,7 +26,8 @@ export type UIOverlayName =
   | 'photoAlbum'
   | 'basketModal'
   | 'harvestFeastModal'
-  | 'furnitureCatalogueUI';
+  | 'furnitureCatalogueUI'
+  | 'mineLift';
 
 /**
  * Context data associated with specific UI overlays.
@@ -76,6 +77,7 @@ export interface UIState {
   miniGameConfirm: boolean;
   photoAlbum: boolean;
   furnitureCatalogueUI: boolean;
+  mineLift: boolean;
   // Context data
   context: UIContext;
 }
@@ -152,6 +154,7 @@ const initialState: UIState = {
   miniGameConfirm: false,
   photoAlbum: false,
   furnitureCatalogueUI: false,
+  mineLift: false,
   context: { ...initialContext },
 };
 
@@ -338,6 +341,7 @@ export function useUIState() {
       state.glamourModal ||
       state.photoAlbum ||
       state.furnitureCatalogueUI ||
+      state.mineLift ||
       state.basketModal ||
       state.harvestFeastModal ||
       state.journal ||

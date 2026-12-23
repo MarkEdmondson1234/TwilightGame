@@ -27,6 +27,7 @@ import { farmingProvider } from './providers/farming';
 import { npcGardenProvider } from './providers/npcGarden';
 import { forageProvider } from './providers/forage';
 import { miningProvider } from './providers/mining';
+import { mineLiftProvider } from './providers/mineLift';
 import { deskProvider } from './providers/desk';
 import { decorationPlacementProvider } from './providers/decorationPlacement';
 import { mapLocationProvider } from './providers/mapLocation';
@@ -63,6 +64,7 @@ export const INTERACTION_PROVIDERS: InteractionProvider[] = [
   npcGardenProvider,
   forageProvider,
   miningProvider,
+  mineLiftProvider,
 
   // Placement and furnishing.
   deskProvider,

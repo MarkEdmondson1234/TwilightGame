@@ -10,6 +10,10 @@ The mine entrance is at the top of the village. Every level is a maze, and the m
 
 You do not need to hold the pickaxe. As long as you own one, you will use your best.
 
+## The lift
+
+There is a **lift** by the way in on level 1 and on every fifth level. Walk to level 5, 10, 15 and so on, and the lift will take you straight back there next time. Stand next to it and click it, tap it, or press **E**.
+
 ## What you can find
 
 | Rock | Gives you | Pickaxe needed |
