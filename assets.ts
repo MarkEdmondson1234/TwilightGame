@@ -632,10 +632,14 @@ export const npcAssets = {
   goblin_walk2: '/TwilightGame/assets-optimized/npcs/mine/goblin_walk2.png',
   goblin_portrait: '/TwilightGame/assets/npcs/mine/goblin01.gif',
   // Small mine creatures (PLACEHOLDERS until drawn: scripts/build-mine-art.mjs)
-  grumblestone_idle: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_idle.png',
-  grumblestone_blink: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_blink.png',
-  grumblestone_walk1: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_walk1.png',
-  grumblestone_walk2: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_walk2.png',
+  // 1 stands; 2-4 step with one foot, 5-7 with the other
+  grumblestone_1: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_1.png',
+  grumblestone_2: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_2.png',
+  grumblestone_3: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_3.png',
+  grumblestone_4: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_4.png',
+  grumblestone_5: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_5.png',
+  grumblestone_6: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_6.png',
+  grumblestone_7: '/TwilightGame/assets-optimized/npcs/mine_creatures/grumblestone_7.png',
   shardling_idle: '/TwilightGame/assets-optimized/npcs/mine_creatures/shardling_idle.png',
   shardling_blink: '/TwilightGame/assets-optimized/npcs/mine_creatures/shardling_blink.png',
   shardling_walk1: '/TwilightGame/assets-optimized/npcs/mine_creatures/shardling_walk1.png',
