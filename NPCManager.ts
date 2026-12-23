@@ -548,7 +548,11 @@ class NPCManagerClass {
 
       const npcState = this.npcStates.get(npc.id);
       if (currentState.idleSprites && this.isStandingStill(npc)) {
-        spriteArray = currentState.idleSprites;
+        // Turns round to talk, whichever way it was facing
+        spriteArray =
+          (npc.direction === Direction.Up && !npcState?.isInDialogue
+            ? currentState.idleUpSprites
+            : undefined) ?? currentState.idleSprites;
       }
 
       // Apply per-state scale override (e.g., smaller during walk animation)

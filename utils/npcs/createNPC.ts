@@ -42,6 +42,8 @@ export interface StateConfig {
   sprites: string[];
   /** Shown instead while standing still: a wanderer's pauses, or talking (optional) */
   idleSprites?: string[];
+  /** The same, seen from behind: paused while facing up (optional) */
+  idleUpSprites?: string[];
   /** Animation speed in ms (default: TIMING.NPC_FRAME_MS = 280) */
   animationSpeed?: number;
   /** How long to stay in this state in ms (optional) */
@@ -159,6 +161,7 @@ function createAnimatedStates(
       nextState: config.nextState,
       transitionsTo: config.transitionsTo,
       idleSprites: config.idleSprites,
+      idleUpSprites: config.idleUpSprites,
       directionalSprites: config.directionalSprites,
       proximityTrigger: config.proximityTrigger,
       scale: config.scale,

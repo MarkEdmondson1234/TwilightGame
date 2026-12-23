@@ -8,6 +8,7 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { npcManager } from '../NPCManager';
 import { npcAssets } from '../assets';
 import { Direction, type NPC } from '../types';
+import { mirrorsVerticalStep } from '../utils/npcs/mirrorStep';
 import { createVillageChildNPC } from '../utils/npcs/village/villageChild';
 
 const skipping: string[] = [npcAssets.mary_skip_1, npcAssets.mary_skip_2, npcAssets.mary_skip_3];
@@ -40,11 +41,29 @@ it('skips left and right, and her drawings face left', () => {
   expect(mary.reverseFlip).toBe(true);
 });
 
-it('stands still when she stops, talks, or walks up and down', () => {
+it('stands still when she stops, talks, or walks down', () => {
   expect(draw(Direction.Left, true)).toBe(npcAssets.little_girl);
-  expect(draw(Direction.Up, false)).toBe(npcAssets.little_girl);
+  expect(draw(Direction.Down, false)).toBe(npcAssets.little_girl);
   npcManager.setNPCDialogueState('child', true);
   expect(draw(Direction.Left, false)).toBe(npcAssets.little_girl);
+});
+
+it('is seen from behind going up, but turns round to talk', () => {
+  expect([npcAssets.mary_up_1, npcAssets.mary_up_2, npcAssets.mary_up_stand]).toContain(
+    draw(Direction.Up, false)
+  );
+  expect(draw(Direction.Up, true)).toBe(npcAssets.mary_up_stand);
+  npcManager.setNPCDialogueState('child', true);
+  expect(draw(Direction.Up, true)).toBe(npcAssets.little_girl);
+});
+
+it('is not mirrored step by step, having a drawing for each foot', () => {
+  mary.direction = Direction.Up;
+  mary.animatedStates!.currentFrame = 1;
+  expect(mirrorsVerticalStep(mary)).toBe(false);
+  // One back view used twice is how a character with a single drawing walks
+  mary.animatedStates!.states.walking.directionalSprites!.up = ['/back.png', '/back.png'];
+  expect(mirrorsVerticalStep(mary)).toBe(true);
 });
 
 it('keeps setting off again, turn after turn', () => {

@@ -1,3 +1,4 @@
+import { mirrorsVerticalStep } from '../utils/npcs/mirrorStep';
 import React from 'react';
 import { type Position, Direction } from '../types';
 import { TILE_SIZE, PLAYER_SIZE } from '../constants';
@@ -77,13 +78,9 @@ const NPCRenderer: React.FC<NPCRendererProps> = ({
           }
         }
 
-        // Check for up/down directional sprite animation (flip on odd frames)
-        if (
-          (npc.direction === Direction.Up || npc.direction === Direction.Down) &&
-          npc.animatedStates?.states[npc.animatedStates.currentState]?.directionalSprites
-        ) {
-          const currentFrame = npc.animatedStates.currentFrame;
-          shouldFlip = currentFrame % 2 === 1;
+        // Walking up or down
+        if (npc.direction === Direction.Up || npc.direction === Direction.Down) {
+          shouldFlip = mirrorsVerticalStep(npc) ?? shouldFlip;
         }
 
         // Z-index for DOM rendering

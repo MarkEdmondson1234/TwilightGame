@@ -28,6 +28,7 @@ import { getPresenceService } from '../../firebase/safe';
 import { PixiLayer } from './PixiLayer';
 import { Z_DEPTH_SORTED_BASE } from '../../zIndex';
 import { TimeManager, TimeOfDay } from '../TimeManager';
+import { mirrorsVerticalStep } from '../npcs/mirrorStep';
 import { getCachedPerformanceSettings } from '../performanceTier';
 
 /** How far above an NPC their speech bubble floats, in tiles. */
@@ -242,14 +243,9 @@ export class NPCLayer extends PixiLayer {
         }
       }
 
-      // Check for up/down directional sprite animation (flip on odd frames)
-      if (
-        (npc.direction === Direction.Up || npc.direction === Direction.Down) &&
-        npc.animatedStates?.states[npc.animatedStates.currentState]?.directionalSprites
-      ) {
-        const currentFrame = npc.animatedStates.currentFrame;
-        // Flip on odd frames to create 2-frame walking animation
-        shouldFlip = currentFrame % 2 === 1;
+      // Walking up or down
+      if (npc.direction === Direction.Up || npc.direction === Direction.Down) {
+        shouldFlip = mirrorsVerticalStep(npc) ?? shouldFlip;
       }
 
       // Apply horizontal flip
