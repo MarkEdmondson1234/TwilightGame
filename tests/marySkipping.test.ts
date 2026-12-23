@@ -42,10 +42,10 @@ it('skips left and right, and her drawings face left', () => {
 });
 
 it('stands still when she stops or talks', () => {
-  expect(draw(Direction.Left, true)).toBe(npcAssets.little_girl);
-  expect(draw(Direction.Down, true)).toBe(npcAssets.little_girl);
+  expect(draw(Direction.Left, true)).toBe(npcAssets.mary_stand);
+  expect(draw(Direction.Down, true)).toBe(npcAssets.mary_stand);
   npcManager.setNPCDialogueState('child', true);
-  expect(draw(Direction.Left, false)).toBe(npcAssets.little_girl);
+  expect(draw(Direction.Left, false)).toBe(npcAssets.mary_stand);
 });
 
 it('is seen from behind going up, but turns round to talk', () => {
@@ -54,7 +54,7 @@ it('is seen from behind going up, but turns round to talk', () => {
   );
   expect(draw(Direction.Up, true)).toBe(npcAssets.mary_up_stand);
   npcManager.setNPCDialogueState('child', true);
-  expect(draw(Direction.Up, true)).toBe(npcAssets.little_girl);
+  expect(draw(Direction.Up, true)).toBe(npcAssets.mary_stand);
 });
 
 it('skips towards us going down', () => {

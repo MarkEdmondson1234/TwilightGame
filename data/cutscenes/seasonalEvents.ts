@@ -26,7 +26,7 @@ import {
 
 // NPC sprite paths (reused from seasonChange.ts for consistency)
 const sprites = {
-  child: '/TwilightGame/assets/npcs/little_girl.png',
+  child: '/TwilightGame/assets/npcs/mary/mary_stand.png',
   oldWoman: '/TwilightGame/assets-optimized/npcs/old_woman_knitting_01.png',
   fox: '/TwilightGame/assets/npcs/shop_keeper_fox_01.png',
   elder: '/TwilightGame/assets/npcs/elderly_01.png',
