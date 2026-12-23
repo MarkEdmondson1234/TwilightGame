@@ -11,47 +11,66 @@ import { createWanderingNPC } from '../createNPC';
 
 export type CreatureKind = 'grumblestone' | 'toadgrump' | 'shardling';
 
+/** Legs go this much faster (as a share of the usual time) when chasing. */
+const CHASING_STEP = 0.57;
+
 interface CreatureLook {
   name: string;
-  frames: { idle: string; blink: string; walk1: string; walk2: string };
+  /** The first one is also the portrait. */
+  standing: string[];
+  walk: string[];
+  /** Time for one whole walk, so a longer drawn cycle is not a slower one. */
+  walkCycleMs: number;
   scale: number;
   pursuitSpeed: number;
   mood: string;
 }
 
+/** A creature that blinks now and then, and walks by lifting one foot at a time. */
+const twoStep = (idle: string, blink: string, walk1: string, walk2: string) => ({
+  standing: [idle, idle, idle, blink],
+  walk: [walk1, walk2],
+  walkCycleMs: 600,
+});
+
 export const CREATURES: Record<CreatureKind, CreatureLook> = {
   grumblestone: {
     name: 'Grumblestone',
-    frames: {
-      idle: npcAssets.grumblestone_idle,
-      blink: npcAssets.grumblestone_blink,
-      walk1: npcAssets.grumblestone_walk1,
-      walk2: npcAssets.grumblestone_walk2,
-    },
-    scale: 1.7,
+    standing: [npcAssets.grumblestone_1],
+    walk: [
+      npcAssets.grumblestone_1,
+      npcAssets.grumblestone_2,
+      npcAssets.grumblestone_3,
+      npcAssets.grumblestone_4,
+      npcAssets.grumblestone_5,
+      npcAssets.grumblestone_6,
+      npcAssets.grumblestone_7,
+    ],
+    walkCycleMs: 1050,
+    scale: 2.2, // The drawing has room round it; its body is half the picture's width
     pursuitSpeed: 0.9,
     mood: '*The boulder opens one eye. It looks as if it was having a very nice nap.*',
   },
   toadgrump: {
     name: 'Toadgrump',
-    frames: {
-      idle: npcAssets.toadgrump_idle,
-      blink: npcAssets.toadgrump_blink,
-      walk1: npcAssets.toadgrump_walk1,
-      walk2: npcAssets.toadgrump_walk2,
-    },
+    ...twoStep(
+      npcAssets.toadgrump_idle,
+      npcAssets.toadgrump_blink,
+      npcAssets.toadgrump_walk1,
+      npcAssets.toadgrump_walk2
+    ),
     scale: 1.6,
     pursuitSpeed: 1.1,
     mood: '*The toadstool scowls up at you and puffs out a small, cross cloud of spores.*',
   },
   shardling: {
     name: 'Shardling',
-    frames: {
-      idle: npcAssets.shardling_idle,
-      blink: npcAssets.shardling_blink,
-      walk1: npcAssets.shardling_walk1,
-      walk2: npcAssets.shardling_walk2,
-    },
+    ...twoStep(
+      npcAssets.shardling_idle,
+      npcAssets.shardling_blink,
+      npcAssets.shardling_walk1,
+      npcAssets.shardling_walk2
+    ),
     scale: 1.7,
     pursuitSpeed: 1.4,
     mood: '*The crystal tinkles crossly and shuffles its feet.*',
@@ -59,15 +78,15 @@ export const CREATURES: Record<CreatureKind, CreatureLook> = {
 };
 
 export function createMineCreature(kind: CreatureKind, id: string, position: Position): NPC {
-  const { name, frames, scale, pursuitSpeed, mood } = CREATURES[kind];
-  const walk = [frames.walk1, frames.walk2];
+  const { name, standing, walk, walkCycleMs, scale, pursuitSpeed, mood } = CREATURES[kind];
+  const stepMs = walkCycleMs / walk.length;
   return createWanderingNPC({
     id,
     name,
     position,
     direction: Direction.Down,
-    sprite: frames.idle,
-    portraitSprite: frames.idle,
+    sprite: standing[0],
+    portraitSprite: standing[0],
     scale,
     interactionRadius: 1.2,
     noFlip: true,
@@ -82,13 +101,13 @@ export function createMineCreature(kind: CreatureKind, id: string, position: Pos
     },
     states: {
       standing: {
-        sprites: [frames.idle, frames.idle, frames.idle, frames.blink],
+        sprites: standing,
         animationSpeed: 450,
         duration: 5000,
         nextState: 'roaming',
       },
-      roaming: { sprites: walk, animationSpeed: 300, duration: 3000, nextState: 'standing' },
-      pursuing: { sprites: walk, animationSpeed: 170 },
+      roaming: { sprites: walk, animationSpeed: stepMs, duration: 3000, nextState: 'standing' },
+      pursuing: { sprites: walk, animationSpeed: stepMs * CHASING_STEP },
     },
     dialogue: [{ id: 'greeting', text: mood }],
     friendshipConfig: { canBefriend: false, startingPoints: 0 },

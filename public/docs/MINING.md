@@ -47,7 +47,7 @@ Ask Nigel, *"Can you make my pickaxe better?"*
 
 Small, grumpy creatures wander the tunnels. They only chase you if they can see you, so you can slip away round a corner.
 
-- **Grumblestone** looks like a boulder and mostly hides behind being one
+- **Grumblestone** is a mossy boulder with one glowing eye, and mostly hides behind being one
 - **Toadgrump** charges first and thinks later
 - **Shardling** is a crystal that hates standing still
 

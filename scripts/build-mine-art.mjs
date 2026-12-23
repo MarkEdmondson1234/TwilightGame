@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * PLACEHOLDER ART for the mines: ore rocks, minerals, pickaxes, small creatures.
+ * PLACEHOLDER ART for the mines: ore rocks, minerals, pickaxes, small creatures
+ * (the Grumblestone has been drawn and is no longer made here).
  *
  * Nobody has drawn these yet, so they are composited from the game's own
  * hand-drawn rock, crystal, toadstool and cave-wall art, with ore, faces and
@@ -289,7 +290,6 @@ const feet = (l, r, fill) =>
     .join('');
 
 const CREATURES = {
-  grumblestone: { file: 'tiles/rock_1.png', opts: { ...GREY_ROCK, height: 400 }, face: [262, 318, 0.95], feet: '#6d6872', feetY: 478 },
   shardling: { file: 'tiles/mine_crystal.png', opts: { tint: '#7fc4d8', modulate: { brightness: 1.15 } }, face: [262, 372, 0.92], feet: '#7e95a0', feetY: 478 },
   toadgrump: { file: 'tiles/mushrooms.png', opts: {}, face: [205, 262, 0.95], feet: '#e8d9bd', feetY: 446 },
 };
