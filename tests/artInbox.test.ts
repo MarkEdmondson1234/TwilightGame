@@ -94,6 +94,9 @@ describe('art inbox', () => {
     expect(await raw('/TwilightGame/..%2fsecret.txt')).toBe(404);
     expect(await raw('/thumb/..%2f..%2fsecret.txt')).toBe(404);
     expect(await raw('/game-thumb/npcs/..%2f..%2fsecret.txt')).toBe(404);
+    expect(await raw('/original/..%2f..%2fsecret.txt')).toBe(404);
+    expect(await raw('/original/notes.json')).toBe(404);
+    expect(await raw('/game-original/npcs/..%2f..%2fsecret.txt')).toBe(404);
   });
 
   it('refuses other websites', async () => {
@@ -106,6 +109,16 @@ describe('art inbox', () => {
     const folders = await (await fetch(`${base}/api/game-art`)).json();
     expect(folders).toEqual([{ name: 'npcs', files: ['npcs/owl.png'] }]);
     expect(await raw('/game-thumb/npcs/owl.png')).toBe(200);
+  });
+
+  it('gives back originals untouched, so they can be sent on for changes', async () => {
+    const bytes = async (path: string) =>
+      Buffer.from(await (await fetch(`${base}${path}`)).arrayBuffer());
+    const original = await picture(77, 0.5, 1500);
+    await send('big one.png', original);
+    expect((await bytes('/original/big%20one.png')).equals(original)).toBe(true);
+    const owl = readFileSync(join(dir, 'game', 'npcs', 'owl.png'));
+    expect((await bytes('/game-original/npcs/owl.png')).equals(owl)).toBe(true);
   });
 
   it('serves the preview, without its service worker', async () => {

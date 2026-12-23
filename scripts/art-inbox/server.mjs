@@ -93,6 +93,20 @@ export function createArtServer({ inboxDir, previewDir, gameArtDir }) {
       .pipe(res);
   }
 
+  /** The untouched file, for looking at closely or sending to the artist. */
+  function sendOriginal(req, res, file) {
+    res.writeHead(200, {
+      'Content-Type': TYPES[extname(file).toLowerCase()],
+      'Content-Length': statSync(file).size,
+      'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff',
+    });
+    if (req.method === 'HEAD') return res.end();
+    createReadStream(file)
+      .on('error', () => res.destroy())
+      .pipe(res);
+  }
+
   async function sendThumb(res, file, size) {
     const thumb = await sharp(file)
       .resize(size, size, { fit: 'inside', withoutEnlargement: true })
@@ -138,18 +152,20 @@ export function createArtServer({ inboxDir, previewDir, gameArtDir }) {
       return res.end(page);
     }
     if (path === '/api/art') return json(res, 200, { art: store.list(), preview: previewInfo() });
-    if (path.startsWith('/thumb/')) {
-      const file = path.slice('/thumb/'.length);
-      if (!store.has(file)) throw new HttpError(404, 'Not found');
-      return sendThumb(res, join(store.dir, file), 320);
+    const sent = path.match(/^\/(thumb|original)\/(.+)$/);
+    if (sent) {
+      if (!store.has(sent[2])) throw new HttpError(404, 'Not found');
+      const file = join(store.dir, sent[2]);
+      return sent[1] === 'thumb' ? sendThumb(res, file, 320) : sendOriginal(req, res, file);
     }
     if (path === '/api/game-art') return json(res, 200, listGameArt(gameArtDir));
-    if (path.startsWith('/game-thumb/')) {
-      const file = path.slice('/game-thumb/'.length);
-      if (!listGameArt(gameArtDir).some((folder) => folder.files.includes(file))) {
+    const inGame = path.match(/^\/game-(thumb|original)\/(.+)$/);
+    if (inGame) {
+      if (!listGameArt(gameArtDir).some((folder) => folder.files.includes(inGame[2]))) {
         throw new HttpError(404, 'Not found');
       }
-      return sendThumb(res, join(gameArtDir, file), 144);
+      const file = join(gameArtDir, inGame[2]);
+      return inGame[1] === 'thumb' ? sendThumb(res, file, 288) : sendOriginal(req, res, file);
     }
     if (path === PREVIEW.slice(0, -1)) return res.writeHead(302, { Location: PREVIEW }).end();
     if (path.startsWith(PREVIEW)) return sendPreview(req, res, path.slice(PREVIEW.length));
