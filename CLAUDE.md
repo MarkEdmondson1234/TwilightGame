@@ -672,6 +672,11 @@ Three things that are easy to get wrong here:
    *instead of* a tile's default image, never both. Guarded by `tests/downloadAhead.test.ts` and
    `tests/mapTextureBudget.test.ts`.
 
+7. **A built game downloads WebP copies of its textures.** `scripts/webp-textures.mjs` (a Vite
+   plugin) writes a lossless `x.png.webp` beside every optimised PNG in the build output, never in
+   the repo; keep using the `.png` URL in code. Anything that fetches a texture early must ask for
+   `textureFileUrl()`, or the player downloads it twice.
+
 **Device policy** lives in `utils/performanceTier.ts` and keys on `isMobile`,
 **not** on `tier`. A modern iPhone lands on HIGH (6+ cores, and Safari does not
 expose `navigator.deviceMemory` so it defaults to 4) — correct for render
