@@ -28,27 +28,34 @@ import { PICKAXE_UPGRADES } from '../utils/npcs/mine/nigelPickaxes';
 const DEPTHS = [1, 2, 3, 4, 5, 6, 8, 10, 15];
 const SEEDS = Array.from({ length: 25 }, (_, i) => (i + 1) * 7919);
 
+/** Built once: every test below only reads them. */
+const CAVES = DEPTHS.flatMap((depth) =>
+  SEEDS.map((seed) => ({
+    cave: generateRandomCave(seed, depth),
+    label: `seed ${seed}, depth ${depth}`,
+  }))
+);
+
 function everyCave(check: (cave: MapDefinition, label: string, problems: string[]) => void) {
   const problems: string[] = [];
-  for (const depth of DEPTHS) {
-    for (const seed of SEEDS) {
-      check(generateRandomCave(seed, depth), `seed ${seed}, depth ${depth}`, problems);
-    }
-  }
+  for (const { cave, label } of CAVES) check(cave, label, problems);
   expect(problems).toEqual([]);
 }
 
 /** Whether somebody who can reach `steps` tiles can get their pickaxe to a rock. */
 function reachable(cave: MapDefinition, steps: Int16Array, x: number, y: number) {
   const box = solidBoxOf(cave.grid[y][x], x, y)!;
-  return steps.some((distance, index) => {
-    if (distance < 0) return false;
-    const px = (index % cave.width) + 0.5;
-    const py = Math.floor(index / cave.width) + 0.5;
-    const dx = Math.max(box.left - px, 0, px - box.right);
-    const dy = Math.max(box.top - py, 0, py - box.bottom);
-    return Math.hypot(dx, dy) <= MINING.REACH;
-  });
+  const from = (edge: number) => Math.max(0, Math.floor(edge - MINING.REACH));
+  const to = (edge: number, size: number) => Math.min(size - 1, Math.ceil(edge + MINING.REACH));
+  for (let ty = from(box.top); ty <= to(box.bottom, cave.height); ty++) {
+    for (let tx = from(box.left); tx <= to(box.right, cave.width); tx++) {
+      if (steps[ty * cave.width + tx] < 0) continue;
+      const dx = Math.max(box.left - tx - 0.5, 0, tx + 0.5 - box.right);
+      const dy = Math.max(box.top - ty - 0.5, 0, ty + 0.5 - box.bottom);
+      if (Math.hypot(dx, dy) <= MINING.REACH) return true;
+    }
+  }
+  return false;
 }
 
 afterEach(() => vi.restoreAllMocks());
