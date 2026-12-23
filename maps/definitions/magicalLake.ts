@@ -1,14 +1,13 @@
 import { type MapDefinition, TileType } from '../../types';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
-import { createMotherSeaNPC, createBunnyflyNPC, createSparrowNPC } from '../../utils/npcFactories';
+import { createBunnyflyNPC, createSparrowNPC } from '../../utils/npcFactories';
 
 /**
- * Magical Lake - Sacred waters of Mother Sea
+ * Magical Lake
  *
  * A mystical clearing deep within the forest where an ancient
- * magical lake lies. Mother Sea, an ancient water spirit, rises
- * from its depths to share wisdom with those who approach respectfully.
+ * magical lake lies, visited by bunnyflies.
  *
  * This area is a rare and special discovery, accessible from the
  * deeper parts of the forest.
@@ -62,7 +61,7 @@ LLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
 
 export const magicalLake: MapDefinition = {
   id: 'magical_lake',
-  name: 'Magical Lake - Waters of Mother Sea',
+  name: 'Magical Lake',
   width: 30,
   height: 30,
   grid: parseGrid(gridString),
@@ -92,12 +91,6 @@ export const magicalLake: MapDefinition = {
     },
   ],
   npcs: [
-    // Mother Sea - ancient water spirit rising from the magical lake
-    createMotherSeaNPC(
-      'mother_sea',
-      { x: 15, y: 13 }, // Her visible base meets the water at y≈14.7; lake anchor is (15, 14)
-      'Mother Sea'
-    ),
     // Bunnyflies - magical creatures that flutter around the sacred waters
     createBunnyflyNPC(
       'bunnyfly_lake_1',
