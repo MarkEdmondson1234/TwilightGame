@@ -1369,6 +1369,16 @@ const App: React.FC = () => {
     }
   }, [activeNPC, openUI]);
 
+  // Shopkeepers who chat first (Nigel) open their shop from a dialogue reply
+  useEffect(
+    () =>
+      eventBus.on(GameEvent.NPC_SHOP_OPENED, ({ shopId }) => {
+        setActiveNPC(null);
+        openUI('shopUI', { activeShopId: shopId });
+      }),
+    [openUI]
+  );
+
   // Cooking needs a fire (#151/#157): E/C keys, the touch action button and the
   // "Cook here" button all open the recipe book through this one gate.
   const openCooking = useCallback(() => {

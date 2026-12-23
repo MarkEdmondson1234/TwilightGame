@@ -118,6 +118,8 @@ export enum GameEvent {
 
   /** An NPC finished saying a line — shared so nearby players can follow along */
   NPC_SPOKE = 'npc:spoke',
+  /** An NPC's dialogue led to their shop. */
+  NPC_SHOP_OPENED = 'npc:shop_opened',
 
   /**
    * The fight the local player is in has moved on a round — published so
@@ -321,6 +323,7 @@ export interface EventPayloads {
     photo: Photo;
     albumSize: number;
   };
+  [GameEvent.NPC_SHOP_OPENED]: { shopId: string };
   [GameEvent.NPC_SPOKE]: {
     npcId: string;
     text: string;

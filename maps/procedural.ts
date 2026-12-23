@@ -11,6 +11,7 @@ import {
   createPossumNPC,
   createSparrowNPC,
   createGoblinNPC,
+  createNigelNPC,
   createLavaFrogWorkerNPC,
 } from '../utils/npcFactories';
 import { debugLog } from '../utils/debugLog';
@@ -1465,6 +1466,10 @@ export function generateRandomCave(
 
   // NPCs array for cave creatures
   const npcs = [];
+
+  // Nigel sells tools just inside the first cave. The spawn area is always
+  // cleared, so a fixed spot is safe and uses no random numbers.
+  if (caveDepth <= 1) npcs.push(createNigelNPC({ x: spawnX + 2, y: spawnY - 2 }));
 
   // Restore any goblin-revealed lava entrance for this map (persisted across
   // sessions). Read up front: it also decides whether the goblin is still here.

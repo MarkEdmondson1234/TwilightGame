@@ -562,7 +562,10 @@ async function optimizeNPCs() {
     // The canvas stays square and untrimmed on purpose: his four frames differ
     // only in eye and Z position, so trimming per-frame would let each frame's
     // bounding box drift and the artwork would jitter between frames.
-    const size = file.startsWith('eugene_') ? 512 : NPC_SIZE;
+    //
+    // Nigel is the same case: seven frames, drawn at the same size, and the village
+    // he visits is the map closest to the phone memory budget.
+    const size = /^(eugene|nigel)_/.test(file) ? 512 : NPC_SIZE;
     //
     // fit:'inside' (not 'contain') preserves the source aspect ratio exactly instead
     // of padding non-square art out to a square. Padding shifts where the artwork sits

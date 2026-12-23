@@ -492,6 +492,12 @@ export const MUSHRAS_SHOP_INVENTORY: ShopItem[] = [
     stock: 'unlimited',
   },
   {
+    itemId: 'decoration_wreath_woodland',
+    buyPrice: 120,
+    sellPrice: 50,
+    stock: 'unlimited',
+  },
+  {
     itemId: 'decoration_velvet_bow',
     buyPrice: 5,
     sellPrice: 2,
@@ -567,6 +573,13 @@ export function getShellaShopInventory(season: Season): ShopItem[] {
     if (!seasons) return true;
     return seasons.includes(season);
   });
+}
+
+/** Nigel the bat's stock: tools, at the General Store's prices so neither undercuts the other. */
+const NIGELS_STOCK = ['tool_hoe', 'tool_watering_can', 'tool_skis', 'furniture_campfire'];
+
+export function getNigelsShopInventory(): ShopItem[] {
+  return GENERAL_STORE_INVENTORY.filter((item) => NIGELS_STOCK.includes(item.itemId));
 }
 
 /** The shop id a map's counter opens — the map id itself, except for the magic shop. */

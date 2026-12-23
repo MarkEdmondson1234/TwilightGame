@@ -17,6 +17,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { shopManager } from '../utils/ShopManager';
 import { type ShopItem } from '../data/shopInventory';
 import { MAGIC_SHOP_ID } from '../maps/magicShopId';
+import { NIGELS_SHOP_ID } from '../data/shopIds';
 import { getItem, type ItemDefinition, ItemCategory } from '../data/items';
 import { magicManager } from '../utils/MagicManager';
 import { TimeManager } from '../utils/TimeManager';
@@ -87,7 +88,16 @@ const ShopUI: React.FC<ShopUIProps> = ({
   const isMushrasShop = shopId === 'mushras_shop';
   const isShellaShop = shopId === 'seaSide';
   const isMagicShop = shopId === MAGIC_SHOP_ID;
-  const theme = isMagicShop
+  const theme = shopId === NIGELS_SHOP_ID
+    ? {
+        title: "Nigel's Tools",
+        container: 'bg-gradient-to-b from-stone-900 to-red-950 border-4 border-red-900',
+        titleColor: 'text-red-200',
+        stockHeader: 'text-red-300',
+        filterActive: 'bg-red-500 text-red-950',
+        filterInactive: 'bg-red-900/50 text-red-300 border border-red-700 hover:bg-red-800/60',
+      }
+    : isMagicShop
     ? {
         title: 'Magic Shop',
         container: 'bg-gradient-to-b from-indigo-950 to-violet-950 border-4 border-violet-700',
