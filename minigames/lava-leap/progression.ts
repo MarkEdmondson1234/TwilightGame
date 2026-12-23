@@ -1,13 +1,17 @@
-import { gameState } from '../../GameState';
+import type { CourseId } from './courses';
 import type { State } from './engine';
-/** Character quest state is included in ordinary saves and cloud synchronisation. */
-export const LAVA_LEAP_QUEST = 'lava_leap_passage';
-export const LAVA_LEAP_GATE_MESSAGE =
-  'Cinder is guarding this passage. Complete Lava Leap with Cinder to open the way deeper.';
+import { finishStages } from '../../utils/lavaProgress';
 
-export function unlockLavaPassage(state: State, playtest: boolean): void {
-  if (playtest || !state.won || state.courseId === 'lava') return;
-  gameState.startQuest(LAVA_LEAP_QUEST);
-  gameState.setQuestStage(LAVA_LEAP_QUEST, 1);
-  gameState.completeQuest(LAVA_LEAP_QUEST);
+/**
+ * Record what a finished run completed. The whole expedition crosses the lava
+ * and then one passage, so it counts for both. Returns whether a bridge rose.
+ */
+export function recordFinishedRun(
+  state: State,
+  stage: CourseId | null,
+  playtest: boolean
+): boolean {
+  if (playtest || !state.won) return false;
+  if (stage) return state.courseId === stage && finishStages([stage]);
+  return state.courseId !== 'lava' && finishStages(['lava', state.courseId]);
 }

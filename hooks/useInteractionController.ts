@@ -663,6 +663,7 @@ export function useInteractionController(
       const OWN_REACH_TYPES = new Set([
         'mine_rock',
         'use_mine_lift',
+        'enter_leap_cave',
         'prune_tree',
         'mulch_tree',
         'harvest_fruit_tree',

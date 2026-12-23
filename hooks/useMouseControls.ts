@@ -95,7 +95,7 @@ function isTouchControlElement(element: EventTarget | null): boolean {
  * click position regardless of pointer-events, catching any UI layer with
  * z-index >= Z_HUD.
  */
-function isUIElement(element: EventTarget | null, clientX?: number, clientY?: number): boolean {
+export function isUIElement(element: EventTarget | null, clientX?: number, clientY?: number): boolean {
   // Native listeners run before React's delegated bubble handlers. Mark UI
   // explicitly, including SVG descendants, so closing a modal cannot also move.
   if (element instanceof Element && element.closest('[data-game-ui="true"]')) return true;
@@ -109,6 +109,8 @@ function isUIElement(element: EventTarget | null, clientX?: number, clientY?: nu
     const elementsAtPoint = document.elementsFromPoint(clientX, clientY);
     for (const el of elementsAtPoint) {
       if (!(el instanceof HTMLElement)) continue;
+      // Drawn over the world but not a control, such as the player's stamina bar.
+      if (el.dataset.worldOverlay === 'true') continue;
 
       // Class-based check
       if (

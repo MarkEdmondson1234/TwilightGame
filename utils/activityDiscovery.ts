@@ -114,7 +114,7 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
     invitation:
       'Cinder guards the way deeper. His crystals can make stepping stones, lift you over lava and seal vents. He can teach you to use them.',
     directions:
-      'Interact with Cinder the Guide and choose Lava Leap. Learn the crystal powers, then finish one of the three cave passages to open the way deeper. Safe havens help you recover from a slip. Return to Cinder to try another route.',
+      'Interact with Cinder the Guide and choose Lava Leap. You can also walk into the crystal cave beside him. Every lava level has a different cave: finish it to raise the bridge that leads deeper. Safe havens help you recover from a slip, and you can go through a cave again whenever you like.',
   },
 ];
 

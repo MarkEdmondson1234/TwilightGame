@@ -41,7 +41,9 @@ import {
 } from './procedural';
 import { gameState } from '../GameState';
 import { debugLog } from '../utils/debugLog';
+import { applyLavaProgress } from '../utils/lavaProgress';
 import { applyMineProgress } from '../utils/mineProgress';
+import type { MapDefinition, Position } from '../types';
 
 /**
  * Initialize all maps and color schemes
@@ -165,6 +167,15 @@ function updateDepthCounters(mapId: string): void {
   }
 }
 
+/** Clear of the timbers, and near enough for the door's prompt. */
+const DOOR_STEP = 1.2;
+
+/** Where to stand having come back out of a map's door, or null if it has no such door. */
+function outsideDoorTo(map: MapDefinition, toMapId: string): Position | null {
+  const door = map.transitions.find((t) => t.toMapId === toMapId)?.fromPosition;
+  return door ? { x: door.x + 0.5, y: door.y + DOOR_STEP } : null;
+}
+
 function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number }) {
   updateDepthCounters(mapId);
 
@@ -181,9 +192,7 @@ function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number
       }
       case 'cave': {
         const depth = gameState.getCaveDepth();
-        newMap = applyMineProgress(
-          generateRandomCave(dailyProceduralSeed('cave', depth), depth)
-        );
+        newMap = applyMineProgress(generateRandomCave(dailyProceduralSeed('cave', depth), depth));
         break;
       }
       case 'shop': {
@@ -194,7 +203,28 @@ function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number
       }
       case 'lava': {
         const depth = gameState.getLavaDepth();
-        newMap = generateLavaMap(dailyProceduralSeed('lava', depth), depth);
+        newMap = applyLavaProgress(
+          generateLavaMap(dailyProceduralSeed('lava', depth), depth),
+          depth
+        );
+        break;
+      }
+      // Back up to the level the player came from, beside the door they left by.
+      case 'cave_return': {
+        const depth = Math.max(1, gameState.getCaveDepth());
+        gameState.setCaveDepth(depth);
+        newMap = applyMineProgress(generateRandomCave(dailyProceduralSeed('cave', depth), depth));
+        spawnPoint = outsideDoorTo(newMap, 'RANDOM_LAVA') ?? spawnPoint;
+        break;
+      }
+      case 'lava_return': {
+        const depth = Math.max(1, gameState.getLavaDepth());
+        gameState.setLavaDepth(depth);
+        newMap = applyLavaProgress(
+          generateLavaMap(dailyProceduralSeed('lava', depth), depth),
+          depth
+        );
+        spawnPoint = outsideDoorTo(newMap, 'king_lava_frog_lair') ?? spawnPoint;
         break;
       }
       default:

@@ -55,6 +55,11 @@ const TILE_TYPE_TO_COLOR_KEY: Partial<Record<TileType, TileColorKey>> = {
   [TileType.MINE_FLOOR]: 'floor',
   [TileType.LAVA_FLOOR]: 'floor', // Background from lava colour scheme's 'floor' key
   [TileType.CAVE_ROCK]: 'grass',
+  [TileType.LAVA_ROCK]: 'floor',
+  [TileType.LAVA_SEA]: 'water',
+  [TileType.LAVA_BRIDGE]: 'floor',
+  [TileType.LAVA_BRIDGE_SUNK]: 'water',
+  [TileType.LAVA_LEAP_CAVE]: 'floor',
   [TileType.MINE_WALL]: 'wall',
   [TileType.CRACKED_WALL]: 'wall',
   [TileType.MINE_LIFT]: 'floor',

@@ -1,12 +1,13 @@
 import { type MapDefinition, TileType } from '../../types';
+import { LAVA_SPAWN } from '../lava/levels';
 import { parseGrid } from '../gridParser';
 import { createKingLavaFrogNPC } from '../../utils/npcFactories';
 
 /**
  * King Lava Frog's Lair
  *
- * A rare hidden chamber deep within the lava caverns, only accessible
- * 20% of the time when travelling deeper between lava levels.
+ * Every fifth lava level: reached once the stages above it are finished
+ * (see maps/lava/levels.ts).
  * Home to the King Lava Frog — future content to be added.
  *
  * Grid Legend:
@@ -65,15 +66,15 @@ export const kingLavaFrogLair: MapDefinition = {
     {
       fromPosition: { x: 1, y: 15 },
       tileType: TileType.MINE_ENTRANCE,
-      toMapId: 'RANDOM_LAVA',
-      toPosition: { x: 27, y: 15 },
+      toMapId: 'RANDOM_LAVA_RETURN',
+      toPosition: { ...LAVA_SPAWN },
       label: 'Exit Lair',
     },
     {
       fromPosition: { x: 28, y: 15 },
       tileType: TileType.MINE_ENTRANCE,
       toMapId: 'RANDOM_LAVA',
-      toPosition: { x: 3, y: 15 },
+      toPosition: { ...LAVA_SPAWN },
       label: 'Deeper into Lava',
     },
   ],

@@ -24,7 +24,13 @@ import * as PIXI from 'pixi.js';
 import { TILE_SIZE, TIMING } from '../../constants';
 import { textureManager } from '../TextureManager';
 import { getTileData } from '../mapUtils';
-import { type MapDefinition, TileType, type TileData, FarmPlotState, CropGrowthStage } from '../../types';
+import {
+  type MapDefinition,
+  TileType,
+  type TileData,
+  FarmPlotState,
+  CropGrowthStage,
+} from '../../types';
 import { getColorHexByName } from '../../palette';
 import { mapManager } from '../../maps/MapManager';
 import { calculateTileTransforms } from '../tileRenderUtils';
@@ -34,6 +40,8 @@ import { farmingAssets, lookupFarmingAsset } from '../../assets';
 import { selectVariant, getPositionHash } from '../spriteVariantUtils';
 import { metadataCache } from '../MetadataCache';
 import { PixiLayer } from './PixiLayer';
+import { LavaLight } from './LavaLight';
+import { LavaSea, isUnderLava } from './LavaSea';
 import { MineWalls, isMineRock } from './MineWalls';
 import {
   Z_TILE_BASE,
@@ -166,10 +174,13 @@ export class TileLayer extends PixiLayer {
   private depthContainer: PIXI.Container | null = null;
 
   private readonly mineWalls: MineWalls;
+  private readonly lavaSea: LavaSea;
+  private readonly lavaLight = new LavaLight();
 
   constructor() {
     super(0, true); // Z-index 0: Base tile layer
     this.mineWalls = new MineWalls(this.container);
+    this.lavaSea = new LavaSea(this.container);
   }
 
   /**
@@ -186,6 +197,7 @@ export class TileLayer extends PixiLayer {
    */
   setDepthContainer(container: PIXI.Container): void {
     this.depthContainer = container;
+    this.lavaLight.setParent(container);
   }
 
   private getCropContainer(): PIXI.Container {
@@ -244,6 +256,8 @@ export class TileLayer extends PixiLayer {
     this.cullSprites(visibleRange);
 
     this.mineWalls.render(map, mapId);
+    this.lavaSea.render(map, mapId);
+    this.lavaLight.render(map, mapId);
 
     // Render visible tiles
     for (let y = visibleRange.minY; y <= visibleRange.maxY; y++) {
@@ -279,6 +293,8 @@ export class TileLayer extends PixiLayer {
     // MineWalls draws the rock; its rough edge needs floor to show beside it.
     if (isMineRock(tileData.type)) {
       tileData = getTileData(x, y, TileType.MINE_FLOOR) ?? tileData;
+    } else if (isUnderLava(tileData.type)) {
+      tileData = getTileData(x, y, TileType.LAVA_ROCK) ?? tileData;
     }
 
     // Determine if we should hide this sprite during snowfall
@@ -381,7 +397,8 @@ export class TileLayer extends PixiLayer {
     // IMPORTANT: Check !== undefined because TileType.GRASS = 0 (falsy!)
     if (tileData.baseType !== undefined) {
       // Render base tile first (underneath)
-      this.renderBaseTile(x, y, tileData.baseType, seasonKey, tileData.baseVisible ?? false);
+      const ground = this.lavaSea.groundUnder(tileData.baseType);
+      this.renderBaseTile(x, y, ground, seasonKey, tileData.baseVisible ?? false);
     }
 
     // Check if this tile has a multi-tile sprite definition
@@ -638,8 +655,7 @@ export class TileLayer extends PixiLayer {
           // Calculate scale based on texture size vs desired render size
           const textureScale = TILE_SIZE / texture.width;
           sprite.scale.set(textureScale, textureScale);
-          sprite.zIndex =
-            tileData.baseType === TileType.MINE_FLOOR ? Z_MINE_ORE : Z_TILE_SPRITES;
+          sprite.zIndex = tileData.baseType === TileType.MINE_FLOOR ? Z_MINE_ORE : Z_TILE_SPRITES;
         }
       }
 
@@ -1235,6 +1251,8 @@ export class TileLayer extends PixiLayer {
     });
     this.sprites.clear();
     this.mineWalls.clear();
+    this.lavaSea.clear();
+    this.lavaLight.clear();
     if (this.bgTextureSprite) {
       this.bgTextureSprite.destroy();
       this.bgTextureSprite = null;

@@ -9,6 +9,9 @@ import { TileType, type TileData, CollisionType } from '../types';
 import { tileAssets, farmingAssets } from '../assets';
 import { resolveAppleTreeImage } from '../utils/fruitTreeRegistry';
 
+/** Mine crystals: a cool, steady glow, unlike a lantern's flicker. */
+const CRYSTAL_LIGHT = { color: 0x7fc4ff, intensity: 0.75, flickerAmount: 0.05 };
+
 export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
   // Outdoor tiles
   [TileType.GRASS]: {
@@ -205,6 +208,41 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     collisionType: CollisionType.WALKABLE,
     image: [tileAssets.lava_floor_tileable],
     textureGridSize: 4,
+  },
+  [TileType.LAVA_ROCK]: {
+    name: 'Cooled Lava',
+    color: 'bg-palette-maroon',
+    collisionType: CollisionType.WALKABLE,
+    image: [tileAssets.lava_rock_tileable],
+    textureGridSize: 4,
+  },
+  // The sea and the bridges are drawn by utils/pixi/LavaSea.ts.
+  [TileType.LAVA_SEA]: {
+    name: 'Lava',
+    color: 'bg-palette-orange',
+    collisionType: CollisionType.SOLID,
+    image: [tileAssets.lava_sea_tileable],
+    textureGridSize: 4,
+  },
+  [TileType.LAVA_BRIDGE]: {
+    name: 'Stone Bridge',
+    color: 'bg-palette-maroon',
+    collisionType: CollisionType.WALKABLE,
+    image: [tileAssets.lava_bridge],
+  },
+  [TileType.LAVA_BRIDGE_SUNK]: {
+    name: 'Sunken Bridge',
+    color: 'bg-palette-orange',
+    collisionType: CollisionType.SOLID,
+    image: [tileAssets.lava_bridge],
+  },
+  [TileType.LAVA_LEAP_CAVE]: {
+    name: 'Crystal Cave',
+    color: 'bg-palette-maroon',
+    collisionType: CollisionType.SOLID,
+    baseType: TileType.LAVA_ROCK,
+    baseVisible: true,
+    image: [], // Uses multi-tile sprite from SPRITE_METADATA
   },
   [TileType.CAVE_ROCK]: {
     name: 'Cave Rock',
@@ -463,6 +501,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.MINE_FLOOR,
     baseVisible: true,
     image: [tileAssets.mine_crystal],
+    lightSource: { ...CRYSTAL_LIGHT, radiusTiles: 2.4, offsetX: 0.5, offsetY: 0.5 },
     transforms: {
       enableFlip: true,
       enableScale: false,
@@ -477,6 +516,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.MINE_FLOOR,
     baseVisible: true,
     image: [tileAssets.mine_crystal],
+    lightSource: { ...CRYSTAL_LIGHT, radiusTiles: 3.8, offsetX: 1.5, offsetY: 1.5 },
     transforms: {
       enableFlip: true,
       enableScale: false,
@@ -491,6 +531,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.MINE_FLOOR,
     baseVisible: true,
     image: [tileAssets.mine_crystal],
+    lightSource: { ...CRYSTAL_LIGHT, radiusTiles: 5.5, offsetX: 2.5, offsetY: 2.5 },
     transforms: {
       enableFlip: true,
       enableScale: false,

@@ -3,6 +3,7 @@
  * Handles touch input for mobile devices
  */
 
+import { enterLeapCaveNearby } from '../utils/lavaProgress';
 import { openLiftNearby } from '../utils/mineLift';
 import { mineNearby } from '../utils/mineNearby';
 import { type MutableRefObject, useCallback } from 'react';
@@ -101,6 +102,7 @@ export function useTouchControls(config: TouchControlsConfig) {
       debugLog('Touch Action', `Using tool: ${currentTool} (selected slot: ${selectedItemSlot})`);
 
       if (openLiftNearby(playerPosRef.current, currentMapId)) return;
+      if (enterLeapCaveNearby(playerPosRef.current, currentMapId)) return;
 
       // A rock within reach of the pickaxe. Null when there is a door or somebody to talk to.
       const swing = mineNearby(playerPosRef.current, currentMapId);

@@ -12,7 +12,7 @@ import {
 import { getRealtimeDb } from './realtimeConfig';
 import { authService } from './authService';
 import { isLookingOnly } from './guestAccess';
-import { createState, type State } from '../minigames/lava-leap/engine';
+import { createStageState, createState, type State } from '../minigames/lava-leap/engine';
 import {
   decodePeer,
   decodeRun,
@@ -39,7 +39,9 @@ export async function connectLavaLeap(
   name: string,
   character: string,
   update: (run: LeapRun, peers: LeapPeer[]) => void,
-  failed: (message: string) => void
+  failed: (message: string) => void,
+  startCourse: CourseId = 'lava',
+  onlyStage = false
 ): Promise<LeapConnection> {
   const db = getRealtimeDb();
   const uid = authService.getUserId();
@@ -54,7 +56,10 @@ export async function connectLavaLeap(
   offset = Number(offsetSnapshot.val()) || 0;
   const now = () => Date.now() + offset;
   const proposedId = crypto.randomUUID();
-  const initial = { ...createState(mode === 'race'), earthUnlocked: mode === 'race' };
+  const later = startCourse !== 'lava';
+  const initial = later
+    ? createStageState(startCourse)
+    : { ...createState(mode === 'race'), earthUnlocked: mode === 'race' };
   const joined = await runTransaction(
     runRef,
     (value) => {
@@ -63,7 +68,7 @@ export async function connectLavaLeap(
         !run ||
         now() - run.updatedAt > 30000 ||
         run.winner ||
-        (run.won && run.course !== 'lava')
+        (run.won && (onlyStage || run.course !== 'lava'))
       ) {
         run = {
           id: proposedId,
@@ -73,11 +78,11 @@ export async function connectLavaLeap(
           startsAt: 0,
           courseAt: 0,
           updatedAt: now(),
-          course: 'lava',
+          course: startCourse,
           gems: 0,
           checkpoint: 0,
-          wind: false,
-          earth: false,
+          wind: later,
+          earth: later,
           won: false,
           banked: 0,
           winner: '',

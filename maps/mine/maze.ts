@@ -14,7 +14,7 @@ import type { Position } from '../../types';
 /** Three tiles of tunnel and one of rock. */
 export const CELL = 4;
 /** Caverns are this many cells across and down. */
-const CAVERN_CELLS = 2;
+export const CAVERN_CELLS = 2;
 export const CAVERN_TILES = CAVERN_CELLS * CELL - 1;
 /** Share of dead ends opened into loops. */
 const LOOP_CHANCE = 0.45;
@@ -37,6 +37,10 @@ export interface Maze {
   deadEnds: Array<{ cell: Cell; doorway: Position[] }>;
   /** The cell the way down is in: a long walk from the way in. */
   exit: Cell;
+  /** Every pair of neighbouring cells with a way between them, right or down from `from`. */
+  links: Array<{ from: Cell; to: Cell }>;
+  /** Top-left cell of each cavern, the one at the way in first. */
+  cavernCells: Cell[];
 }
 
 export const cellOrigin = ({ col, row }: Cell): Position => ({
@@ -178,5 +182,23 @@ export function digMaze(rng: () => number, cols: number, rows: number, cavernCou
     open[(row + 1) * CELL][(col + 1) * CELL] = true;
   }
 
-  return { width, height, open, caverns: cavernCells.map(cellOrigin), deadEnds, exit };
+  const links: Maze['links'] = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      for (const { dc, dr } of waysOut(col, row)) {
+        if (dc + dr > 0) links.push({ from: { col, row }, to: { col: col + dc, row: row + dr } });
+      }
+    }
+  }
+
+  return {
+    width,
+    height,
+    open,
+    caverns: cavernCells.map(cellOrigin),
+    deadEnds,
+    exit,
+    links,
+    cavernCells: [{ col: 0, row: ENTRY_ROW }, ...cavernCells],
+  };
 }

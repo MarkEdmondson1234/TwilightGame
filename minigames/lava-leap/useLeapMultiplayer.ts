@@ -18,7 +18,11 @@ export function useLeapMultiplayer(
   map: string,
   name: string,
   character: string,
-  simulation: React.MutableRefObject<State>
+  simulation: React.MutableRefObject<State>,
+  /** Where a co-op run begins. A race is always across the lava. */
+  startCourse: State['courseId'] = 'lava',
+  /** Whether the run ends there, rather than going on to a passage. */
+  onlyStage = false
 ) {
   const [run, setRun] = useState<LeapRun | null>(null);
   const [peers, setPeers] = useState<LeapPeer[]>([]);
@@ -62,7 +66,9 @@ export function useLeapMultiplayer(
           },
           (message) => {
             if (!cancelled) setError(message);
-          }
+          },
+          mode === 'coop' ? startCourse : 'lava',
+          onlyStage && mode === 'coop'
         );
         if (cancelled) {
           await session.close();
@@ -99,7 +105,7 @@ export function useLeapMultiplayer(
       connection.current = null;
       void session?.close();
     };
-  }, [mode, map, name, character, simulation]);
+  }, [mode, map, name, character, simulation, startCourse, onlyStage]);
 
   const beforeStep = (playing: boolean) => {
     const current = liveRun.current;

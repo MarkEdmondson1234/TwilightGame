@@ -13,14 +13,12 @@
 
 import { mapManager } from '../maps/MapManager';
 import { gameState } from '../GameState';
+import { LAVA_SPAWN } from '../maps/lava/levels';
 import { doorwayOf, MineGrid } from '../maps/mine/mineGrid';
 import { getTileCoords } from './mapUtils';
 import { TileType } from '../types';
 import { debugLog } from './debugLog';
 import { battleManager } from '../multiplayer/battle';
-
-/** Where the lava levels drop the player when they take this passage. */
-const LAVA_SPAWN = { x: 3, y: 15 };
 
 /**
  * Pick the tile a goblin's passage should open on: near where it stood, on

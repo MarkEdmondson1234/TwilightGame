@@ -22,8 +22,9 @@ export const PROCEDURAL_KINDS: readonly ProceduralMapKind[] = ['forest', 'cave',
 /** The maps that count as "still inside" each chain. */
 const CHAIN_MEMBERSHIP: Record<ProceduralMapKind, RegExp> = {
   forest: /^(RANDOM_FOREST|forest_\d+|deep_forest)$/,
-  cave: /^(RANDOM_CAVE|cave_\d+)$/,
-  lava: /^(RANDOM_LAVA|lava_\d+|king_lava_frog_lair)$/,
+  // The lava is reached from a mine level and leads back to it, so it is still inside the mines.
+  cave: /^(RANDOM_(CAVE|LAVA)(_RETURN)?|(cave|lava)_\d+|king_lava_frog_lair)$/,
+  lava: /^(RANDOM_LAVA(_RETURN)?|lava_\d+|king_lava_frog_lair)$/,
 };
 
 /**
@@ -38,6 +39,7 @@ export type Depths = Record<ProceduralMapKind, number>;
  * The depth counters after moving to `mapId`.
  *
  * Leaving a chain zeroes it; walking through a `RANDOM_*` door goes one deeper;
+ * a `RANDOM_*_RETURN` door goes back to the level you were on;
  * a shop changes nothing.
  */
 export function depthsAfterTransition(mapId: string, current: Depths): Depths {

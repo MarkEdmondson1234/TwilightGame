@@ -10,6 +10,10 @@ The mine entrance is at the top of the village. Every level is a maze, and the m
 
 You do not need to hold the pickaxe. As long as you own one, you will use your best.
 
+## Light and dark
+
+Some levels are bright and full of lanterns, some are dim, and from level 3 some are very dark. It changes from day to day. In the dark ones, look for lanterns and the blue glow of crystals: there is always a lantern by the way down.
+
 ## The lift
 
 There is a **lift** by the way in on level 1 and on every fifth level. Walk to level 5, 10, 15 and so on, and the lift will take you straight back there next time. Stand next to it and click it, tap it, or press **E**.
@@ -63,3 +67,21 @@ The deeper you go, the less you are told. (It's the same with the Umbra Wolf in 
 - **From level 20:** only the description, so read it carefully
 
 Every fifth level belongs to the **goblin**. Beat him and he leaves a way down to the lava caverns.
+
+## The lava caverns
+
+Down here the maze is made of **islands**, with lava rivers between them and stone bridges to cross. Some bridges lead nowhere much, but a small lava pool at a dead end can hide phoenix ash. (Don't stand in it for long!)
+
+Some levels are bright and some are very dark, and it changes from day to day. In the dark ones the only light is the glow of the lava, so follow the rivers. If you see a **blue** glow, that's the crystal cave.
+
+The bridge to the way deeper has sunk under the lava. **Cinder the Guide** will raise it once you have been through the **crystal cave** on the big island. Walk up to the cave and press **E**, or click or tap it, to play its stage of Lava Leap:
+
+- **Level 1, Lava Crossing:** learn Frost and Wind, and find the Earth crystal
+- **Level 2, Crystal Grotto:** deep pools to freeze your way over
+- **Level 3, Mushroom Heights:** a long climb on the Wind
+- **Level 4, Old Forge:** seal the lava chutes with Earth
+- **Level 5:** King Lava Frog's lair
+
+Once you have finished a stage, its bridge stays up for you. Below the lair the caves come round again, in bigger mazes.
+
+You can play a stage together with a friend, and it counts for both of you. A race is just for fun.

@@ -121,7 +121,7 @@ function toPixels(points: Position[]): number[] {
  * Every loose stone on the level as one mesh, so hundreds cost one draw call.
  * Each is chosen by where it lies, so breaking a wall leaves the rest alone.
  */
-function stoneMesh(
+export function stoneMesh(
   edges: Position[][],
   { width, height }: MapDefinition,
   texture: PIXI.Texture
@@ -183,7 +183,7 @@ function stoneMesh(
   });
 }
 
-function rockMesh({ outline, holes }: RockShape, texture: PIXI.Texture): PIXI.Mesh {
+export function rockMesh({ outline, holes }: RockShape, texture: PIXI.Texture): PIXI.Mesh {
   const points = [outline, ...holes].flat();
   const holeStarts: number[] = [];
   let count = outline.length;
