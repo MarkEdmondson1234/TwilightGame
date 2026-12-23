@@ -863,7 +863,7 @@ positions and hand-written 3×3 loops:
 optional properties. Never hand-construct an NPC object.
 
 **Timing** — never magic numbers; use `TIMING.*` in `constants.ts` (`PLAYER_FRAME_MS` 150,
-`NPC_FRAME_MS` 280, `DIALOGUE_DELAY_MS` 800, `MAP_TRANSITION_MS` 1000, `TOAST_DURATION_MS` 3000, …).
+`NPC_FRAME_MS` 280, `DIALOGUE_DELAY_MS` 800, `MAP_TRANSITION_MS` 1000, …).
 
 **Z-index** — never hardcode; import from `zIndex.ts` (`Z_PLAYER`, `Z_SPRITE_FOREGROUND`, `Z_HUD`,
 …) and use `zClass(Z_X)` for Tailwind. Depth sorting: `Z_PLAYER + Math.floor(feetY)`, never

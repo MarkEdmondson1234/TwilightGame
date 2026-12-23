@@ -1,6 +1,14 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Z_TOAST, zClass } from '../zIndex';
-import { TILE_SIZE } from '../constants';
+import { TIMING } from '../constants';
+import {
+  QUICK_BAR_HEIGHT_PX,
+  TOUCH_BOTTOM_GAP_PX,
+  getTouchLayout,
+  quickBarLeft,
+  rightClusterFootprint,
+  type TouchLayout,
+} from '../utils/touchLayout';
 import GameIcon from './GameIcon';
 
 export interface ToastMessage {
@@ -12,18 +20,45 @@ export interface ToastMessage {
 interface ToastProps {
   messages: ToastMessage[];
   onDismiss: (id: number) => void;
-  /** Player screen X position (pixels) */
-  playerScreenX?: number;
-  /** Player screen Y position (pixels) */
-  playerScreenY?: number;
+  isTouchDevice?: boolean;
+  /** Touch: where the D-pad is, so messages sit between it and the chat button. */
+  touchLayout?: TouchLayout;
+}
+
+/** An older message makes way rather than a pile building up. */
+const MAX_VISIBLE = 2;
+/** Space between the quick slot bar and the message above it. */
+const GAP_ABOVE_BAR_PX = 8;
+/** Desktop quick slot bar: 20px up, 48px slots, 8px padding top and bottom. */
+const DESKTOP_BAR_TOP_PX = 84;
+const FADE_OUT_MS = 250;
+
+const LOOKS: Record<ToastMessage['type'], { icon: string; border: string }> = {
+  success: { icon: '🌿', border: '#7a9970' },
+  info: { icon: '🌾', border: '#b39b78' },
+  warning: { icon: '🌻', border: '#c4a035' },
+  error: { icon: '🥀', border: '#a05555' },
+};
+
+/** Long enough to read, and no longer: "Found 2 × Coal" need not linger. */
+export function toastDuration(message: string): number {
+  const reading = TIMING.TOAST_MIN_MS + message.length * TIMING.TOAST_MS_PER_CHARACTER;
+  return Math.min(reading, TIMING.TOAST_MAX_MS);
 }
 
 /**
- * Toast notification component for showing temporary feedback messages
- * Messages appear above the player with a cottage-core aesthetic
- * Messages auto-dismiss after 3 seconds
+ * Short messages about what just happened, in a strip just above the quick
+ * slot bar.
+ *
+ * They used to float over the player's head, which is exactly where the player
+ * is looking: they hid the rock being mined and the door being walked through.
  */
-const Toast: React.FC<ToastProps> = ({ messages, onDismiss, playerScreenX, playerScreenY }) => {
+const Toast: React.FC<ToastProps> = ({
+  messages,
+  onDismiss,
+  isTouchDevice = false,
+  touchLayout = getTouchLayout(Infinity),
+}) => {
   // Track one dismiss timer per message id so a newly-arriving toast doesn't
   // reset the countdown for toasts that are already on screen.
   const timersRef = React.useRef<Map<number, ReturnType<typeof setTimeout>>>(new Map());
@@ -37,7 +72,7 @@ const Toast: React.FC<ToastProps> = ({ messages, onDismiss, playerScreenX, playe
         const timer = setTimeout(() => {
           timers.delete(msg.id);
           onDismiss(msg.id);
-        }, 3000);
+        }, toastDuration(msg.message));
         timers.set(msg.id, timer);
       }
     });
@@ -60,80 +95,43 @@ const Toast: React.FC<ToastProps> = ({ messages, onDismiss, playerScreenX, playe
 
   if (messages.length === 0) return null;
 
-  // Cottage-core styled colors - soft, warm, earthy tones
-  const getStyles = (type: ToastMessage['type']) => {
-    switch (type) {
-      case 'success':
-        return 'bg-[#4a6741]/95 border-[#7a9970] text-[#e8f0e4]'; // Sage green
-      case 'warning':
-        return 'bg-[#8b6914]/95 border-[#c4a035] text-[#fff8e1]'; // Honey gold
-      case 'error':
-        return 'bg-[#7d4040]/95 border-[#a05555] text-[#fce8e8]'; // Dusty rose
-      default:
-        return 'bg-[#5c4a3d]/95 border-[#8b7355] text-[#f5efe8]'; // Warm brown
-    }
-  };
-
-  const getIcon = (type: ToastMessage['type']) => {
-    switch (type) {
-      case 'success':
-        return '🌿';
-      case 'warning':
-        return '🌻';
-      case 'error':
-        return '🥀';
-      default:
-        return '🌾';
-    }
-  };
-
-  // If player position provided, show above player; otherwise show at bottom center
-  const usePlayerPosition = playerScreenX !== undefined && playerScreenY !== undefined;
-
   return (
     <div
-      className={`${zClass(Z_TOAST)} flex flex-col-reverse gap-2 pointer-events-none`}
+      role="status"
+      className={`${zClass(Z_TOAST)} fixed flex flex-col items-center gap-1 pointer-events-none`}
       style={
-        usePlayerPosition
+        isTouchDevice
           ? {
-              position: 'absolute',
-              left: playerScreenX,
-              top: playerScreenY - TILE_SIZE - 20, // Above the player
-              transform: 'translateX(-50%)',
+              bottom: `calc(${TOUCH_BOTTOM_GAP_PX + QUICK_BAR_HEIGHT_PX + GAP_ABOVE_BAR_PX}px + env(safe-area-inset-bottom, 0px))`,
+              left: `calc(${quickBarLeft(touchLayout)}px + env(safe-area-inset-left, 0px))`,
+              right: `calc(${rightClusterFootprint().width}px + env(safe-area-inset-right, 0px))`,
             }
-          : {
-              position: 'fixed',
-              bottom: '5rem',
-              left: '50%',
-              transform: 'translateX(-50%)',
-            }
+          : { bottom: DESKTOP_BAR_TOP_PX + GAP_ABOVE_BAR_PX, left: 16, right: 16 }
       }
     >
       {messages.map((msg) => (
         <div
           key={msg.id}
-          className={`px-4 py-2 rounded-xl border-2 shadow-lg ${getStyles(msg.type)}`}
+          className="flex items-center gap-2 px-3 py-1 rounded-full border-2 max-w-md"
           style={{
-            animation: 'toast-float-up 0.4s ease-out',
-            fontFamily: '"Georgia", "Times New Roman", serif',
-            boxShadow: '0 4px 12px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1)',
+            background: 'linear-gradient(135deg, #f5f0e1, #e8dcc8)',
+            borderColor: LOOKS[msg.type].border,
+            color: '#4a3426',
+            fontFamily: 'Georgia, "Times New Roman", serif',
+            fontSize: 14,
+            lineHeight: 1.3,
+            boxShadow: '0 2px 6px rgba(0,0,0,0.25)',
+            animation: `toast-in 0.2s ease-out, toast-out ${FADE_OUT_MS}ms ease-in ${toastDuration(msg.message) - FADE_OUT_MS}ms forwards`,
           }}
         >
-          <GameIcon
-            icon={getIcon(msg.type)}
-            size={16}
-            className="mr-2"
-            style={{ display: 'inline-block', verticalAlign: 'middle' }}
-          />
-          <span className="text-sm font-medium italic">{msg.message}</span>
+          <GameIcon icon={LOOKS[msg.type].icon} size={16} className="shrink-0" />
+          <span>{msg.message}</span>
         </div>
       ))}
       <style>{`
-                @keyframes toast-float-up {
-                    from { opacity: 0; transform: translateY(15px) scale(0.95); }
-                    to { opacity: 1; transform: translateY(0) scale(1); }
-                }
-            `}</style>
+        @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } }
+        @keyframes toast-out { to { opacity: 0; } }
+      `}</style>
     </div>
   );
 };
@@ -152,7 +150,7 @@ export function useToast() {
         return prev;
       }
       const id = idCounter.current++;
-      return [...prev, { id, message, type }];
+      return [...prev, { id, message, type }].slice(-MAX_VISIBLE);
     });
   }, []);
 
