@@ -25,7 +25,7 @@ The owner sends pictures from a phone or laptop to a private "Add art" page. The
    leave the original in `incoming-art/`. Run `npm run optimize-assets`.
 5. **Publish a preview:** `node scripts/art-inbox/build-preview.mjs "The maypole, in the village"`.
    It builds the current working tree without Firebase or Sentry, so it cannot touch real saves.
-   Give the owner the page link and say where in the game to look. Wait for their answer before
+   Give the owner the link it prints (`cli.mjs link` shows it again) and say where in the game to look. Wait for their answer before
    merging: artwork is theirs to judge.
 6. **After merging:** `node scripts/art-inbox/cli.mjs done "Maypole.png"`.
 
@@ -34,7 +34,7 @@ The owner sends pictures from a phone or laptop to a private "Add art" page. The
 `scripts/art-inbox/server.mjs` listens on 127.0.0.1 only and has no login; Tailscale is what keeps
 it private. **Never expose it publicly** (no Funnel, no `0.0.0.0`). On the owner's rig it is run by
 launchd as `dev.twilightgame.art-inbox` and registered on the Studio start page as `twilight-art`
-(see the `studio-tailnet` skill for the link and routes). Restart it after changing its code:
+(see the `studio-tailnet` skill for routes; the link is in `incoming-art/page-link.txt`, never in git). Restart it after changing its code:
 
 ```bash
 launchctl kickstart -k gui/$(id -u)/dev.twilightgame.art-inbox

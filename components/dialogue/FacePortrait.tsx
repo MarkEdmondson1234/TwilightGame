@@ -7,7 +7,7 @@
  */
 import React, { useState } from 'react';
 
-const WIDTH = 60;
+const WIDTH = 46; // With the 50px height, reaches the chin of a big-headed character
 const SAMPLE = 100;
 
 /** Zoom and shift the picture so the drawn part spans the box from its top */

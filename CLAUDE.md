@@ -309,6 +309,20 @@ for how to spot and clear duplicate processes.
 - `npm run art-review` - Render before/after contact sheets of any artwork changed
   against `origin/main`, into `art-review/`
 
+## Showing the Owner: Add Art Page and Preview
+
+The owner plays from a laptop or phone, not this machine, so **give them a link, not a localhost
+address or a file path**. A private page (Tailscale only) is always running on the rig:
+
+- `node scripts/art-inbox/cli.mjs link` prints its address and which preview is on it now. Never
+  commit that address: this repository is public.
+- **Preview:** `node scripts/art-inbox/build-preview.mjs "What to look at"` builds your checkout
+  (without Firebase or Sentry) and puts it on the page. Works from a git worktree too. There is
+  **one** preview, shared by every session, so check with `link` before replacing one the owner may
+  still be judging. It builds uncommitted files as well, including another agent's.
+- **Pictures:** the owner uploads artwork there with a note. `node scripts/art-inbox/cli.mjs` lists
+  what is waiting. The `add-new-art` skill has the steps.
+
 ## Reviewing Artwork Changes
 
 Every asset change reviews as "Binary files differ", so a PR can halve a
