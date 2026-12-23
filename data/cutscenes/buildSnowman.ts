@@ -74,7 +74,7 @@ export const buildSnowmanCutscene: CutsceneDefinition = {
       characters: [
         {
           characterId: 'child',
-          spriteUrl: '/TwilightGame/assets/npcs/little_girl.png',
+          spriteUrl: '/TwilightGame/assets/npcs/mary/mary_stand.png',
           position: { x: 33, y: 54 },
           scale: 2.0,
           entrance: { type: 'slide', from: 'left', duration: 800 },

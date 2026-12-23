@@ -13,7 +13,7 @@ import { type CutsceneDefinition } from '../../types';
 // Asset paths for cutscene characters (using optimized NPC sprites)
 const characterSprites = {
   mum: '/TwilightGame/assets/npcs/mum_01.png',
-  littleGirl: '/TwilightGame/assets/npcs/little_girl.png',
+  littleGirl: '/TwilightGame/assets/npcs/mary/mary_stand.png',
   elder: '/TwilightGame/assets/npcs/elderly_01.png',
   cat: '/TwilightGame/assets/npcs/cat/cat_sleeping_01.png',
   dog: '/TwilightGame/assets/npcs/dog_01.png',

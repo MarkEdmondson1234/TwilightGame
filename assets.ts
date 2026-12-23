@@ -545,8 +545,8 @@ export const potionAssets = {
 
 // NPC assets - Use optimized versions (1024px, 97% quality) for in-game, originals for portraits
 export const npcAssets = {
-  little_girl: '/TwilightGame/assets-optimized/npcs/little_girl.png',
-  little_girl_portrait: '/TwilightGame/assets-optimized/npcs/little_girl.png',
+  mary_stand: '/TwilightGame/assets-optimized/npcs/mary/mary_stand.png',
+  mary_portrait: '/TwilightGame/assets-optimized/npcs/mary/mary_portrait.png',
   // Mary, the little girl, skipping (drawn facing left)
   mary_skip_1: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_1.png',
   mary_skip_2: '/TwilightGame/assets-optimized/npcs/mary/mary_skip_2.png',
@@ -555,6 +555,10 @@ export const npcAssets = {
   mary_up_1: '/TwilightGame/assets-optimized/npcs/mary/mary_up_1.png',
   mary_up_2: '/TwilightGame/assets-optimized/npcs/mary/mary_up_2.png',
   mary_up_stand: '/TwilightGame/assets-optimized/npcs/mary/mary_up_stand.png',
+  // ...and towards us, walking down
+  mary_down_1: '/TwilightGame/assets-optimized/npcs/mary/mary_down_1.png',
+  mary_down_2: '/TwilightGame/assets-optimized/npcs/mary/mary_down_2.png',
+  mary_down_3: '/TwilightGame/assets-optimized/npcs/mary/mary_down_3.png',
   // Cat assets: Using originals (in subfolder, not auto-optimized by script)
   cat_sleeping_01: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_01.png',
   cat_sleeping_02: '/TwilightGame/assets-optimized/npcs/cat/cat_sleeping_02.png',
