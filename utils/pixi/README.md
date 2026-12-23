@@ -44,6 +44,10 @@ touching asset loading.
   rather than assuming the map's prefetch set is complete.
 - **Sizing from `texture.width`** must multiply by `textureManager.getVariantScale(url)`, or a
   phone (half-size variant) draws it at half size.
+- **Showing or hiding anything rebuilds the draw list of its whole render group.** Weather and
+  ground tiles are each their own group (`isRenderGroup`), because snowflakes alone rebuilt the
+  entire scene on 158 of 180 frames. Give a layer that churns, or a big one that never does, its
+  own group. Not for layers that depth-sort with the player. Guarded by `tests/renderGroups.test.ts`.
 - **Per-frame values stay out of React state** — read refs (`playerPosRef`, `remotePlayerManager`).
 
 To add a layer, use the `add-pixi-component` skill.

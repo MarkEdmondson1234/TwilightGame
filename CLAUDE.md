@@ -680,7 +680,8 @@ Three things that are easy to get wrong here:
 8. **Layers that draw people must never `await` a picture.** `NPCLayer` and `RemotePlayerLayer`
    draw whoever is ready each frame and hide the rest at once; when they waited, the last area's
    NPCs stood about in the new one for seconds. NPCs next door are fetched early
-   (`useNeighbourDownloads`), including those in room `layers`. Guarded by `tests/npcMapChange.test.ts`.
+   (`useNeighbourDownloads`), including those in room `layers`, then the rooms and tile art. Guarded by
+   `tests/npcMapChange.test.ts`. A room asks only for the painting of this hour and season.
 
 **Device policy** lives in `utils/performanceTier.ts` and keys on `isMobile`,
 **not** on `tier`. A modern iPhone lands on HIGH (6+ cores, and Safari does not

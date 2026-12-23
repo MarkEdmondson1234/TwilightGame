@@ -41,6 +41,7 @@ import { hasWeatherVane, WEATHER_VANE } from '../data/weatherVane';
 import { getParallaxTreeUrls, hasForegroundParallax } from '../data/foregroundParallax';
 import { getTileAnimationSheetUrls } from './tileAnimationPlacement';
 import { getRoomPropImageUrls } from './roomProps';
+import { getRoomLayerUrls } from './timeLayerCondition';
 
 /** Season keys as they appear in SeasonalImageSet (lowercase, unlike TimeManager's enum). */
 export const SEASON_KEYS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -264,14 +265,19 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
 }
 
 /**
- * The NPC pictures of every area one door away, to fetch before the player gets
- * there. Areas made on arrival (the forest, the mines) are not known yet.
+ * The pictures of every area one door away, to fetch before the player gets
+ * there: the people, then the painted rooms, then (`everything`) the tile art.
+ * Areas made on arrival (the forest, the mines) are not known yet.
  */
-export function getNeighbourNPCUrls(mapId: string): string[] {
+export function getNeighbourUrls(mapId: string, season: SeasonKey, everything = true): string[] {
+  const doors = mapManager.getMap(mapId)?.transitions ?? [];
+  const neighbours = [...new Set(doors.map(({ toMapId }) => toMapId))].flatMap(
+    (id) => mapManager.getMap(id) ?? []
+  );
   const out = new Set<string>();
-  for (const { toMapId } of mapManager.getMap(mapId)?.transitions ?? []) {
-    npcImages(mapNPCs(mapManager.getMap(toMapId)), out);
-  }
+  for (const map of neighbours) npcImages(mapNPCs(map), out);
+  for (const map of neighbours) collect(out, getRoomLayerUrls(map));
+  if (everything) for (const map of neighbours) collect(out, getTexturesForMap(map.id, season));
   return [...out];
 }
 
