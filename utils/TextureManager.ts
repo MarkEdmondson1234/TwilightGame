@@ -22,7 +22,8 @@ import { startDiagnosticOperation, logTextureEviction } from './sessionDiagnosti
 import { Assets, type Texture, type Container } from 'pixi.js';
 import { getCachedPerformanceSettings } from './performanceTier';
 import { debugLog } from './debugLog';
-import { resolveTextureUrl } from './textureVariants';
+import { downloadInFlight } from './downloadAhead';
+import { resolveTextureUrl, textureFileUrl } from './textureVariants';
 
 /** Bytes per pixel for an RGBA texture. */
 const BYTES_PER_PIXEL = 4;
@@ -132,12 +133,19 @@ class TextureManager {
     // The URL actually fetched may be a smaller device variant of the logical
     // one (utils/textureVariants.ts). The key stays logical, so every caller
     // keeps asking for the URL it knows.
-    const fetchUrl = resolveTextureUrl(url, this.halfResolutionSprites());
+    let fetchUrl = textureFileUrl(url, this.halfResolutionSprites());
 
     // Start loading
     const promise = (async () => {
       await this.unloading.get(fetchUrl);
-      return Assets.load<Texture>(fetchUrl);
+      await downloadInFlight(fetchUrl);
+      const original = resolveTextureUrl(url, this.halfResolutionSprites());
+      if (fetchUrl === original) return Assets.load<Texture>(fetchUrl);
+      return Assets.load<Texture>(fetchUrl).catch(() => {
+        // The WebP copy is only a smaller download; the PNG is always there.
+        fetchUrl = original;
+        return Assets.load<Texture>(original);
+      });
     })()
       .then((texture) => {
         this.applyPolicy(texture);

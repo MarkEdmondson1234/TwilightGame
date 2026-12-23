@@ -42,9 +42,16 @@ vi.mock('../utils/inventoryManager', () => ({
 
 const writePlot = vi.fn();
 const clearPlot = vi.fn();
+const reportMessage = vi.fn();
+let user: { uid: string } | null = { uid: 'test-player' };
+
+vi.mock('../utils/errorReporting', async (importOriginal) => ({
+  ...((await importOriginal()) as Record<string, unknown>),
+  reportMessage: (...args: unknown[]) => reportMessage(...args),
+}));
 
 vi.mock('../firebase/safe', () => ({
-  getAuthService: () => ({ getState: () => ({ user: { uid: 'test-player' } }) }),
+  getAuthService: () => ({ getState: () => ({ user }) }),
   getCommunityGardenService: () => ({
     writePlot,
     clearPlot,
@@ -90,6 +97,8 @@ describe('shared farm sync — retry on failed write', () => {
   beforeEach(() => {
     writePlot.mockReset();
     clearPlot.mockReset();
+    reportMessage.mockReset();
+    user = { uid: 'test-player' };
     (farmManager as unknown as { plots: Map<string, FarmPlot> }).plots = new Map([
       [plotKey, makePlot()],
     ]);
@@ -106,9 +115,26 @@ describe('shared farm sync — retry on failed write', () => {
     await flush();
 
     expect(writePlot).toHaveBeenCalledTimes(1);
+    expect(reportMessage).toHaveBeenCalledTimes(1);
     expect(
       (farmManager as unknown as { dirtySharedPlots: Set<string> }).dirtySharedPlots.has(plotKey)
     ).toBe(true);
+  });
+
+  it('waits quietly while signed out, then shares the plot after sign-in', async () => {
+    writePlot.mockResolvedValue(true);
+    const dirty = (farmManager as unknown as { dirtySharedPlots: Set<string> }).dirtySharedPlots;
+
+    user = null;
+    await flush();
+    expect(writePlot).not.toHaveBeenCalled();
+    expect(reportMessage).not.toHaveBeenCalled();
+    expect(dirty.has(plotKey)).toBe(true);
+
+    user = { uid: 'test-player' };
+    await flush();
+    expect(writePlot).toHaveBeenCalledTimes(1);
+    expect(dirty.has(plotKey)).toBe(false);
   });
 
   it('retries a previously-failed write on the next flush and clears it once it succeeds', async () => {

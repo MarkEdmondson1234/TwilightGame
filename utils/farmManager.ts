@@ -1647,6 +1647,9 @@ class FarmManager {
     // shared ones, so what they planted is still there for them (`guestOnly`
     // carries that over a reload).
     if (isLookingOnly(getAuthService())) return;
+    // Nobody signed in, so nothing can be shared. That is not a failure: keep
+    // the plots queued for a later sign-in and leave the reports for real ones.
+    if (!getAuthService().getState().user) return;
 
     try {
       const { getCommunityGardenService } = await import('../firebase/safe');

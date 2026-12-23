@@ -52,6 +52,7 @@ import { HighlightLayer } from '../utils/pixi/HighlightLayer';
 import { ThoughtBubbleLayer } from '../utils/pixi/ThoughtBubbleLayer';
 import { WeatherManager } from '../utils/WeatherManager';
 import { shouldShowWeather } from '../data/weatherConfig';
+import { useDownloadAhead } from './useDownloadAhead';
 import { getCoreTextureUrls, getResidentTextureUrls, toSeasonKey } from '../utils/mapTextureSet';
 import { mapManager } from '../maps/MapManager';
 import { gameState } from '../GameState';
@@ -729,6 +730,9 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
       }
     }
   }, [syncView, syncPlayer, viewFrameRef, fitToWindow]);
+
+  // Not started yet (a phone on the title page): fetch the first map's files.
+  useDownloadAhead(!enabled && isMapInitialized, currentMapId, seasonKey);
 
   // =========================================================================
   // EFFECT: PixiJS Initialization
