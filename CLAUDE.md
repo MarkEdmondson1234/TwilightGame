@@ -16,7 +16,10 @@ Firebase provides cloud saves via Firestore and cross-player features (NPC gossi
 
 - `firebase/safe.ts` — **Safe wrapper** (import from here, not `firebase/index`) — stubs when package missing
 - `firebase/config.ts` — Firebase init, checks `VITE_FIREBASE_*` env vars
-- `firebase/authService.ts` — Email/password and Google auth
+- `firebase/authService.ts` — Auth state, Google and guest sign-in, finishing a Sunholo sign-in
+- `firebase/sunholoAuth.ts` — **Sunholo sign-in** (usernames for children, invited grown-ups): off unless
+  `VITE_SUNHOLO_AUTH_URL` is set. See below
+- `components/account/` — Sign-in buttons, and the grown-ups' tools (child logins, invites)
 - `firebase/cloudSaveService.ts` — Save/load game state to Firestore
 - `firebase/sharedDataService.ts` — Cross-player NPC gossip sharing
 - `firebase/syncManager.ts` — Local↔Cloud save synchronisation
@@ -30,12 +33,20 @@ Firebase provides cloud saves via Firestore and cross-player features (NPC gossi
 
 **Without Firebase:** The game works fully offline. Firebase features silently disable when the package or env vars are missing.
 
+**Sunholo sign-in:** the page leaves for the sign-in service (`src/bridge` in the `auth-server` repo) and
+returns with a one-minute ticket, which `completeSunholoSignIn()` swaps for a Firebase token **before**
+`authService.initialize()`, so sync never compares the departing guest and the arriving player with one
+save. Roles (`admin`, `adult`) come from the token's claims. Check the whole flow in a real browser with
+`scripts/account-check.mjs` (its header says how) against the test project `twilightgame-dev`, never the
+live one. Plan: `design_docs/planned/SUNHOLO_AUTH.md`.
+
 **Which save wins (easy to break):** decided by lineage, never by clocks. Each device remembers the
 cloud version it last matched and whether anyone has played since (`utils/playActivity.ts`), because
 the game saves while starting up, which made a stale device look newest. The rule is
 `firebase/syncDecision.ts`; a device never uploads over another device's save, and if both were played
 `components/SaveConflict.tsx` asks. After a download the page must reload (managers copy the save at
-startup). Guarded by `tests/cloudSyncDevices.test.ts` and `tests/localSaveOwner.test.ts`.
+startup). Signing out tags the save left behind with whose it was (`leftBehindBy()`), or the next new
+login on a shared tablet would adopt it. Guarded by `tests/cloudSyncDevices.test.ts` and `tests/localSaveOwner.test.ts`.
 
 **Progress outside GameState** (story quests, quest flags, fruit trees, mini-games) lives in its own
 localStorage keys. Write it with `writeProgress()` from `utils/localProgress.ts` and list the key

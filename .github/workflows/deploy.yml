@@ -91,6 +91,9 @@ jobs:
           # VITE_FIREBASE_DATABASE_URL secret is added - firebase/realtimeConfig.ts
           # no-ops without it and the game runs exactly as single-player.
           VITE_FIREBASE_DATABASE_URL: ${{ secrets.VITE_FIREBASE_DATABASE_URL }}
+          # Sunholo sign-in. Not secret; unset until the live service exists, and the
+          # game then offers Google and guest sign-in as before.
+          VITE_SUNHOLO_AUTH_URL: ${{ vars.VITE_SUNHOLO_AUTH_URL }}
           # Error reporting (public - embedded in browser JS, like the Firebase config above).
           # Unset until the VITE_SENTRY_DSN secret is added — errorReporting.ts no-ops without it.
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
