@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { FOREST_EDGE_OF_VILLAGE } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 
@@ -78,7 +79,7 @@ export const bearCave: MapDefinition = {
       fromPosition: { x: 27, y: 18 }, // East path exit — one-way back to village (no return transition in village)
       tileType: TileType.PATH,
       toMapId: 'village',
-      toPosition: { x: 21, y: 17 }, // Just right of the well
+      toPosition: FOREST_EDGE_OF_VILLAGE,
       label: 'To Village',
     },
     {

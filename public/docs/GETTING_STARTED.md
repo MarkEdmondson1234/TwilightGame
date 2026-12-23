@@ -36,9 +36,19 @@ You start at home with your Mum. Here's what to explore:
 1. **Your House** - Chat with Mum, she has advice for new players
 2. **The Village** - A friendly community with shops and neighbours
 3. **The Farm Area** - Till soil, plant seeds, and grow crops (shared with other players!)
-4. **Personal Garden** - Your private farming space (east side of the village)
+4. **Personal Garden** - Your private farming space (west side of the village)
 5. **The Forest** - Explore deeper to find secrets and forage items
 6. **The Cave** - Discover what lies beneath...
+
+### Finding Your Way
+
+The village is in the middle, with a path to every place around it. You can also walk all the way round the outside without coming back through the village:
+
+- **North** - Ancient Ruins
+- **East** - The Forest
+- **South** - The Farm (the Orchard is just beyond it)
+- **West** - Magical Lake
+- **North-west** - The Sea Side
 
 ### The HUD (Heads-Up Display)
 

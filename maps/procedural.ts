@@ -1,4 +1,4 @@
-import { type MapDefinition, TileType, type Position } from '../types';
+import { type MapDefinition, TileType, type Position, type Transition } from '../types';
 import { tileAssets } from '../assets';
 import { gameState } from '../GameState';
 import {
@@ -14,6 +14,8 @@ import {
 import { debugLog } from '../utils/debugLog';
 import { createMagicShop, MAGIC_SHOP_SPAWN } from './definitions/magicShop';
 import { createSeededRandom } from '../utils/seededRandom';
+import { FOREST, gateEndsOn, gatesOf } from './worldGates';
+import { drawTrail } from './forestTrails';
 
 /**
  * Procedural map generation functions
@@ -827,14 +829,11 @@ export function generateRandomForest(
     );
   }
 
-  const transitions = [
-    {
-      fromPosition: { x: 1, y: spawnY },
-      tileType: TileType.PATH,
-      toMapId: 'village',
-      toPosition: { x: 28, y: 16 },
-      label: 'Back to Village',
-    },
+  // The first stretch lies beside the village, with ways on round the ring; further in
+  // there is only the way back to the village.
+  const gates = gatesOf(FOREST).filter((gate) => depth === 1 || gate.toMapId === 'village');
+  const transitions: Transition[] = [
+    ...gates,
     {
       fromPosition: { x: width - 2, y: spawnY },
       tileType: TileType.PATH,
@@ -884,6 +883,16 @@ export function generateRandomForest(
       'Forest',
       `Shop spawned at depth ${forestDepth} (chance was ${(shopChance * 100).toFixed(1)}%)`
     );
+  }
+
+  // Drawn last, and without using `rng`, so everything above grows where it always did.
+  if (depth === 1) {
+    const doors = transitions.filter((way) => !gates.includes(way)).map((way) => way.fromPosition);
+    for (const { at, arrive } of gateEndsOn(FOREST)) {
+      const entrance = { x: Math.floor(arrive.x), y: Math.floor(arrive.y) };
+      drawTrail(map, { x: spawnX, y: spawnY }, entrance, doors);
+      drawTrail(map, entrance, at, doors);
+    }
   }
 
   // NPCs array for this forest

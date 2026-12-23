@@ -179,7 +179,7 @@ tempting network traffic. See `design_docs/planned/NPC_GARDENS.md`.
 
 ### Personal Garden
 
-The **Personal Garden** is your own private farming space. Find it via the path on the east side of the village.
+The **Personal Garden** is your own private farming space. Find it via the path on the west side of the village.
 
 - **Only you** can see and tend your plots here
 - Saved in your personal cloud save (if signed in)
@@ -356,7 +356,7 @@ newCrop: {
 ## Recent Improvements
 
 - ✅ **Shared farming** - Village and Farm Area plots are now shared between all signed-in players in real time
-- ✅ **Personal Garden** - A new private farming map accessible from the village's east side
+- ✅ **Personal Garden** - A new private farming map accessible from the village's west side
 - ✅ **Automatic rain watering** - When it rains or storms, all outdoor crops are watered automatically (indoor crops like those in greenhouses are not affected)
 - ✅ **Rain works offline too** - Weather is deterministic per time slot, so when you return after a break, rain that fell while the game was closed is replayed and waters the crops it reached (`utils/retroactiveRain.ts`). A crop that died before the rain is never resurrected.
 - ✅ **Gentler decay** - An unwatered crop survives 4 game days (~8 real hours): it needs water every game day, droops for 2 game days (tinted yellow-brown so you can see it), then has 1 more game day before it dies. Tune these in one place — `WATER_NEEDED` / `WILTING_GRACE` / `DEATH_GRACE` in `data/crops.ts`.

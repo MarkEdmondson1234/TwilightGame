@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 
@@ -21,13 +22,13 @@ import { tileAssets } from '../../assets';
 
 const gridString = `
 LLLLLLLLLLLLLLLL
-LGGGGeGGGGGGeGGL
-LGGGeGGGGGGGGGGL
-LGGGGGGGGGGGGGGL
-LGGGGGGGGGGGGGGL
-LGGGGGGGGGGGGGGL
-LGGQGGGGGGGQGeGL
-LGGGGGGGGGGGGGGL
+LGGGGeGGPGGGeGGL
+LGGGeGGGPGGGGGGL
+LGGGGGGGPGGGGGGL
+LGGGGGGGPGGGGGGL
+LGGGGGGGPGGGGGGL
+LGGQGGGGPGGQGeGL
+LGGGGGGGPGGGGGGL
 LGGGePPPPPPeGGGL
 LGGGGGGGGGGGGGGL
 LGGQGGGGGGGQGeGL
@@ -38,7 +39,7 @@ LGGQGGGGGGGQGeGL
 LGGGGGGGGGGGGGGL
 LGGGePPPPPPeGGGL
 LGGQGGGGGGGQGeGL
-LGGGGGGGPGGGGGeL
+LGGGGGGGGGGGGGeL
 LLLLLLLLLLLLLLLL
 `;
 
@@ -59,15 +60,9 @@ export const orchard: MapDefinition = {
     seasons: ['spring', 'summer', 'autumn'],
   },
   borderTileType: TileType.OAK_TREE, // Surround the clearing with forest
-  spawnPoint: { x: 8, y: 17 },
+  spawnPoint: { x: 8.5, y: 2.5 }, // Just in from the farm
   transitions: [
-    {
-      fromPosition: { x: 8, y: 18 },
-      tileType: TileType.PATH,
-      toMapId: 'farm_area',
-      toPosition: { x: 8, y: 1 },
-      label: 'Back to Farm',
-    },
+    ...gatesOf('orchard'), // the ways to the areas around it
   ],
   npcs: [],
 };

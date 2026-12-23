@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { gatesOf } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { tileAssets } from '../../assets';
 import { GREENHOUSE_MAP_ID } from '../../constants';
@@ -53,7 +54,7 @@ LG,,G,,G,,G,,,,L
 oGe,G,,G,,G,,,,L
 LG,,G,,G,,G,,z,t
 LPPPPPPPPPPPPPPL
-LGG,G,lPG,G,,GeL
+LGG,G,l,,,G,,GeL
 ULLtUULtULLoULLU
 `;
 
@@ -71,15 +72,9 @@ export const personalGarden: MapDefinition = {
     gridSize: 4,
     seasons: ['spring', 'summer', 'autumn'],
   },
-  spawnPoint: { x: 8, y: 24 },
+  spawnPoint: { x: 13.5, y: 17.5 }, // Just in from the village
   transitions: [
-    {
-      fromPosition: { x: 8, y: 24 },
-      tileType: TileType.PATH,
-      toMapId: 'village',
-      toPosition: { x: 6, y: 22 }, // Return to village
-      label: 'Back to Village',
-    },
+    ...gatesOf('personal_garden'), // the ways to the areas around it
     {
       // Greenhouse door — the z anchor sits at (12, 21); the walkable door
       // tile is in front of its centre door, on the row above the path.

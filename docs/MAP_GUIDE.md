@@ -114,6 +114,14 @@ Transitions allow players to move between maps. You can link to:
    - `'RANDOM_CAVE'` - Generates a random cave
    - `'RANDOM_SHOP'` - The magic shop room (`maps/definitions/magicShop.ts`), exit leads back to where the player came from
 
+### Ways between outdoor areas
+
+These are **not** written in the map files. They live in `maps/worldGates.ts`, both ends together,
+and each map takes its own with `...gatesOf('my_map')`. The areas form a ring round the village; the
+picture at the top of that file shows it. Leave by the side the next place lies on, and draw path
+(`P`) up to the gate. `tests/worldGates.test.ts` checks that every gate can be walked to and used
+from both ends. Doors of buildings are ordinary transitions, as above.
+
 ## Multi-Tile Objects (Important!)
 
 Some objects like beds, sofas, and rugs span multiple tiles. **IMPORTANT RULE:**

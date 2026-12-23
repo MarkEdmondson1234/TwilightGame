@@ -1,4 +1,5 @@
 import { type MapDefinition, TileType } from '../../types';
+import { FOREST_EDGE_OF_VILLAGE } from '../worldGates';
 import { parseGrid } from '../gridParser';
 import { createBunnyflyNPC, createSparrowNPC } from '../../utils/npcFactories';
 import { tileAssets } from '../../assets';
@@ -93,7 +94,7 @@ export const deepForest: MapDefinition = {
       fromPosition: { x: 8, y: 29 }, // West path - exit to village
       tileType: TileType.PATH,
       toMapId: 'village',
-      toPosition: { x: 15, y: 25 }, // Village center
+      toPosition: FOREST_EDGE_OF_VILLAGE,
       label: 'Back to Village',
     },
     {
@@ -107,7 +108,7 @@ export const deepForest: MapDefinition = {
       fromPosition: { x: 7, y: 27 },
       tileType: TileType.PATH,
       toMapId: 'magical_lake',
-      toPosition: { x: 14, y: 28 }, // South entrance of magical lake
+      toPosition: { x: 27.5, y: 27.5 }, // Beside the way back
       label: 'To Magical Lake',
     },
   ],
