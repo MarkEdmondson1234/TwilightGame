@@ -23,7 +23,12 @@
   .item div { flex: 1; min-width: 0; } .name { color: var(--soft); font-size: 14px; overflow-wrap: anywhere; }
   textarea { width: 100%; font: inherit; color: inherit; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-height: 58px; resize: vertical; }
   .warn { color: var(--warn); font-size: 15px; } #status { min-height: 1.5em; margin: 12px 0; }
-  .done { display: flex; flex-wrap: wrap; gap: 10px; } .done img { width: 72px; height: 72px; object-fit: contain; }
+  .done { display: flex; flex-wrap: wrap; gap: 10px; } .done img { width: 96px; height: 96px; object-fit: contain; }
+  .open { background: none; padding: 0; min-height: 0; flex: none; display: block; } .open img { display: block; }
+  dialog { border: 0; border-radius: 16px; background: var(--card); color: var(--ink); padding: 16px; width: min(96vw, 1100px); max-height: 96dvh; }
+  dialog::backdrop { background: rgb(40 28 20 / .7); }
+  dialog img { display: block; max-width: 100%; max-height: 68dvh; margin: 0 auto; background: repeating-conic-gradient(#e4dccb 0 25%, #fff 0 50%) 0 0 / 24px 24px; }
+  #actions { display: flex; flex-wrap: wrap; gap: 10px; }
   summary { cursor: pointer; padding: 11px 0; border-bottom: 1px solid var(--line); } details .done { padding: 12px 0; }
   .quiet { color: var(--soft); }
 </style>
@@ -45,6 +50,7 @@
     <a class="button" href="/TwilightGame/">Play the preview</a>
     <p class="quiet">A practice copy. It never touches your real saved game.</p>
   </section>
+  <p class="quiet">Tap any picture below to see the original, save it or send it to someone.</p>
   <h2>Waiting to go in the game</h2>
   <div id="waiting"></div>
   <h2>Sent and added to the game</h2>
@@ -52,6 +58,15 @@
   <h2>All the art in the game</h2>
   <div id="gallery"></div>
 </main>
+<dialog id="viewer" aria-labelledby="viewer-name">
+  <img id="full" alt="" />
+  <p id="viewer-name" class="name"></p>
+  <div id="actions">
+    <a id="save" class="button">Save original</a>
+    <button id="share" hidden>Send to someone</button>
+    <button id="close">Close</button>
+  </div>
+</dialog>
 <script type="module">
   const $ = (id) => document.getElementById(id);
   const make = (tag, props = {}, ...children) => {
@@ -116,9 +131,40 @@
     await show();
   };
 
+  /** A small picture that opens the original file, at full quality. */
+  function picture(file, thumb, original) {
+    const encoded = file.split('/').map(encodeURIComponent).join('/');
+    const img = make('img', { src: thumb + encoded, alt: '', title: file, loading: 'lazy' });
+    const open = make('button', { className: 'open', onclick: () => view(file, original + encoded) }, img);
+    open.setAttribute('aria-label', `Open ${file}`);
+    return open;
+  }
+
+  function view(file, url) {
+    const name = file.split('/').pop();
+    const full = $('full');
+    $('viewer-name').textContent = file;
+    $('share').hidden = true;
+    full.onload = () => ($('viewer-name').textContent = `${file} · original, ${full.naturalWidth} × ${full.naturalHeight}`);
+    full.alt = name;
+    full.src = url;
+    Object.assign($('save'), { href: url, download: name });
+    $('viewer').showModal();
+    // Fetched now, because a phone only allows sharing at the moment of the tap.
+    if (navigator.canShare) fetch(url).then((response) => response.blob()).then((blob) => {
+      const files = [new File([blob], name, { type: blob.type })];
+      if (full.getAttribute('src') !== url || !navigator.canShare({ files })) return;
+      $('share').hidden = false;
+      $('share').onclick = () => navigator.share({ files }).catch(() => {}); // Closed without sending
+    }).catch(() => {});
+  }
+  $('close').onclick = () => $('viewer').close();
+  $('viewer').onclick = (event) => { if (event.target === $('viewer')) $('viewer').close(); };
+  $('viewer').onclose = () => $('full').removeAttribute('src');
+
   async function show() {
     const { art, preview } = await request('/api/art');
-    const thumb = (file) => `/thumb/${encodeURIComponent(file)}`;
+    const sent = (item) => picture(item.file, '/thumb/', '/original/');
     $('waiting').replaceChildren(...art.filter((item) => item.status !== 'done').map((item) => {
       const note = make('textarea', { value: item.note, placeholder: 'What is it?' });
       note.setAttribute('aria-label', `What is ${item.file}?`);
@@ -129,12 +175,11 @@
           state.textContent = ' · saved';
         } catch { state.textContent = ' · not saved, try again'; }
       };
-      return make('div', { className: 'item' }, make('img', { src: thumb(item.file), alt: '', loading: 'lazy' }),
+      return make('div', { className: 'item' }, sent(item),
         make('div', {}, note, make('p', { className: 'name' }, item.file, state)));
     }));
     if (!$('waiting').children.length) $('waiting').append(make('p', { className: 'quiet', textContent: 'Nothing waiting.' }));
-    $('done').replaceChildren(...art.filter((item) => item.status === 'done')
-      .map((item) => make('img', { src: thumb(item.file), alt: item.file, title: item.file, loading: 'lazy' })));
+    $('done').replaceChildren(...art.filter((item) => item.status === 'done').map(sent));
     $('preview').hidden = !preview;
     if (preview) {
       const when = new Date(preview.builtAt).toLocaleString('en-GB', { weekday: 'long', hour: '2-digit', minute: '2-digit' });
@@ -149,9 +194,7 @@
       const folder = make('details', {}, make('summary', { textContent: `${name.replaceAll('_', ' ')} (${files.length})` }), pictures);
       folder.ontoggle = () => { // Pictures load only when a folder is opened
         if (!folder.open || pictures.children.length) return;
-        pictures.append(...files.map((file) => make('img', {
-          src: `/game-thumb/${file.split('/').map(encodeURIComponent).join('/')}`, alt: file, title: file, loading: 'lazy', width: 72, height: 72,
-        })));
+        pictures.append(...files.map((file) => picture(file, '/game-thumb/', '/game-original/')));
       };
       return folder;
     }));

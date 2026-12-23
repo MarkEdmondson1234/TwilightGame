@@ -1,0 +1,42 @@
+# Eugene and Shella
+#
+# They share the beach and hardly ever meet: Shella sells ice cream by day,
+# Eugene is an owl. Each is curious about the other. Shella asks the player to
+# find out what he is like without waking him.
+#
+# Quest flow (all in dialogue, no items to collect):
+# 1. Shella asks, by day          -> utils/npcs/seaSideNPCs.ts
+# 2. Player chats to Eugene, by night -> utils/npcs/forest/eugene.ts
+# 3. Player tells Shella, by day  -> she gives a conch shell
+#
+# Summer only, because Shella is. It waits for next summer if left unfinished.
+
+id: eugene_and_shella
+title: The Owl Next Door
+description: Shella shares the beach with an owl she has never really met. Find out what Eugene is like.
+type: discovery
+
+trigger:
+  type: manual
+
+stages:
+  - id: meet_eugene
+    stageNumber: 1
+    text: >
+      Shella would love to know what Eugene is like, but he sleeps all day.
+      Visit him on the beach after nine at night, when he is awake.
+
+  - id: tell_shella
+    stageNumber: 2
+    text: >
+      Eugene is a very relaxed owl, and he is curious about Shella too.
+      Go and tell her, in the daytime when she is up.
+
+  - id: complete
+    stageNumber: 3
+    text: Shella and Eugene know a little more about each other, and all without waking anybody up.
+    event:
+      title: Neighbours introduced
+      description: helped Shella and Eugene the owl get to know each other
+      contributor: A friendly go-between
+    end: true
