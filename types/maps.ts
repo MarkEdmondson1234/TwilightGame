@@ -151,6 +151,21 @@ export interface ImageRoomLayer extends BaseRoomLayer {
   width?: number; // Override width in pixels
   height?: number; // Override height in pixels
   centered?: boolean; // Center image in viewport
+  /** Painted flames that flicker. Needs `artWidth`. */
+  lights?: RoomLight[];
+  /** Width of the full-size painting in pixels, which `lights` are measured in */
+  artWidth?: number;
+}
+
+/** An oval of a room's painting that brightens and dims like firelight (see RoomLights). */
+export interface RoomLight {
+  /** Middle of the oval, in pixels of the full-size painting */
+  x: number;
+  y: number;
+  radiusX: number;
+  radiusY: number;
+  /** Most light it can add: 0 = none, 1 = the painting's own brightness again */
+  strength: number;
 }
 
 /**

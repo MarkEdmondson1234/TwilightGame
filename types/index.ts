@@ -31,6 +31,7 @@ export type {
   FixedDayPhase,
   LayerSeason,
   ImageRoomLayer,
+  RoomLight,
   NPCRoomLayer,
   RoomLayer,
   RoomProp,
