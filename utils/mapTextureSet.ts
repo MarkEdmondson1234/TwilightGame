@@ -206,6 +206,12 @@ function npcImages(npcs: NPC[] | undefined, out: Set<string>): void {
   }
 }
 
+/** Everybody on a map: the NPCs listed on it and those painted into a room's layers. */
+function mapNPCs(map: MapDefinition | undefined): NPC[] {
+  const layered = (map?.layers ?? []).flatMap((layer) => (layer.type === 'npc' ? [layer.npc] : []));
+  return [...(map?.npcs ?? []), ...layered];
+}
+
 /**
  * The textures a specific map needs: every tile type present in its grid (plus
  * the base types they render over), the multi-tile sprites those types trigger,
@@ -219,6 +225,10 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
   if (!map) return [];
 
   const out = new Set<string>();
+
+  // First in the queue: a street with nobody in it looks wrong for longer than
+  // a missing bush does.
+  npcImages(mapNPCs(map), out);
 
   // Tile types actually present in the grid, plus the out-of-bounds border tile.
   const tileTypes = new Set<TileType>();
@@ -240,7 +250,6 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
   // tree); those need their sprite metadata too.
   spriteImages(seen, season, out);
 
-  npcImages(map.npcs, out);
   // Static scenery (the easel in the player’s room), drawn by RoomPropsLayer
   collect(out, getRoomPropImageUrls(map));
   collect(out, map.backgroundTexture?.image);
@@ -251,6 +260,18 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
 
   // Room background images are loaded per-map by BackgroundImageLayer already.
 
+  return [...out];
+}
+
+/**
+ * The NPC pictures of every area one door away, to fetch before the player gets
+ * there. Areas made on arrival (the forest, the mines) are not known yet.
+ */
+export function getNeighbourNPCUrls(mapId: string): string[] {
+  const out = new Set<string>();
+  for (const { toMapId } of mapManager.getMap(mapId)?.transitions ?? []) {
+    npcImages(mapNPCs(mapManager.getMap(toMapId)), out);
+  }
   return [...out];
 }
 
