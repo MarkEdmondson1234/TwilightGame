@@ -724,7 +724,7 @@ export const npcAssets = {
   cow_01: '/TwilightGame/assets-optimized/npcs/cow/cow_01.png',
   cow_02: '/TwilightGame/assets-optimized/npcs/cow/cow_02.png',
   cow_portrait: '/TwilightGame/assets-optimized/npcs/cow/cow_01.png',
-  // Mother Sea assets (mystical lake spirit - rises from the magical lake)
+  // Mother Sea assets (spirit of the sea - at the Sea Side in winter)
   mother_sea_01: '/TwilightGame/assets-optimized/npcs/mother_sea/mother-sea_01.png',
   mother_sea_02: '/TwilightGame/assets-optimized/npcs/mother_sea/mother-sea_02.png',
   mother_sea_portrait: '/TwilightGame/assets-optimized/npcs/mother_sea/mother-sea_01.png',
