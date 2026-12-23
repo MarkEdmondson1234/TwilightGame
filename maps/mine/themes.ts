@@ -79,13 +79,22 @@ export function mazeSize(depth: number): { cols: number; rows: number; caverns: 
   return { cols: 11, rows: 8, caverns: 4 };
 }
 
+/**
+ * First level each ore appears on. A pickaxe upgrade is meant to be a proper
+ * expedition: ten levels each, with goblins on the way.
+ * Cracked walls hide ore from a little further down (see generateMine).
+ */
+export const ORE_LEVELS = { copper: 10, iron: 20, gold: 30 } as const;
+
 /** Which ore a vein holds: a weighted pick that shifts towards gold with depth. */
 export function oreForDepth(depth: number, roll: number): TileType {
   const weights: Array<[TileType, number]> = [
     [TileType.ORE_COAL, 3],
-    [TileType.ORE_COPPER, 4],
-    [TileType.ORE_IRON, depth >= 3 ? 3 : 0],
-    [TileType.ORE_GOLD, depth >= 6 ? 2 : 0],
+    // Above the copper there is only coal to find, so leave some of it plain.
+    [TileType.CAVE_ROCK, depth < ORE_LEVELS.copper ? 3 : 0],
+    [TileType.ORE_COPPER, depth >= ORE_LEVELS.copper ? 4 : 0],
+    [TileType.ORE_IRON, depth >= ORE_LEVELS.iron ? 3 : 0],
+    [TileType.ORE_GOLD, depth >= ORE_LEVELS.gold ? 2 : 0],
   ];
   let left = roll * weights.reduce((sum, [, weight]) => sum + weight, 0);
   for (const [tile, weight] of weights) {
