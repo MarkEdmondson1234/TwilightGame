@@ -34,12 +34,14 @@ import { farmingAssets, lookupFarmingAsset } from '../../assets';
 import { selectVariant, getPositionHash } from '../spriteVariantUtils';
 import { metadataCache } from '../MetadataCache';
 import { PixiLayer } from './PixiLayer';
+import { MineWalls, isMineRock } from './MineWalls';
 import {
   Z_TILE_BASE,
   Z_TILE_BASE_SPRITE,
   Z_TILE_BACKGROUND,
   Z_FARM_SOIL,
   Z_TILE_SPRITES,
+  Z_MINE_ORE,
   Z_SPRITE_BACKGROUND,
   Z_PLAYER,
   Z_DEPTH_SORTED_BASE,
@@ -163,8 +165,11 @@ export class TileLayer extends PixiLayer {
   // sprites are parented here instead of this.container — see getCropContainer().
   private depthContainer: PIXI.Container | null = null;
 
+  private readonly mineWalls: MineWalls;
+
   constructor() {
     super(0, true); // Z-index 0: Base tile layer
+    this.mineWalls = new MineWalls(this.container);
   }
 
   /**
@@ -238,6 +243,8 @@ export class TileLayer extends PixiLayer {
     // Hide sprites outside visible range (culling)
     this.cullSprites(visibleRange);
 
+    this.mineWalls.render(map, mapId);
+
     // Render visible tiles
     for (let y = visibleRange.minY; y <= visibleRange.maxY; y++) {
       for (let x = visibleRange.minX; x <= visibleRange.maxX; x++) {
@@ -267,6 +274,11 @@ export class TileLayer extends PixiLayer {
       const sprite = this.sprites.get(key);
       if (sprite) sprite.visible = false;
       return;
+    }
+
+    // MineWalls draws the rock; its rough edge needs floor to show beside it.
+    if (isMineRock(tileData.type)) {
+      tileData = getTileData(x, y, TileType.MINE_FLOOR) ?? tileData;
     }
 
     // Determine if we should hide this sprite during snowfall
@@ -562,6 +574,16 @@ export class TileLayer extends PixiLayer {
     const spriteKey = `${x},${y}_sprite`;
     let sprite = this.sprites.get(spriteKey);
 
+    // A mined rock becomes floor, whose picture spans several tiles. Reusing the
+    // rock's sprite would squeeze the whole picture into this one.
+    const spansTiles = !cropConfig && (tileData.textureGridSize ?? 1) > 1;
+    if (sprite && spansTiles && !(sprite instanceof PIXI.TilingSprite)) {
+      sprite.parent?.removeChild(sprite);
+      sprite.destroy();
+      this.sprites.delete(spriteKey);
+      sprite = undefined;
+    }
+
     if (!sprite || sprite instanceof PIXI.Graphics) {
       // Create new sprite (or replace Graphics with Sprite)
       if (sprite instanceof PIXI.Graphics) {
@@ -616,7 +638,8 @@ export class TileLayer extends PixiLayer {
           // Calculate scale based on texture size vs desired render size
           const textureScale = TILE_SIZE / texture.width;
           sprite.scale.set(textureScale, textureScale);
-          sprite.zIndex = Z_TILE_SPRITES;
+          sprite.zIndex =
+            tileData.baseType === TileType.MINE_FLOOR ? Z_MINE_ORE : Z_TILE_SPRITES;
         }
       }
 
@@ -1211,6 +1234,7 @@ export class TileLayer extends PixiLayer {
       sprite.destroy();
     });
     this.sprites.clear();
+    this.mineWalls.clear();
     if (this.bgTextureSprite) {
       this.bgTextureSprite.destroy();
       this.bgTextureSprite = null;

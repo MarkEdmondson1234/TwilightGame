@@ -29,6 +29,7 @@ import {
   particleAssets,
   animationAssets,
   weatherVaneAssets,
+  tileAssets,
 } from '../assets';
 import { getCharacterSpriteUrls } from './assetPreloader';
 import { resolveOutfit } from './characterOutfits';
@@ -208,6 +209,9 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
   if (tileTypes.has(WEATHER_VANE.tileType) && hasWeatherVane(mapId, WEATHER_VANE.tileType)) {
     collect(out, ...Object.values(weatherVaneAssets));
   }
+
+  // Loose stones edging the mine walls, drawn by MineWalls
+  if (tileTypes.has(TileType.MINE_WALL)) collect(out, tileAssets.wall_stones);
 
   const seen = new Set<TileType>();
   for (const tileType of tileTypes) tileImages(tileType, season, seen, out);

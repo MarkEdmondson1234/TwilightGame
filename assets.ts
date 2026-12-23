@@ -69,6 +69,7 @@ export const tileAssets = {
   // PLACEHOLDERS until drawn: composited from our own rock art by scripts/build-mine-art.mjs
   mine_wall: '/TwilightGame/assets-optimized/tiles/mine/mine_wall.png',
   cracked_wall: '/TwilightGame/assets-optimized/tiles/mine/cracked_wall.png',
+  wall_stones: '/TwilightGame/assets-optimized/tiles/mine/wall_stones.png',
   ore_coal: '/TwilightGame/assets-optimized/tiles/mine/ore_coal.png',
   ore_copper: '/TwilightGame/assets-optimized/tiles/mine/ore_copper.png',
   ore_iron: '/TwilightGame/assets-optimized/tiles/mine/ore_iron.png',
