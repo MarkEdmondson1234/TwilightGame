@@ -41,6 +41,9 @@ class SharedPlacedItemsService {
   private listeningMapId: string | null = null;
   private listeners = new Set<(removedIds: string[]) => void>();
   private reportedWriteFailure = false;
+  private answerListeners = new Set<(confirmedIds: ReadonlySet<string>) => void>();
+  /** The server (not this device's cache) has told us what is on the mirrored map. */
+  private answered = false;
   /**
    * Ids Firestore actually holds, straight from the snapshots and never touched
    * by the optimistic removals sharedPlacedItemsManager applies. Reconciling
@@ -75,6 +78,23 @@ class SharedPlacedItemsService {
     };
   }
 
+  /**
+   * Called once per map visit, when the server has first said what is there.
+   * Receives the ids it holds, leaving out writes of ours it has not accepted.
+   * Until then an item missing from the mirror means nothing.
+   */
+  onFirstAnswer(callback: (confirmedIds: ReadonlySet<string>) => void): () => void {
+    this.answerListeners.add(callback);
+    return () => {
+      this.answerListeners.delete(callback);
+    };
+  }
+
+  /** True once the mirror can be trusted to be complete. */
+  hasAnswered(): boolean {
+    return this.answered;
+  }
+
   #emit(removedIds: string[]): void {
     for (const listener of this.listeners) {
       try {
@@ -106,9 +126,12 @@ class SharedPlacedItemsService {
 
       this.unsubscribe = onSnapshot(
         collection(db, PLACED_ITEMS_COLLECTION),
+        // Without this, an answer identical to the cached one is never announced.
+        { includeMetadataChanges: true },
         (snapshot) => {
           const removedIds: string[] = [];
-          for (const change of snapshot.docChanges()) {
+          const changes = snapshot.docChanges();
+          for (const change of changes) {
             if (change.type === 'removed') {
               removedIds.push(change.doc.id);
               this.publishedIds.delete(change.doc.id);
@@ -136,7 +159,15 @@ class SharedPlacedItemsService {
             this.publishedIds.add(change.doc.id);
             sharedPlacedItemsManager.apply(item);
           }
-          this.#emit(removedIds);
+          if (changes.length > 0) this.#emit(removedIds);
+
+          if (this.answered || snapshot.metadata.fromCache) return;
+          this.answered = true;
+          const confirmed = snapshot.docs.filter(
+            (entry) => !entry.metadata.hasPendingWrites && this.publishedIds.has(entry.id)
+          );
+          const ids = new Set(confirmed.map((entry) => entry.id));
+          for (const listener of this.answerListeners) listener(ids);
         },
         (error) => {
           console.warn('[SharedItems] Listener failed:', error);
@@ -159,6 +190,7 @@ class SharedPlacedItemsService {
     this.unsubscribe = null;
     this.listeningMapId = null;
     this.publishedIds.clear();
+    this.answered = false;
     sharedPlacedItemsManager.setMap(null);
   }
 
@@ -220,6 +252,7 @@ class SharedPlacedItemsService {
   destroy(): void {
     this.stopListening();
     this.listeners.clear();
+    this.answerListeners.clear();
   }
 }
 

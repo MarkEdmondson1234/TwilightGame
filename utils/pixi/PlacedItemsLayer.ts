@@ -30,6 +30,8 @@ import { Z_DEPTH_SORTED_BASE, Z_SPRITE_BACKGROUND, Z_SURFACE_DECORATION } from '
 export class PlacedItemsLayer extends PixiLayer {
   private sprites: Map<string, PIXI.Sprite> = new Map();
   private fgSprites: Map<string, PIXI.Sprite> = new Map(); // Foreground layer sprites (e.g. bed blanket above player)
+  /** Which picture each sprite was made from, so a later one can replace it */
+  private drawnFrom: Map<string, string> = new Map();
   private blinkState: Map<string, boolean> = new Map(); // Track blink state for each item
   private lastBlinkTime: number = 0;
   private depthContainer: PIXI.Container | null = null;
@@ -102,6 +104,16 @@ export class PlacedItemsLayer extends PixiLayer {
         this.sprites.delete(key);
         sprite = undefined;
       }
+      // Another player's wreath arrives before its picture does, and is drawn as
+      // the plain item until then. Swap as soon as the picture is ready.
+      const wanted = item.customImage || item.image;
+      if (sprite && wanted && this.drawnFrom.get(key) !== wanted) {
+        if (textureManager.getTexture(wanted)) {
+          sprite.destroy();
+          this.sprites.delete(key);
+          sprite = undefined;
+        }
+      }
       const previousForeground = this.fgSprites.get(`${key}_fg`);
       if (
         previousForeground &&
@@ -117,9 +129,8 @@ export class PlacedItemsLayer extends PixiLayer {
       if (!sprite) {
         // Only request actual image URLs; item IDs are not asset aliases.
         // The manager also handles data URLs and bounds retries on failures.
-        const imageUrl = item.customImage || item.image;
-        const texture = imageUrl ? textureManager.getTexture(imageUrl) : undefined;
-        if (imageUrl && !texture) {
+        const texture = wanted ? textureManager.getTexture(wanted) : undefined;
+        if (wanted && !texture) {
           const foreground = this.fgSprites.get(`${key}_fg`);
           if (foreground) foreground.visible = false;
           continue;
@@ -149,6 +160,7 @@ export class PlacedItemsLayer extends PixiLayer {
           this.blinkState.set(key, false);
         } else {
           sprite = new PIXI.Sprite(texture);
+          this.drawnFrom.set(key, wanted);
 
           // Rotated items pivot around their own centre rather than the default top-left corner
           if (item.rotation !== undefined) {
@@ -254,6 +266,7 @@ export class PlacedItemsLayer extends PixiLayer {
       if (!renderedKeys.has(key)) {
         sprite.destroy();
         this.sprites.delete(key);
+        this.drawnFrom.delete(key);
         this.blinkState.delete(key);
         // Also remove foreground sprite if present
         const fgKey = `${key}_fg`;
@@ -274,6 +287,7 @@ export class PlacedItemsLayer extends PixiLayer {
       sprite.destroy();
     }
     this.sprites.clear();
+    this.drawnFrom.clear();
     this.blinkState.clear();
     for (const fgSprite of this.fgSprites.values()) {
       fgSprite.destroy();

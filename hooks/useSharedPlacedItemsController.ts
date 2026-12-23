@@ -22,9 +22,10 @@ import { eventBus, GameEvent } from '../utils/EventBus';
 import { gameState } from '../GameState';
 import { getSharedPlacedItemsService, getAuthService, whenFirebaseSettled } from '../firebase/safe';
 import { sharedPlacedItemsManager } from '../multiplayer/sharedPlacedItems';
+import { PlacedItemPictures } from '../multiplayer/placedItemPictures';
+import { planPlacedItems } from '../multiplayer/placedItemsPlan';
 import { loadPaintingImageDetailed } from '../utils/paintingImageService';
 import { reportMessageOnce } from '../utils/errorReporting';
-import type { PlacedItem } from '../types';
 import { debugLog } from '../utils/debugLog';
 
 export interface UseSharedPlacedItemsControllerProps {
@@ -37,17 +38,45 @@ export interface UseSharedPlacedItemsControllerReturn {
   isSharingPlacedItems: boolean;
 }
 
-/** Has anything the other player would notice changed? */
-function differs(a: PlacedItem, b: PlacedItem): boolean {
-  return (
-    a.itemId !== b.itemId ||
-    a.position.x !== b.position.x ||
-    a.position.y !== b.position.y ||
-    a.image !== b.image ||
-    a.customImage !== b.customImage ||
-    a.customScale !== b.customScale ||
-    a.rotation !== b.rotation
+/** Remember, in the save, that the server has these items of ours. */
+function noteShared(ids: Iterable<string>): void {
+  const unnoted = new Set(
+    gameState.getAllPlacedItems().flatMap((item) => (item.wasShared ? [] : [item.id]))
   );
+  const updates = [...ids].filter((id) => unnoted.has(id)).map((id) => [id, { wasShared: true }]);
+  gameState.updatePlacedItemsFromWorld(new Map(updates as Array<[string, { wasShared: true }]>));
+}
+
+/**
+ * Send our items the world is missing, and let go of those somebody picked up.
+ *
+ * Where an item differs, whoever changed it last is right. After a change made
+ * here that is us. Otherwise it is the world: the starter bed has the same id for
+ * everyone, so a new player must not put a bed that was moved back in its place.
+ */
+function settleOwnItems(mapId: string, changedBy: 'us' | 'world'): void {
+  const service = getSharedPlacedItemsService();
+  // Before the server's first answer "not in the world" is only "not known yet".
+  if (!service.isAvailable() || !service.hasAnswered()) return;
+  if (sharedPlacedItemsManager.getMapId() !== mapId) return;
+
+  const local = gameState.getAllPlacedItems().filter((item) => item.mapId === mapId);
+  const plan = planPlacedItems(local, (id) => sharedPlacedItemsManager.get(id));
+  const outgoing = [...plan.publish];
+  if (changedBy === 'us') {
+    outgoing.push(...plan.changed.map(({ ours }) => ours));
+  } else {
+    gameState.updatePlacedItemsFromWorld(
+      new Map(plan.changed.map(({ theirs }) => [theirs.id, theirs]))
+    );
+  }
+  for (const item of outgoing) {
+    if (DEBUG.MULTIPLAYER) debugLog('SharedItems', `Publishing ${item.itemId}`);
+    void service.writeItem(item).then((accepted) => {
+      if (accepted) noteShared([item.id]);
+    });
+  }
+  for (const id of plan.pickedUp) gameState.removePlacedItem(id);
 }
 
 export function useSharedPlacedItemsController(
@@ -100,27 +129,9 @@ export function useSharedPlacedItemsController(
     if (!MULTIPLAYER_ENABLED) return;
 
     let unsubscribe: (() => void) | null = null;
+    let unsubscribeAnswer: (() => void) | null = null;
     let unsubscribeAuth: (() => void) | null = null;
     let cancelled = false;
-
-    // A hung painting arrives as an id, not an image — the picture itself lives
-    // in the shared paintings collection so it is not re-downloaded with every
-    // snapshot. Fetch each one once; without this the other player sees an
-    // empty frame.
-    const hydrating = new Set<string>();
-
-    /**
-     * How many times we have tried each painting and failed. A load can miss
-     * for reasons that fix themselves — the crafting client's cloud save is
-     * still in flight when the placed item arrives (placing happens seconds
-     * after crafting), or a transient Firestore error — and without a retry a
-     * single miss meant the other player stared at an empty tile until they
-     * reloaded. Bounded, so a painting that genuinely is not there does not
-     * turn into an endless polling loop.
-     */
-    const hydrateAttempts = new Map<string, number>();
-    const MAX_HYDRATE_ATTEMPTS = 3;
-    const HYDRATE_RETRY_MS = 5000;
 
     const announce = () => {
       eventBus.emit(GameEvent.PLACED_ITEMS_CHANGED, {
@@ -149,61 +160,26 @@ export function useSharedPlacedItemsController(
       }
     };
 
-    const hydratePaintings = () => {
-      const mapId = sharedPlacedItemsManager.getMapId();
-      if (!mapId) return;
-
-      for (const item of sharedPlacedItemsManager.getItems(mapId)) {
-        if (!item.paintingId) continue;
-        if (item.customImage?.startsWith('data:')) continue;
-        if (hydrating.has(item.paintingId)) continue;
-
-        hydrating.add(item.paintingId);
-        const paintingId = item.paintingId;
-        void loadPaintingImageDetailed(paintingId).then(({ dataUrl, reason }) => {
-          if (cancelled) return;
-          if (!dataUrl) {
-            // Not there — yet. Release the id so a later snapshot can try
-            // again, and schedule one bounded retry ourselves: if the placed
-            // item was the last snapshot for a while, nothing else would
-            // re-trigger hydration and the wreath stayed invisible until
-            // reload even though the picture arrived a second later.
-            hydrating.delete(paintingId);
-            const attempts = (hydrateAttempts.get(paintingId) ?? 0) + 1;
-            hydrateAttempts.set(paintingId, attempts);
-            if (attempts <= MAX_HYDRATE_ATTEMPTS) {
-              window.setTimeout(() => {
-                if (!cancelled) hydratePaintings();
-              }, HYDRATE_RETRY_MS);
-            } else if (attempts === MAX_HYDRATE_ATTEMPTS + 1) {
-              // Out of retries: from here the item draws as its icon. Said
-              // once, out loud and to Sentry, because "I can see her wreath
-              // and she can't see mine" has no other trace — the placed item
-              // syncs fine, only its picture is absent, and the reason names
-              // which side lost it (`missing` = never uploaded by its maker;
-              // `signed-out` = we could not ask yet).
-              console.warn(
-                `[SharedItems] No picture for ${item.itemId} (${paintingId}) after ${MAX_HYDRATE_ATTEMPTS} attempts: ${reason}. Showing its icon instead.`
-              );
-              reportMessageOnce('Shared placed item picture unavailable', 'shared_world', {
-                paintingId,
-                itemId: item.itemId,
-                mapId,
-                reason,
-                signedIn: getAuthService().getState().isAuthenticated,
-              });
-            }
-            return;
-          }
-          hydrateAttempts.delete(paintingId);
-          // Re-read: the item may have moved or gone while we were fetching.
-          const current = sharedPlacedItemsManager.get(item.id);
-          if (!current) return;
-          sharedPlacedItemsManager.apply({ ...current, customImage: dataUrl });
-          announce();
+    const pictures = new PlacedItemPictures({
+      load: loadPaintingImageDetailed,
+      onArrived: announce,
+      onGivenUp: ({ itemId, paintingId, mapId }, reason) => {
+        // Said once, out loud and to Sentry, because "I can see her wreath and
+        // she can't see mine" has no other trace: the item syncs fine, only its
+        // picture is absent, and the reason names which side lost it (`missing`
+        // = never uploaded by its maker; `signed-out` = we could not ask yet).
+        console.warn(
+          `[SharedItems] No picture for ${itemId} (${paintingId}): ${reason}. Showing its icon instead.`
+        );
+        reportMessageOnce('Shared placed item picture unavailable', 'shared_world', {
+          paintingId,
+          itemId,
+          mapId,
+          reason,
+          signedIn: getAuthService().getState().isAuthenticated,
         });
-      }
-    };
+      },
+    });
 
     void (async () => {
       const loaded = await whenFirebaseSettled();
@@ -211,7 +187,19 @@ export function useSharedPlacedItemsController(
 
       unsubscribe = getSharedPlacedItemsService().onChange((removedIds) => {
         followRemovals(removedIds);
-        hydratePaintings();
+        const mapId = sharedPlacedItemsManager.getMapId();
+        if (mapId) settleOwnItems(mapId, 'world');
+        pictures.fetchMissing();
+        announce();
+      });
+
+      // Whatever we put down while offline, signed out or before this item could
+      // be shared goes out now, rather than when we next happen to place something.
+      unsubscribeAnswer = getSharedPlacedItemsService().onFirstAnswer((confirmedIds) => {
+        noteShared(confirmedIds);
+        const mapId = sharedPlacedItemsManager.getMapId();
+        if (!mapId) return;
+        settleOwnItems(mapId, 'world');
         announce();
       });
 
@@ -223,7 +211,9 @@ export function useSharedPlacedItemsController(
 
     return () => {
       cancelled = true;
+      pictures.stop();
       unsubscribe?.();
+      unsubscribeAnswer?.();
       unsubscribeAuth?.();
     };
   }, []);
@@ -242,18 +232,9 @@ export function useSharedPlacedItemsController(
       const service = getSharedPlacedItemsService();
       if (!service.isAvailable()) return;
 
-      const local = gameState.getAllPlacedItems().filter((item) => item.mapId === currentMapId);
-      const localIds = new Set(local.map((item) => item.id));
+      settleOwnItems(currentMapId, 'us');
 
-      // Publish anything of ours the world has not seen, or has seen differently.
-      for (const item of local) {
-        const published = sharedPlacedItemsManager.get(item.id);
-        if (!published || differs(item, published)) {
-          if (DEBUG.MULTIPLAYER) debugLog('SharedItems', `Publishing ${item.itemId}`);
-          void service.writeItem(item);
-        }
-      }
-
+      const localIds = new Set(gameState.getAllPlacedItems().map((item) => item.id));
       // A document that is neither ours nor still in the mirror is one we just
       // picked up: removePlacedItem drops it from the mirror optimistically, and
       // the mirror is the only thing that distinguishes "somebody else's, still

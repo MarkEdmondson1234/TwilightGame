@@ -26,7 +26,7 @@ vi.mock('firebase/firestore', () => ({
   deleteDoc: vi.fn(async (ref: { id: string }) => {
     deleted.push(ref.id);
   }),
-  onSnapshot: vi.fn((_ref, handler) => {
+  onSnapshot: vi.fn((_ref, _options, handler) => {
     snapshotHandler = handler as (snapshot: unknown) => void;
     return () => {};
   }),
@@ -61,7 +61,7 @@ function change(id: string, mapId: string) {
 }
 
 function emit(...changes: ReturnType<typeof change>[]) {
-  snapshotHandler?.({ docChanges: () => changes });
+  snapshotHandler?.({ docChanges: () => changes, docs: [], metadata: { fromCache: true } });
 }
 
 beforeEach(() => {
@@ -89,7 +89,7 @@ describe('published id scope', () => {
   it('does not report a document it could not decode', () => {
     sharedPlacedItemsService.startListening('village');
     snapshotHandler?.({
-      docChanges: () => [{ type: 'added', doc: { id: 'broken', data: () => ({ nonsense: true }) } }],
+      docChanges: () => [{ type: 'added', doc: { id: 'broken', data: () => ({ nonsense: true }) } }], docs: [], metadata: { fromCache: true },
     });
 
     // We cannot read its map, so we must not later conclude it is ours to delete.
@@ -100,7 +100,7 @@ describe('published id scope', () => {
     sharedPlacedItemsService.startListening('village');
     emit(change('bench-1', 'village'));
     snapshotHandler?.({
-      docChanges: () => [{ type: 'removed', doc: { id: 'bench-1', data: () => ({}) } }],
+      docChanges: () => [{ type: 'removed', doc: { id: 'bench-1', data: () => ({}) } }], docs: [], metadata: { fromCache: true },
     });
 
     expect(sharedPlacedItemsService.getPublishedIds()).toEqual([]);
@@ -112,5 +112,25 @@ describe('published id scope', () => {
     sharedPlacedItemsService.startListening('orchard');
 
     expect(sharedPlacedItemsService.getPublishedIds()).toEqual([]);
+  });
+
+  it('waits for the server before saying what is missing, and leaves out unsent writes', () => {
+    const answers: string[][] = [];
+    const stop = sharedPlacedItemsService.onFirstAnswer((ids) => answers.push([...ids]));
+    sharedPlacedItemsService.startListening('village');
+    const changes = [change('bench-1', 'village'), change('mine', 'village'), change('far', 'orchard')];
+    const docs = changes.map(({ doc }) => ({
+      ...doc,
+      metadata: { hasPendingWrites: doc.id === 'mine' },
+    }));
+
+    snapshotHandler?.({ docChanges: () => changes, docs, metadata: { fromCache: true } });
+    expect(sharedPlacedItemsService.hasAnswered()).toBe(false);
+    snapshotHandler?.({ docChanges: () => [], docs, metadata: { fromCache: false } });
+    snapshotHandler?.({ docChanges: () => [], docs, metadata: { fromCache: false } });
+
+    expect(sharedPlacedItemsService.hasAnswered()).toBe(true);
+    expect(answers).toEqual([['bench-1']]);
+    stop();
   });
 });

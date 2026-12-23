@@ -195,6 +195,13 @@ implementation notes: [`design_docs/planned/MULTIPLAYER.md`](design_docs/planned
    tile and publishes it** — everyone else opens it there via `utils/lavaEntrance.ts`
    rather than recomputing, or one cave ends up with two entrances.
 
+9. **Shared placed items: absence means nothing until the server has answered**
+   (`hasAnswered()`), and then it means two things. An item of ours the world lacks was
+   either never sent or picked up by a friend; `wasShared` on the item tells them apart
+   (`multiplayer/placedItemsPlan.ts`). When an item differs on arrival the world wins.
+   The mirror is emptied on every map change, so never keep a session-long "already
+   fetched" note about its items: that left every wreath bare after one trip through a door.
+
 ## Language and Localisation
 
 **IMPORTANT**: This game uses **British English** exclusively.
