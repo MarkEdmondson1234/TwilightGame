@@ -42,3 +42,7 @@ art-review/
 # Art staging folder — originals only; integrated copies live under public/assets/
 incoming-art/
 regression-detected
+
+# Preview build served by scripts/art-inbox
+dist-preview/
+dist-preview.next/

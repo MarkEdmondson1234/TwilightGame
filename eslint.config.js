@@ -176,6 +176,7 @@ export default tseslint.config(
     ignores: [
       'node_modules/',
       'dist/',
+      'dist-preview*/',
       'build/',
       'public/assets-optimized/',
       '*.config.js',
