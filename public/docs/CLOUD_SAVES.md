@@ -12,28 +12,7 @@ Cloud Saves automatically backs up your game progress to the internet. This mean
 
 ## Getting Started
 
-### Creating an Account
-
-1. Press **F1** to open Help
-2. Go to **Settings**
-3. Find the **Account** section
-4. Click **Sign Up** and enter:
-   - Your email address
-   - A password (at least 6 characters)
-5. That's it! Your account is ready
-
-### Signing In
-
-If you already have an account:
-
-1. Press **F1** → **Settings** → **Account**
-2. Click **Sign In**
-3. Enter your email and password
-4. You're in!
-
 ### Sign in with Google
-
-For even easier access:
 
 1. Press **F1** → **Settings** → **Account**
 2. Click **Sign in with Google**
@@ -46,9 +25,9 @@ Want to try the game without an account?
 
 1. Click **Play as Guest**
 2. Your progress saves locally in your browser
-3. You can create an account later to enable cloud saves
+3. You can sign in later to keep your save safe
 
-**Note:** Guest progress is only saved in your current browser. Create an account to keep your save safe!
+**Note:** Guest progress is only saved in your current browser. Sign in to keep your save safe!
 
 ## Managing Your Saves
 
@@ -70,9 +49,9 @@ If you played on both before they could sync, the game asks **"Which game do you
 
 ### Migrating Local Saves
 
-If you've been playing as a guest and create an account:
+If you've been playing as a guest and then sign in:
 
-1. Sign into your new account
+1. Sign in to your account
 2. You'll see a prompt: "Migrate local save?"
 3. Click **Yes** to copy your guest progress to the cloud
 4. Your progress is now safe!
@@ -81,17 +60,13 @@ If you've been playing as a guest and create an account:
 
 ### "Not signed in" message
 
-Make sure you've created an account or signed in. Check the Account section in Settings.
+Make sure you've signed in. Check the Account section in Settings.
 
 ### Save not syncing
 
 - Check your internet connection
 - Click the cloud sync button in Settings to force a sync
 - Wait a moment and try again
-
-### Lost my password
-
-Currently, password reset must be done through the Firebase console. Contact the game developer for help.
 
 ### Playing offline
 
@@ -131,7 +106,7 @@ Your **Personal Garden** plots are saved in your personal cloud save as normal.
 1. **Sign in before playing** to ensure your progress syncs
 2. **Check the cloud icon** in Settings to see your sync status
 3. **Use Google sign-in** for the easiest experience
-4. **Create an account early** so you don't lose guest progress
+4. **Sign in early** so you don't lose guest progress
 5. **NPC memories sync too** — Sign in on a new device and NPCs will still remember your conversations
 
 Enjoy your adventure across all your devices!

@@ -313,14 +313,15 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Check if user is an admin (email whitelist)
+    // Check if user is an admin (Sunholo sign-in's claim, or the older email
+    // list for Google sign-in). Same rule as firebase/adminUtils.ts.
     function isAdmin() {
       return request.auth != null &&
-             request.auth.token.email != null &&
-             request.auth.token.email in [
-               'me@markedmondson.me',
-               'sanneharder@gmail.com'
-             ];
+             (request.auth.token.get('admin', false) == true ||
+              request.auth.token.get('email', '') in [
+                'me@markedmondson.me',
+                'sanneharder@gmail.com'
+              ]);
     }
 
     // Validate user profile structure

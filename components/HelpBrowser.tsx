@@ -19,9 +19,12 @@ import {
   type AuthState,
   type SyncState,
 } from '../firebase/safe';
+import { signInError, sunholoAuthUrl } from '../firebase/sunholoAuth';
 import { reportError } from '../utils/errorReporting';
 import { getChatHistory, onChatHistoryChange } from '../multiplayer/chatHistory';
 import SharedWorldStatus from './SharedWorldStatus';
+import AccountSignIn, { SunholoSignInButton } from './account/AccountSignIn';
+import GrownUpTools from './account/GrownUpTools';
 import { DOC_FILES } from '../data/helpDocs';
 
 interface HelpBrowserProps {
@@ -80,9 +83,6 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
   const [firebaseReady, setFirebaseReady] = useState<boolean | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string>('');
-  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
-  const [emailInput, setEmailInput] = useState<string>('');
-  const [passwordInput, setPasswordInput] = useState<string>('');
   const [syncState, setSyncState] = useState<SyncState | null>(null);
   const [syncLoading, setSyncLoading] = useState(false);
 
@@ -197,7 +197,10 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
   useEffect(() => {
     let active = true;
     void safeInitializeFirebase().then((ready) => {
-      if (active) setFirebaseReady(!!ready);
+      if (!active) return;
+      setFirebaseReady(!!ready);
+      const failed = signInError();
+      if (failed) setAuthError(failed);
     });
     return () => {
       active = false;
@@ -205,87 +208,6 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
   }, []);
 
   // Auth handlers
-  const handleSignIn = async () => {
-    if (!emailInput.trim() || !passwordInput) {
-      setAuthError('Please enter email and password');
-      return;
-    }
-    setAuthLoading(true);
-    setAuthError('');
-    try {
-      if (!(await ensureFirebaseReady())) return;
-      await getAuthService().signIn(emailInput.trim(), passwordInput);
-      setEmailInput('');
-      setPasswordInput('');
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Sign in failed';
-      setAuthError(message);
-      reportError(error, 'auth', { action: 'signIn' });
-    } finally {
-      setAuthState(getAuthService().getState());
-      setAuthLoading(false);
-    }
-  };
-
-  const handleSignUp = async () => {
-    if (!emailInput.trim() || !passwordInput) {
-      setAuthError('Please enter email and password');
-      return;
-    }
-    if (passwordInput.length < 6) {
-      setAuthError('Password must be at least 6 characters');
-      return;
-    }
-    setAuthLoading(true);
-    setAuthError('');
-    try {
-      if (!(await ensureFirebaseReady())) return;
-      const displayName = emailInput.split('@')[0];
-      await getAuthService().signUp(emailInput.trim(), passwordInput, displayName);
-      setEmailInput('');
-      setPasswordInput('');
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Sign up failed';
-      setAuthError(message);
-      reportError(error, 'auth', { action: 'signUp' });
-    } finally {
-      setAuthState(getAuthService().getState());
-      setAuthLoading(false);
-    }
-  };
-
-  const handleGoogleSignIn = async () => {
-    setAuthLoading(true);
-    setAuthError('');
-    try {
-      if (!firebaseReady) return;
-      await getAuthService().signInWithGoogle();
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Google sign in failed';
-      setAuthError(message);
-      reportError(error, 'auth', { action: 'signInWithGoogle' });
-    } finally {
-      setAuthState(getAuthService().getState());
-      setAuthLoading(false);
-    }
-  };
-
-  const handlePlayAsGuest = async () => {
-    setAuthLoading(true);
-    setAuthError('');
-    try {
-      if (!(await ensureFirebaseReady())) return;
-      await getAuthService().signInAnonymously();
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : 'Guest sign in failed';
-      setAuthError(message);
-      reportError(error, 'auth', { action: 'signInAnonymously' });
-    } finally {
-      setAuthState(getAuthService().getState());
-      setAuthLoading(false);
-    }
-  };
-
   const handleSaveNow = async () => {
     setSyncLoading(true);
     setAuthError('');
@@ -765,15 +687,20 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
 
                       {!authState.user.isAnonymous && (
                         <p style={{ color: colours.text }}>
-                          <strong>Email:</strong> {authState.user.email}
+                          <strong>{authState.user.email ? 'Email:' : 'Name:'}</strong>{' '}
+                          {authState.user.email ?? authState.user.displayName}
                         </p>
                       )}
 
                       {authState.user.isAnonymous && (
                         <p className="text-sm" style={{ color: colours.textLight }}>
-                          Playing as guest. Create an account to keep your saves safe!
+                          Playing as guest. Sign in to keep your saves safe!
                         </p>
                       )}
+                      {authState.user.isAnonymous && sunholoAuthUrl() && (
+                        <SunholoSignInButton colours={colours} onError={setAuthError} />
+                      )}
+                      <GrownUpTools colours={colours} roles={authState.roles} />
 
                       {/* Cloud Sync Status */}
                       {syncState && syncState.status !== 'offline' && (
@@ -837,186 +764,12 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
                       </button>
                     </div>
                   ) : (
-                    /* Not signed in state */
-                    <div className="space-y-4">
-                      <div
-                        className="inline-flex items-center px-3 py-1 rounded-full text-sm font-serif font-semibold mb-2"
-                        style={{
-                          background: colours.parchmentDarker,
-                          color: colours.textLight,
-                          border: `1px solid ${colours.wood}`,
-                        }}
-                      >
-                        ○ Not signed in
-                      </div>
-
-                      {/* Toggle between Sign In and Sign Up */}
-                      <div className="flex gap-2 mb-4">
-                        <button
-                          onClick={() => setAuthMode('signin')}
-                          className="px-4 py-2 font-serif font-semibold rounded transition-all"
-                          style={{
-                            background:
-                              authMode === 'signin'
-                                ? `linear-gradient(to bottom, ${colours.brass}, ${colours.brassDark})`
-                                : 'transparent',
-                            color: authMode === 'signin' ? '#fff' : colours.textLight,
-                            border: `2px solid ${authMode === 'signin' ? colours.brassDark : colours.wood}`,
-                          }}
-                        >
-                          Sign In
-                        </button>
-                        <button
-                          onClick={() => setAuthMode('signup')}
-                          className="px-4 py-2 font-serif font-semibold rounded transition-all"
-                          style={{
-                            background:
-                              authMode === 'signup'
-                                ? `linear-gradient(to bottom, ${colours.brass}, ${colours.brassDark})`
-                                : 'transparent',
-                            color: authMode === 'signup' ? '#fff' : colours.textLight,
-                            border: `2px solid ${authMode === 'signup' ? colours.brassDark : colours.wood}`,
-                          }}
-                        >
-                          Sign Up
-                        </button>
-                      </div>
-
-                      {/* Email/Password form */}
-                      <form
-                        className="space-y-3"
-                        onSubmit={(event) => {
-                          event.preventDefault();
-                          void (authMode === 'signin' ? handleSignIn() : handleSignUp());
-                        }}
-                      >
-                        <div>
-                          <label
-                            htmlFor="account-email"
-                            className="block mb-1 text-sm font-serif"
-                            style={{ color: colours.textLight }}
-                          >
-                            Email
-                          </label>
-                          <input
-                            id="account-email"
-                            name="email"
-                            autoComplete="email"
-                            enterKeyHint="next"
-                            required
-                            type="email"
-                            value={emailInput}
-                            onChange={(e) => setEmailInput(e.target.value)}
-                            placeholder="your@email.com"
-                            className="w-full min-h-12 px-3 py-2 text-base rounded focus-visible:outline-2"
-                            style={{
-                              background: colours.parchment,
-                              border: `2px solid ${colours.wood}`,
-                              color: colours.text,
-                            }}
-                          />
-                        </div>
-                        <div>
-                          <label
-                            htmlFor="account-password"
-                            className="block mb-1 text-sm font-serif"
-                            style={{ color: colours.textLight }}
-                          >
-                            Password
-                          </label>
-                          <input
-                            id="account-password"
-                            name="password"
-                            autoComplete={
-                              authMode === 'signup' ? 'new-password' : 'current-password'
-                            }
-                            enterKeyHint="go"
-                            required
-                            type="password"
-                            value={passwordInput}
-                            onChange={(e) => setPasswordInput(e.target.value)}
-                            placeholder={
-                              authMode === 'signup' ? 'At least 6 characters' : '••••••••'
-                            }
-                            className="w-full min-h-12 px-3 py-2 text-base rounded focus-visible:outline-2"
-                            style={{
-                              background: colours.parchment,
-                              border: `2px solid ${colours.wood}`,
-                              color: colours.text,
-                            }}
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          disabled={authLoading}
-                          className="w-full px-4 py-2 font-serif font-semibold rounded transition-all hover:brightness-110 disabled:opacity-50"
-                          style={{
-                            background: 'linear-gradient(to bottom, #4a7c4a, #3d663d)',
-                            color: '#ffeedd',
-                            border: '2px solid #2d4d2d',
-                          }}
-                        >
-                          {authLoading
-                            ? 'Please wait...'
-                            : authMode === 'signin'
-                              ? 'Sign In'
-                              : 'Create Account'}
-                        </button>
-                      </form>
-
-                      {/* Divider */}
-                      <div className="flex items-center gap-4 my-4">
-                        <div
-                          className="flex-1"
-                          style={{ borderTop: `1px solid ${colours.wood}` }}
-                        />
-                        <span className="text-sm font-serif" style={{ color: colours.textLight }}>
-                          or
-                        </span>
-                        <div
-                          className="flex-1"
-                          style={{ borderTop: `1px solid ${colours.wood}` }}
-                        />
-                      </div>
-
-                      {firebaseReady === false && (
-                        <button
-                          onClick={() => void ensureFirebaseReady()}
-                          className="w-full min-h-12 underline"
-                          style={{ color: colours.text }}
-                        >
-                          Reconnect to sign-in service
-                        </button>
-                      )}
-                      {/* Alternative sign-in methods */}
-                      <div className="flex flex-col gap-2">
-                        <button
-                          onClick={handleGoogleSignIn}
-                          disabled={authLoading || !firebaseReady}
-                          className="w-full px-4 py-2 font-serif font-semibold rounded transition-all hover:brightness-110 disabled:opacity-50 flex items-center justify-center gap-2"
-                          style={{
-                            background: 'linear-gradient(to bottom, #fff, #f5f5f5)',
-                            color: '#333',
-                            border: '2px solid #ddd',
-                          }}
-                        >
-                          <span aria-hidden="true">🔵</span>{' '}
-                          {firebaseReady === null ? 'Preparing sign-in…' : 'Sign in with Google'}
-                        </button>
-                        <button
-                          onClick={handlePlayAsGuest}
-                          disabled={authLoading}
-                          className="w-full px-4 py-2 font-serif font-semibold rounded transition-all hover:brightness-110 disabled:opacity-50"
-                          style={{
-                            background: `linear-gradient(to bottom, ${colours.parchment}, ${colours.parchmentDark})`,
-                            color: colours.textLight,
-                            border: `2px solid ${colours.wood}`,
-                          }}
-                        >
-                          Play as Guest
-                        </button>
-                      </div>
-                    </div>
+                    <AccountSignIn
+                      colours={colours}
+                      firebaseReady={firebaseReady}
+                      ensureFirebaseReady={ensureFirebaseReady}
+                      onError={setAuthError}
+                    />
                   )}
 
                   {/* What this device knows about the shared world — the

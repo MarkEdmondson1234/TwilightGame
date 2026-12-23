@@ -9,11 +9,17 @@
  *
  * Uses jsdom (the project default environment).
  */
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import SplashScreen from '../components/SplashScreen';
 
 describe('SplashScreen', () => {
+  // An open Help page outlives the component on purpose; not the test, though.
+  afterEach(() => {
+    const close = screen.queryByRole('button', { name: 'Close' });
+    if (close) fireEvent.click(close);
+  });
+
   it('renders the title and a Play button without throwing', () => {
     render(<SplashScreen onPlay={() => {}} />);
     expect(screen.getByText('Clover Village')).toBeInTheDocument();
@@ -55,5 +61,15 @@ describe('SplashScreen', () => {
     // splash's Play button no longer does, and onPlay was never invoked.
     expect(screen.queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
     expect(onPlay).not.toHaveBeenCalled();
+  });
+
+  it('keeps an open page open while the game loads behind it', () => {
+    // App moves the splash to another place in its tree at each loading stage.
+    const { unmount } = render(<SplashScreen onPlay={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Account / Multiplayer' }));
+    unmount();
+    render(<SplashScreen onPlay={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
   });
 });

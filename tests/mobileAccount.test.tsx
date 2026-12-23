@@ -3,7 +3,6 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const cloud = vi.hoisted(() => ({
   ready: false,
-  signIn: vi.fn().mockResolvedValue({}),
   google: vi.fn().mockResolvedValue({}),
   prepare: vi.fn(),
   subscribe: vi.fn(),
@@ -13,7 +12,6 @@ vi.mock('../firebase/safe', () => ({
   getAuthService: () => ({
     onAuthStateChange: cloud.subscribe,
     getState: () => ({ user: null, isLoading: false, isAuthenticated: false, isAnonymous: false }),
-    signIn: cloud.signIn,
     signInWithGoogle: cloud.google,
   }),
   getSyncManager: () => ({ onStateChange: () => () => {} }),
@@ -50,6 +48,7 @@ import HelpBrowser from '../components/HelpBrowser';
 describe('mobile account access', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubEnv('VITE_SUNHOLO_AUTH_URL', '');
     cloud.ready = false;
     cloud.prepare.mockImplementation(async () => {
       cloud.ready = true;
@@ -61,17 +60,19 @@ describe('mobile account access', () => {
     });
   });
 
-  it('opens account directly, submits the labelled form and preserves password spaces', async () => {
+  it('opens account directly, without the email form that could never work', () => {
     render(<HelpBrowser initialTab="account" onClose={() => {}} />);
     expect(screen.queryByRole('heading', { name: 'Character' })).not.toBeInTheDocument();
-    const email = screen.getByLabelText('Email');
-    const password = screen.getByLabelText('Password');
-    fireEvent.change(email, { target: { value: 'player@example.com' } });
-    fireEvent.change(password, { target: { value: ' secret ' } });
-    fireEvent.submit(email.closest('form')!);
-    await waitFor(() =>
-      expect(cloud.signIn).toHaveBeenCalledWith('player@example.com', ' secret ')
-    );
+    expect(screen.queryByLabelText('Password')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Play as Guest' })).toBeEnabled();
+  });
+
+  it('offers Sunholo sign-in instead of Google once it is set up', () => {
+    vi.stubEnv('VITE_SUNHOLO_AUTH_URL', 'https://sign-in.example');
+    render(<HelpBrowser initialTab="account" onClose={() => {}} />);
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /Google/ })).toBeNull();
+    vi.unstubAllEnvs();
   });
 
   it('prepares the service before Google is tapped and resubscribes after loading', async () => {
@@ -85,17 +86,15 @@ describe('mobile account access', () => {
     expect(cloud.prepare).toHaveBeenCalledTimes(preparations);
   });
 
-  it('retains the email and shows a recoverable Google failure', async () => {
+  it('shows a recoverable Google failure', async () => {
     cloud.google.mockRejectedValueOnce(
       new Error('Google sign-in could not complete. Please try again.')
     );
     render(<HelpBrowser initialTab="account" onClose={() => {}} />);
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'player@example.com' } });
     const google = await screen.findByRole('button', { name: 'Sign in with Google' });
     await waitFor(() => expect(google).toBeEnabled());
     fireEvent.click(google);
     expect(await screen.findByRole('alert')).toHaveTextContent('Google sign-in could not complete');
-    expect(screen.getByLabelText('Email')).toHaveValue('player@example.com');
     expect(google).toBeEnabled();
   });
 });

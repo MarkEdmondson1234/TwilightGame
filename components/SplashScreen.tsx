@@ -16,6 +16,7 @@ import { TimeManager, Season } from '../utils/TimeManager';
 import { audioManager } from '../utils/AudioManager';
 import { CUTSCENE_DIR, SEASON_SCENES } from '../utils/splashScenes';
 import { SPLASH_HOME_TITLE } from '../utils/splashLocation';
+import { isReturningFromSignIn } from '../firebase/sunholoAuth';
 import type { SplashResume } from '../utils/splashResume';
 import { Z_SPLASH_SCREEN, zClass } from '../zIndex';
 
@@ -42,13 +43,25 @@ const SEASON_MUSIC: Record<Season, string> = {
 
 const TITLE_FONT = 'Georgia, "Times New Roman", serif';
 
+/**
+ * The Help page that is open, if any. Outside the component because App renders
+ * the splash in a different place at each stage of loading, so React builds it
+ * anew each time and an open page used to close by itself.
+ */
+let openHelpTab: string | null = null;
+
 const SplashScreen: React.FC<SplashScreenProps> = ({
   onPlay,
   title = SPLASH_HOME_TITLE,
   resume,
 }) => {
-  const [showHelp, setShowHelp] = useState(false);
-  const [helpTab, setHelpTab] = useState('getting-started');
+  // Someone back from signing in needs to see who they now are, or what went wrong.
+  const [helpTab, setHelpTab] = useState(
+    () => openHelpTab ?? (isReturningFromSignIn() ? 'account' : null)
+  );
+  useEffect(() => {
+    openHelpTab = helpTab;
+  }, [helpTab]);
 
   // Read the season fresh on each mount rather than memoising — the splash
   // only mounts once per page load, so there's no benefit to memoising and
@@ -80,8 +93,8 @@ const SplashScreen: React.FC<SplashScreenProps> = ({
   // compared against the game's z-indexed overlays directly.
   return (
     <div className={`fixed inset-0 ${zClass(Z_SPLASH_SCREEN)}`}>
-      {showHelp ? (
-        <HelpBrowser initialTab={helpTab} onClose={() => setShowHelp(false)} />
+      {helpTab ? (
+        <HelpBrowser initialTab={helpTab} onClose={() => setHelpTab(null)} />
       ) : (
         <div className="splash-layout select-none">
           <div className="splash-art">
@@ -149,20 +162,14 @@ const SplashScreen: React.FC<SplashScreenProps> = ({
               </button>
 
               <button
-                onClick={() => {
-                  setHelpTab('account');
-                  setShowHelp(true);
-                }}
+                onClick={() => setHelpTab('account')}
                 className="min-h-12 px-4 text-amber-100 underline underline-offset-4"
                 style={{ fontFamily: TITLE_FONT }}
               >
                 Account / Multiplayer
               </button>
               <button
-                onClick={() => {
-                  setHelpTab('getting-started');
-                  setShowHelp(true);
-                }}
+                onClick={() => setHelpTab('getting-started')}
                 className="mt-3 text-sm text-amber-100/70 hover:text-amber-100 transition-colors duration-200 cursor-pointer underline underline-offset-4"
                 style={{ fontFamily: TITLE_FONT }}
               >
