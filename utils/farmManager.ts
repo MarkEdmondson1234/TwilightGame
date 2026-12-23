@@ -1624,6 +1624,9 @@ class FarmManager {
    */
   private async flushDirtyPlots(): Promise<void> {
     if (this.dirtySharedPlots.size === 0) return;
+    // Nobody signed in, so nothing can be shared. That is not a failure: keep
+    // the plots queued for a later sign-in and leave the reports for real ones.
+    if (!getAuthService().getState().user) return;
 
     try {
       const { getCommunityGardenService } = await import('../firebase/safe');
