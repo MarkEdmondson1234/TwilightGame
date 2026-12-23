@@ -21,7 +21,7 @@ export const GRUMBLESTONE_CONFIG: CombatantConfig = {
   npcName: 'Grumblestone',
   moveWeights: { strike: 0.2, dodge: 0.1, block: 0.7 },
   feintRate: 0.05,
-  portraitSprite: npcAssets.grumblestone_idle,
+  portraitSprite: npcAssets.grumblestone_1,
   telegraphText: {
     strike: [
       '*The Grumblestone rocks backwards, ready to roll...*',
