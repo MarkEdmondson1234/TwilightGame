@@ -10,6 +10,7 @@
  * classification (farm, forage, transition, NPC, cooking, etc.).
  */
 
+import { rockAt } from '../utils/mining';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { ViewFrame } from '../utils/viewFrame';
 import { type Position, TileType } from '../types';
@@ -122,6 +123,9 @@ function classifyTile(tileX: number, tileY: number, mapId: string): HighlightCat
     (item) => item.position.x === tileX && item.position.y === tileY
   );
   if (hasPlacedItem) return 'pickup';
+
+  // Rocks and ore in the mines
+  if (rockAt({ x: tileX + 0.5, y: tileY + 0.5 }, mapId)) return 'forage';
 
   // Check forageable tiles
   if (FORAGEABLE_TILES.has(tileType)) return 'forage';

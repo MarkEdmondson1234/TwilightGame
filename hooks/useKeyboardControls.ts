@@ -3,6 +3,7 @@
  * Handles all keyboard input for the game
  */
 
+import { mineNearby } from '../utils/mineNearby';
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { type Position, TileType } from '../types';
 import { mapManager } from '../maps/MapManager';
@@ -345,6 +346,14 @@ export function useKeyboardControls(config: KeyboardControlsConfig) {
           'Keyboard Action',
           `Using tool: ${currentTool} (selected slot: ${selectedItemSlotRef.current})`
         );
+
+        // A rock within reach of the pickaxe. Null when there is a door or somebody to talk to.
+        const swing = mineNearby(playerPosRef.current, currentMapId);
+        if (swing) {
+          if (swing.swung) onFarmActionAnimation('till', swing.at);
+          if (swing.message) onShowToast?.(swing.message, swing.messageType);
+          return;
+        }
 
         const farmResult = handleFarmAction(
           playerPosRef.current,

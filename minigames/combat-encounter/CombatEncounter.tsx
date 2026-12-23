@@ -20,6 +20,7 @@ import { Z_DIALOGUE, zClass } from '../../zIndex';
 import { eventBus, GameEvent } from '../../utils/EventBus';
 import { audioManager } from '../../utils/AudioManager';
 import { trimField, MAX_BATTLE_LINE_CHARS } from '../../multiplayer/battle';
+import { USABLE_ITEMS } from './usableItems';
 import type { BattlePhase } from '../../multiplayer/battle';
 
 // =============================================================================
@@ -147,21 +148,6 @@ const TimerBar: React.FC<{ progress: number; active: boolean }> = ({ progress, a
 // =============================================================================
 // Item picker (simple inline list)
 // =============================================================================
-
-const USABLE_ITEMS = [
-  { id: 'healing_salve', label: 'Healing Salve' },
-  { id: 'wakefulness_brew', label: 'Wakefulness Brew' },
-  { id: 'food_tea', label: 'Tea' },
-  { id: 'food_bread', label: 'Bread' },
-  { id: 'food_cookies', label: 'Cookies' },
-  { id: 'food_french_toast', label: 'French Toast' },
-  { id: 'food_crepes', label: 'Crepes' },
-  { id: 'food_spaghetti', label: 'Spaghetti' },
-  { id: 'food_pizza', label: 'Pizza' },
-  { id: 'food_roast_dinner', label: 'Roast Dinner' },
-  { id: 'food_chocolate_cake', label: 'Chocolate Cake' },
-  { id: 'food_ice_cream', label: 'Ice Cream' },
-];
 
 const ItemPicker: React.FC<{
   actions: MiniGameComponentProps['context']['actions'];

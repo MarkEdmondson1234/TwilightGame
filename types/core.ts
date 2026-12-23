@@ -173,6 +173,13 @@ export enum TileType {
   INVISIBLE_WALL, // Blocks movement but renders as transparent (invisible boundary)
   // Buildings (appended to keep existing numeric values stable for any persisted data)
   GREENHOUSE, // Glass greenhouse (private garden — grow any crop all year round)
+  // Mines (see maps/mine/ and data/mining.ts)
+  MINE_WALL, // Solid rock between the tunnels
+  CRACKED_WALL, // Looks like mine wall but a pickaxe breaks through it
+  ORE_COAL,
+  ORE_COPPER,
+  ORE_IRON,
+  ORE_GOLD,
 }
 
 export interface Position {

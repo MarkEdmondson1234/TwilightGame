@@ -22,6 +22,7 @@ export const PROGRESS_KEYS: readonly string[] = [
   'wizard_trials_bubble_popped',
   'wizard_trials_mordecai_revealed',
   'mfp_declined_final',
+  'twilight_mine_day',
 ];
 export const PROGRESS_PREFIXES: readonly string[] = ['twilight_minigame_'];
 

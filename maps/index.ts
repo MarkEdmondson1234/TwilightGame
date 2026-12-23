@@ -41,6 +41,7 @@ import {
 } from './procedural';
 import { gameState } from '../GameState';
 import { debugLog } from '../utils/debugLog';
+import { applyMineProgress } from '../utils/mineProgress';
 
 /**
  * Initialize all maps and color schemes
@@ -180,7 +181,9 @@ function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number
       }
       case 'cave': {
         const depth = gameState.getCaveDepth();
-        newMap = generateRandomCave(dailyProceduralSeed('cave', depth), depth);
+        newMap = applyMineProgress(
+          generateRandomCave(dailyProceduralSeed('cave', depth), depth)
+        );
         break;
       }
       case 'shop': {

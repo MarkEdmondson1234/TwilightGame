@@ -31,6 +31,7 @@ import { yuleCelebrationManager } from './YuleCelebrationManager';
 import { debugLog } from './debugLog';
 import { ensureTinyWreathTable } from './tinyWreathLesson';
 import { setSlowMinuteContext } from './sessionDiagnostics';
+import { applyMineProgress } from './mineProgress';
 import { getSlowMinuteRuntimeContext } from './diagnosticsRuntimeContext';
 
 /**
@@ -409,7 +410,7 @@ export async function initializeGameAssets(
     if (mapType === 'forest') {
       newMap = generateRandomForest(seed, generatedDepth);
     } else if (mapType === 'cave') {
-      newMap = generateRandomCave(seed, generatedDepth);
+      newMap = applyMineProgress(generateRandomCave(seed, generatedDepth));
     } else if (mapType === 'shop') {
       const playerLoc = gameState.getPlayerLocation();
       newMap = generateRandomShop(seed, playerLoc.mapId, playerLoc.position);
