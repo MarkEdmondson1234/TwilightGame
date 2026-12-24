@@ -662,21 +662,24 @@ export function useInteractionController(
       // Mining is the same: its provider measures the player's reach to the rock itself.
       const OWN_REACH_TYPES = new Set([
         'mine_rock',
-        'use_mine_lift',
+        'use_travel_stop',
+        'clear_brambles',
         'enter_leap_cave',
         'prune_tree',
         'mulch_tree',
         'harvest_fruit_tree',
         'apply_verdant_surge',
       ]);
-      const checksOwnReach = interactions.every((i) => OWN_REACH_TYPES.has(i.type));
       const isBackgroundImageRoom = mapManager.getCurrentMap()?.renderMode === 'background-image';
-      if (!isBackgroundImageRoom && !checksOwnReach) {
+      if (!isBackgroundImageRoom) {
         const currentPlayerPos = playerPosRef.current;
         const distanceToClick = getDistance(currentPlayerPos, clickInfo.worldPos);
         const isNearby = distanceToClick <= INTERACTION.RANGE;
 
         if (!isNearby) {
+          // Something else drawn at the same spot must not put these out of reach.
+          const reachable = interactions.filter((i) => OWN_REACH_TYPES.has(i.type));
+          if (reachable.length > 0) return reachable;
           onShowToast('Too far away!', 'info');
           return null;
         }
@@ -912,7 +915,7 @@ export function useInteractionController(
       activeNPC ||
       isCutscenePlaying ||
       ui.helpBrowser ||
-        ui.recipeBook ||
+      ui.recipeBook ||
       ui.characterCreator ||
       ui.inventory
     ) {

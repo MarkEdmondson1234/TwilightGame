@@ -71,7 +71,7 @@ import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
 import { getPortraitSprite } from './utils/portraitSprites';
 import { handleDialogueAction } from './utils/dialogueHandlers';
-import { recordBeaten } from './utils/mineProgress';
+import { recordBeaten } from './utils/beatenToday';
 import { handleOpenCooking } from './utils/actionHandlers';
 import { getLavaLakeAnchor, getTileCoords } from './utils/mapUtils';
 import { chooseLavaEntranceTile, openLavaEntranceAt } from './utils/lavaEntrance';
@@ -156,9 +156,9 @@ import { convertInventoryToUI } from './utils/inventoryUIHelper';
 import ShopUI from './components/ShopUI';
 import FurnitureCatalogueUI from './components/FurnitureCatalogueUI';
 import GiftModal, { type GiftResult } from './components/GiftModal';
-import MineLift from './components/MineLift';
+import TravelStops from './components/TravelStops';
 import { useLavaLevels } from './hooks/useLavaLevels';
-import { useMineLift } from './hooks/useMineLift';
+import { useTravelStops } from './hooks/useTravelStops';
 import BasketModal from './components/BasketModal';
 import HarvestFeastModal from './components/HarvestFeastModal';
 import GlamourModal from './components/GlamourModal';
@@ -1006,11 +1006,11 @@ const App: React.FC = () => {
     return spawn;
   };
 
-  const closeMineLift = useCallback(() => closeUI('mineLift'), [closeUI]);
-  const rideMineLift = useMineLift({
+  const closeTravelStops = useCallback(() => closeUI('travelStops'), [closeUI]);
+  const { by: travelBy, travelTo } = useTravelStops({
     currentMapId,
-    onOpen: useCallback(() => openUI('mineLift'), [openUI]),
-    onClose: closeMineLift,
+    onOpen: useCallback(() => openUI('travelStops'), [openUI]),
+    onClose: closeTravelStops,
     onMapTransition: handleMapTransition,
     onShowToast: showToast,
   });
@@ -3266,12 +3266,8 @@ const App: React.FC = () => {
           onShowToast={showToast}
         />
       )}
-      {ui.mineLift && (
-        <MineLift
-          currentDepth={gameState.getCaveDepth()}
-          onRide={rideMineLift}
-          onClose={closeMineLift}
-        />
+      {ui.travelStops && (
+        <TravelStops by={travelBy} onTravel={travelTo} onClose={closeTravelStops} />
       )}
 
       {ui.basketModal && (
