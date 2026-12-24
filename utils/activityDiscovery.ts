@@ -25,12 +25,12 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
   {
     id: 'tiny-wreath',
     title: 'Make a little wreath',
-    hint: 'Ask Mum, then use the crafting table in your room.',
+    hint: 'Ask Mum, then use the crafting table in the seed shed.',
     itemId: 'crop_lavender',
     invitation:
-      'Mum smiles. “Mushra left you a basket of dried flowers, and a little flower workshop upstairs in your room to try!”',
+      'Mum smiles. “Mushra left you a basket of dried flowers, and there’s a crafting table in the seed shed to try them on!”',
     directions:
-      'Ask Mum in the kitchen about making a little wreath for four starter flowers. Go upstairs to your room, tap the crafting table and choose Make a Wreath. Select a flower, tap the ring, and repeat until you have at least four. Create Wreath puts your decoration in your bag and uses the arranged materials. No gold fee; available all year.',
+      'Ask Mum in the kitchen about making a little wreath for four starter flowers. Go to the seed shed on the farm, tap the crafting table and choose Make a Wreath. Select a flower, tap the ring, and repeat until you have at least four. Create Wreath puts your decoration in your bag and uses the arranged materials. No gold fee; available all year.',
   },
   {
     id: 'crate-trail',
@@ -49,7 +49,7 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
     invitation:
       'Mum has set up an easel upstairs in your room. “This kitchen could use a picture of somewhere you love. Shall we make one?”',
     directions:
-      'Ask Mum at home about making a picture. She has one starter canvas for you. Go upstairs to your room, tap the easel beside the crafting table, choose Draw, make a picture, name it and Save. Back down in Mum’s kitchen, select Framed Painting in your bag, then tap a clear spot in the kitchen to place it. Tell Mum when it is on display.',
+      'Ask Mum at home about making a picture. She has one starter canvas for you. Go upstairs to your room, tap the easel, choose Draw, make a picture, name it and Save. Back down in Mum’s kitchen, select Framed Painting in your bag, then tap a clear spot in the kitchen to place it. Tell Mum when it is on display.',
   },
   {
     id: 'cooking',

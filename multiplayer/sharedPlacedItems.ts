@@ -78,6 +78,15 @@ export function toPublishablePayload(item: PlacedItem): PlacedItem {
   return pruneUndefined(withoutImage);
 }
 
+/**
+ * The seed shed's crafting table. Every game puts its own in the same spot
+ * (utils/tinyWreathLesson.ts), so it is neither sent nor received: the world wins
+ * over our copy, and one shared from an older version would drag it back.
+ */
+export function isEveryonesOwn(item: Pick<PlacedItem, 'itemId' | 'mapId'>): boolean {
+  return item.itemId === 'crafting_table' && item.mapId === 'seed_shed';
+}
+
 class SharedPlacedItemsManager {
   /** Every item currently published for the map we are mirroring, keyed by id. */
   private items = new Map<string, PlacedItem>();

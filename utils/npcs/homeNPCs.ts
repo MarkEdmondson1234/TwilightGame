@@ -50,7 +50,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
       {
         id: 'tiny_wreath_offer',
         expression: 'smile',
-        text: 'Mum smiles. “Mushra left you a basket of dried flowers! Two lavender and two heather sprigs — enough for a little wreath. She has set up her crafting table upstairs in your room. Shall we try it?”',
+        text: 'Mum smiles. “Mushra left you a basket of dried flowers! Two lavender and two heather sprigs — enough for a little wreath. Her crafting table is in the seed shed on the farm. Shall we try it?”',
         responses: [
           { text: 'Yes, I’d like to try!', nextId: 'tiny_wreath_accept' },
           { text: 'Maybe later.' },
@@ -59,7 +59,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
       {
         id: 'tiny_wreath_accept',
         expression: 'happy',
-        text: '“The four flowers are in your bag. Go upstairs to your room, tap Mushra’s crafting table and choose Make a Wreath. Select a flower, then tap the ring to place it. Repeat until all four are arranged, then Create Wreath. You only spend the flowers when you finish; there’s no gold fee.”',
+        text: '“The four flowers are in your bag. Go to the seed shed on the farm, tap Mushra’s crafting table and choose Make a Wreath. Select a flower, then tap the ring to place it. Repeat until all four are arranged, then Create Wreath. You only spend the flowers when you finish; there’s no gold fee.”',
         responses: [
           { text: 'What can I do with my wreath?', nextId: 'tiny_wreath_help' },
           { text: 'I’ll try it!' },
@@ -74,7 +74,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
       {
         id: 'picture_offer',
         expression: 'smile',
-        text: 'Mum glances up at the ceiling. “I’ve set up an easel in your room, next to Mushra’s crafting table. This kitchen could use a picture of somewhere you love. A forest? A dragon’s garden? I have a canvas for your first try. You can paint whenever you like, even while we’re learning to cook.”',
+        text: 'Mum glances up at the ceiling. “I’ve set up an easel upstairs in your room. This kitchen could use a picture of somewhere you love. A forest? A dragon’s garden? I have a canvas for your first try. You can paint whenever you like, even while we’re learning to cook.”',
         responses: [
           { text: 'I’d like to paint!', nextId: 'picture_accept' },
           { text: 'Maybe later.' },

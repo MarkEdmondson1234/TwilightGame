@@ -169,6 +169,8 @@ implementation notes: [`design_docs/planned/MULTIPLAYER.md`](design_docs/planned
    `isSharedMap` from it. Do not re-add a local copy — they drifted before.
    `shop_<seed>` is deliberately excluded: its exit points back at whichever map the
    individual player came from.
+   Placed items ask `sharesFurniture` (same file) instead: friends meet in the bedroom
+   (`home_upstairs`), but each player has their own furniture there.
 6. **Every controller that joins a per-map room must retry on sign-in.** Firebase
    restores the session _after_ the game has loaded its first map, so a controller
    keyed only on `[currentMapId]` runs while `isAvailable()` is false, leaves the

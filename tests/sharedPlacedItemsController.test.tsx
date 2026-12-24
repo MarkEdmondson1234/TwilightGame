@@ -109,3 +109,42 @@ it('decides nothing before the server has answered', async () => {
   expect(world.written).toEqual([]);
   unmount();
 });
+
+it('leaves the bedroom to each player: nothing sent, nobody else’s bed on top of theirs', async () => {
+  const bedroom = { mapId: 'home_upstairs' };
+  gameState.addPlacedItem(bench('my-bed', { ...bedroom, wasShared: true }));
+  const listen = vi.spyOn(service, 'startListening');
+  world.answered = true;
+  world.published.add('someone-elses-bed');
+  const { unmount } = renderHook(() =>
+    useSharedPlacedItemsController({ currentMapId: 'home_upstairs' })
+  );
+  await act(async () => {});
+  await act(async () => gameState.addPlacedItem(bench('my-plant', bedroom)));
+
+  expect(listen).not.toHaveBeenCalled();
+  expect(world.written).toEqual([]);
+  expect(gameState.getPlacedItems('home_upstairs').map((item) => item.id)).toEqual([
+    'my-bed',
+    'my-plant',
+  ]);
+  unmount();
+});
+
+it('never sends the seed shed’s crafting table, which every game has already', async () => {
+  const shed = { mapId: 'seed_shed' };
+  gameState.addPlacedItem(bench('crafting_table_shed', { ...shed, itemId: 'crafting_table' }));
+  gameState.addPlacedItem(bench('shed-bench', shed));
+  sharedPlacedItemsManager.setMap('seed_shed');
+  const { unmount } = renderHook(() =>
+    useSharedPlacedItemsController({ currentMapId: 'seed_shed' })
+  );
+  await act(async () => {});
+  await act(async () => {
+    world.answered = true;
+    world.onAnswer(new Set());
+  });
+  expect(world.written).toEqual(['shed-bench']);
+  expect(ours('crafting_table_shed')).toBeDefined();
+  unmount();
+});

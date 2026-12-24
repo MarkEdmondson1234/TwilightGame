@@ -16,7 +16,7 @@ import { inventoryManager } from '../../utils/inventoryManager';
 import { characterData } from '../../utils/CharacterData';
 import { eventBus, GameEvent } from '../../utils/EventBus';
 import { gameState } from '../../GameState';
-import { itemAssets } from '../../assets';
+import { ensureShedCraftingTable } from '../../utils/tinyWreathLesson';
 import { TimeManager } from '../../utils/TimeManager';
 import { debugLog } from '../../utils/debugLog';
 
@@ -47,9 +47,6 @@ const WREATHS_REQUIRED = 4;
 
 /** Placed item ID for the village crafting table (managed by WreathWorkshopManager too) */
 export const VILLAGE_CRAFTING_TABLE_ID = 'quest_crafting_table';
-
-/** Placed item ID for the seed shed crafting table */
-const SHED_CRAFTING_TABLE_ID = 'crafting_table_shed';
 
 // ============================================================================
 // Quest State Helpers
@@ -191,22 +188,7 @@ handlerRegistry.register(QUEST_ID, 'complete', async () => {
   // Remove village table (WreathWorkshopManager will also skip spawning henceforth)
   gameState.removePlacedItem(VILLAGE_CRAFTING_TABLE_ID);
 
-  // Place permanent crafting table in seed shed at (3, 7)
-  const alreadyInShed = gameState
-    .getPlacedItems('seed_shed')
-    .some((item) => item.id === SHED_CRAFTING_TABLE_ID);
-
-  if (!alreadyInShed) {
-    gameState.addPlacedItem({
-      id: SHED_CRAFTING_TABLE_ID,
-      itemId: 'crafting_table',
-      position: { x: 3, y: 7 },
-      mapId: 'seed_shed',
-      image: itemAssets.crafting_table,
-      timestamp: Date.now(),
-      permanent: true,
-    });
-  }
+  ensureShedCraftingTable();
 
   debugLog('WreathWorkshop', 'Quest complete — table moved to seed shed');
 });
