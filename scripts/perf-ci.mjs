@@ -45,6 +45,7 @@ import {
   navigateToMap,
   setupTestCharacter,
   pinWorld,
+  waitForClearSky,
   getMetrics,
   describeScene,
   startWalker,
@@ -135,6 +136,7 @@ async function measureMap(page, mapId, spec, isFirst) {
     await navigateToMap(page, mapId);
   }
   await pinWorld(page, { hour: spec.hour ?? 10, weather: spec.weather ?? 'clear' });
+  if ((spec.weather ?? 'clear') === 'clear') await waitForClearSky(page);
 
   // Let the map settle (textures land, first draws happen), then read the
   // scene cost AT REST. Read at the walk's peak it depended on where the
