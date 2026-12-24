@@ -32,6 +32,21 @@ import { MULTIPLAYER } from '../constants';
  */
 const DAILY_PROCEDURAL_MAP_ID = /^(forest|cave|lava)_\d+$/;
 
+/**
+ * Rooms where each player has their own furniture. Friends still meet there, but
+ * everyone sees their own things and nobody can move anyone else's.
+ *
+ * The bedroom is "your room" to every player, yet it is one map: sharing its
+ * furniture put a second starter bed on top of a player's own, and let anyone
+ * rearrange anyone's room.
+ */
+const OWN_FURNITURE_MAPS: ReadonlySet<string> = new Set(['home_upstairs']);
+
+/** True when what is put down on this map is the same for everyone. */
+export function sharesFurniture(mapId: string): boolean {
+  return isSharedMap(mapId) && !OWN_FURNITURE_MAPS.has(mapId);
+}
+
 /** True when other players should be visible and audible on this map. */
 export function isSharedMap(mapId: string): boolean {
   return MULTIPLAYER.SHARED_MAPS.has(mapId) || DAILY_PROCEDURAL_MAP_ID.test(mapId);

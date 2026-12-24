@@ -1,8 +1,8 @@
 /** @vitest-environment node */
 import { COMMUNAL_EASEL } from '../data/communalEasel';
 import { describe, it, expect, vi } from 'vitest';
-import { homeUpstairs } from '../maps/definitions/homeUpstairs';
-import { mumsKitchen } from '../maps/definitions/mumsKitchen';
+import { seedShed } from '../maps/definitions/seedShed';
+import { farmArea } from '../maps/definitions/farmArea';
 import { TILE_LEGEND } from '../data/tiles';
 import { CollisionType } from '../types';
 import { getItem } from '../data/items';
@@ -13,22 +13,18 @@ import {
 } from '../minigames/registry';
 import { placedItemProvider } from '../utils/interactions/providers/placedItems';
 import type { InteractionContext, PlacedItem } from '../utils/interactions/types';
-import {
-  TINY_WREATH_MAP_ID,
-  TINY_WREATH_TABLE_ID,
-  TINY_WREATH_TABLE_POSITION,
-} from '../utils/tinyWreathLesson';
+import { SHED_CRAFTING_TABLE } from '../utils/tinyWreathLesson';
 
 /**
- * Mushra's Tiny Wreath lives upstairs (issue #157), on her existing hand-drawn
- * crafting table, not the communal easel. These pin down where the table sits and
- * that it is the only route the lesson points at.
+ * The Tiny Wreath lesson uses Mushra's crafting table in the seed shed, not the
+ * communal easel. These pin down where the table sits and that it is the only
+ * route the lesson points at.
  */
 
-const { x: TX, y: TY } = TINY_WREATH_TABLE_POSITION;
+const { x: TX, y: TY } = SHED_CRAFTING_TABLE.position;
 
 function isWalkable(x: number, y: number): boolean {
-  const tile = homeUpstairs.grid[y]?.[x];
+  const tile = seedShed.grid[y]?.[x];
   if (tile === undefined) return false;
   return TILE_LEGEND[tile].collisionType !== CollisionType.SOLID;
 }
@@ -46,19 +42,19 @@ function tableHitTiles(): Array<{ x: number; y: number }> {
 
 function placedTable(): PlacedItem {
   return {
-    id: TINY_WREATH_TABLE_ID,
+    id: SHED_CRAFTING_TABLE.id,
     itemId: 'crafting_table',
     position: { x: TX, y: TY },
-    mapId: TINY_WREATH_MAP_ID,
+    mapId: SHED_CRAFTING_TABLE.mapId,
     image: '/table.png',
     permanent: true,
   } as PlacedItem;
 }
 
-describe('Tiny Wreath workshop upstairs', () => {
-  it('targets the real upstairs map id', () => {
-    expect(TINY_WREATH_MAP_ID).toBe(homeUpstairs.id);
-    expect(mumsKitchen.transitions.some((t) => t.toMapId === TINY_WREATH_MAP_ID)).toBe(true);
+describe('crafting table in the seed shed', () => {
+  it('targets the real seed shed, which the farm leads to', () => {
+    expect(SHED_CRAFTING_TABLE.mapId).toBe(seedShed.id);
+    expect(farmArea.transitions.some((t) => t.toMapId === seedShed.id)).toBe(true);
   });
 
   it('stands on floor with walkable floor in front of it', () => {
@@ -66,16 +62,14 @@ describe('Tiny Wreath workshop upstairs', () => {
     expect(isWalkable(TX, TY + 1) || isWalkable(TX + 1, TY) || isWalkable(TX - 1, TY)).toBe(true);
   });
 
-  it('does not cover the stairs, the arrival spot or the spawn point', () => {
+  it('does not cover the door, the arrival spot or the spawn point', () => {
     const covered = tableHitTiles();
     const hits = (p: { x: number; y: number }) =>
       covered.some((t) => t.x === Math.floor(p.x) && t.y === Math.floor(p.y));
     const protectedSpots = [
-      ...homeUpstairs.transitions.map((t) => t.fromPosition),
-      ...mumsKitchen.transitions
-        .filter((t) => t.toMapId === TINY_WREATH_MAP_ID)
-        .map((t) => t.toPosition),
-      homeUpstairs.spawnPoint,
+      ...seedShed.transitions.map((t) => t.fromPosition),
+      ...farmArea.transitions.filter((t) => t.toMapId === seedShed.id).map((t) => t.toPosition),
+      seedShed.spawnPoint,
     ];
     expect(protectedSpots.filter(hits)).toEqual([]);
   });

@@ -17,7 +17,7 @@
 
 import { useEffect, useState } from 'react';
 import { MULTIPLAYER_ENABLED, DEBUG } from '../constants';
-import { isSharedMap } from '../multiplayer/sharedMaps';
+import { sharesFurniture } from '../multiplayer/sharedMaps';
 import { eventBus, GameEvent } from '../utils/EventBus';
 import { gameState } from '../GameState';
 import { getSharedPlacedItemsService, getAuthService, whenFirebaseSettled } from '../firebase/safe';
@@ -106,7 +106,7 @@ export function useSharedPlacedItemsController(
       await whenFirebaseSettled();
       const service = getSharedPlacedItemsService();
 
-      if (!isSharedMap(currentMapId) || !service.isAvailable()) {
+      if (!sharesFurniture(currentMapId) || !service.isAvailable()) {
         service.stopListening();
         sharedPlacedItemsManager.setMap(null);
         if (!cancelled) setIsSharingPlacedItems(false);
@@ -227,7 +227,7 @@ export function useSharedPlacedItemsController(
       // on it would publish their items straight back and could delete an item
       // mid-flight, so inbound changes never trigger an outbound pass.
       if (payload.action === 'sync') return;
-      if (!isSharedMap(currentMapId)) return;
+      if (!sharesFurniture(currentMapId)) return;
 
       const service = getSharedPlacedItemsService();
       if (!service.isAvailable()) return;

@@ -11,32 +11,37 @@ export const TINY_WREATH_TITLE = 'Mushra’s Tiny Wreath';
 export const STARTER_WREATH_FLOWERS = ['crop_lavender', 'heather_sprig'] as const;
 
 /**
- * Where the starter wreath workshop lives: Mushra's hand-drawn crafting table,
- * upstairs in the player's room. It used to be the kitchen easel beside the
- * stairs, with a basket and lavender bunch composited over it as extra images;
- * the table reuses existing art and keeps the easel for drawing and painting.
+ * The crafting table in the seed shed, for the starter wreath and everything after.
  *
- * (2, 4) is floor against the back wall under the left window, clear of the
- * stairs door at (3, 7), the kitchen arrival spot (3, 6) and the default bed at
- * (12, 5). `tests/tinyWreathLesson.test.ts` checks it against the real walkmesh.
+ * It is the same table Mushra leaves there when her autumn workshop is finished
+ * (data/questHandlers/mushraWreathHandler.ts), so there is only ever one. The
+ * lesson's table used to stand upstairs in the player's room; that is the
+ * player's own room to furnish, and a table nobody can move was in the way.
  */
-export const TINY_WREATH_MAP_ID = 'home_upstairs';
-export const TINY_WREATH_TABLE_ID = 'tiny_wreath_crafting_table';
-export const TINY_WREATH_TABLE_POSITION = { x: 2, y: 4 } as const;
+export const SHED_CRAFTING_TABLE = {
+  id: 'crafting_table_shed',
+  mapId: 'seed_shed',
+  position: { x: 3, y: 7 },
+} as const;
+const OLD_BEDROOM_TABLE_ID = 'tiny_wreath_crafting_table';
 
 /**
- * Place the upstairs crafting table if this save lacks it. Idempotent, keyed on
- * the placed-item id, so it is safe on every boot — which is also how saves that
- * accepted the lesson while the workshop was the kitchen easel get their table.
- * `crafting_table` is `fixed`, so it can never be picked up and lost.
+ * Put the table in the shed if this save lacks it, and clear the old one out of
+ * the bedroom. Safe on every boot. `crafting_table` is `fixed`, so it can never
+ * be picked up and lost.
  */
-export function ensureTinyWreathTable(): boolean {
-  if (gameState.getAllPlacedItems().some((item) => item.id === TINY_WREATH_TABLE_ID)) return false;
+export function ensureShedCraftingTable(): boolean {
+  const placed = gameState.getAllPlacedItems();
+  const hasTable = placed.some((item) => item.id === SHED_CRAFTING_TABLE.id);
+  if (placed.some((item) => item.id === OLD_BEDROOM_TABLE_ID)) {
+    gameState.removePlacedItem(OLD_BEDROOM_TABLE_ID);
+  }
+  if (hasTable) return false;
   gameState.addPlacedItem({
-    id: TINY_WREATH_TABLE_ID,
+    id: SHED_CRAFTING_TABLE.id,
     itemId: 'crafting_table',
-    position: { ...TINY_WREATH_TABLE_POSITION },
-    mapId: TINY_WREATH_MAP_ID,
+    position: { ...SHED_CRAFTING_TABLE.position },
+    mapId: SHED_CRAFTING_TABLE.mapId,
     image: itemAssets.crafting_table,
     timestamp: Date.now(),
     permanent: true,
@@ -46,7 +51,7 @@ export function ensureTinyWreathTable(): boolean {
 
 export function startTinyWreathLesson(): void {
   gameState.startQuest(TINY_WREATH_LESSON);
-  ensureTinyWreathTable();
+  ensureShedCraftingTable();
   for (const itemId of STARTER_WREATH_FLOWERS) {
     // Separate saved receipts also make partial supply failures safe to retry.
     if (
@@ -82,10 +87,10 @@ export function readTinyWreathNextStep(): QuestNextStep | undefined {
       count >= MIN_FLOWERS
         ? 'Arrange four flowers into a wreath'
         : 'Gather materials for your wreath',
-    where: 'The crafting table upstairs in your room',
+    where: 'The crafting table in the seed shed on the farm',
     details: [
       `You have ${count} usable wreath materials; you need at least ${MIN_FLOWERS}. Mum’s starter basket has two lavender and two heather sprigs.`,
-      'Go up the stairs from the kitchen, tap the crafting table and choose Make a Wreath. Select a flower, then tap the ring to place it. Repeat four times, then choose Create Wreath. Only the materials you use are spent; there is no gold fee.',
+      'Go to the farm and into the seed shed, tap the crafting table and choose Make a Wreath. Select a flower, then tap the ring to place it. Repeat four times, then choose Create Wreath. Only the materials you use are spent; there is no gold fee.',
       'If you used the starter flowers elsewhere, the workshop accepts other materials too, including straw and berries. Forage or grow replacements, then return whenever you like.',
     ],
   };

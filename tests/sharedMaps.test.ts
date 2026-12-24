@@ -15,7 +15,7 @@
  * everybody rebuilds identically, which is what a room key has to be.
  */
 import { describe, it, expect } from 'vitest';
-import { isSharedMap } from '../multiplayer/sharedMaps';
+import { isSharedMap, sharesFurniture } from '../multiplayer/sharedMaps';
 import { MULTIPLAYER } from '../constants';
 import { mushroomMap } from '../maps/definitions/mushroomMap';
 import type { MapDefinition } from '../types';
@@ -66,6 +66,13 @@ describe('isSharedMap', () => {
     'seaSide',
   ])('keeps friends visible in public map %s', (mapId) => {
     expect(isSharedMap(mapId)).toBe(true);
+  });
+
+  it('keeps friends together in the bedroom, but each with their own furniture', () => {
+    expect(isSharedMap('home_upstairs')).toBe(true);
+    expect(sharesFurniture('home_upstairs')).toBe(false);
+    expect(sharesFurniture('mums_kitchen')).toBe(true);
+    expect(sharesFurniture('personal_garden')).toBe(false);
   });
 
   it('shares the daily procedural forests, mines and lava levels', () => {

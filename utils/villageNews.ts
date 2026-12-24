@@ -18,7 +18,7 @@ export const NEWS_MILESTONES: Record<string, NewsMilestone> = {
     title: 'A little wreath of their own',
     headline: 'made a little wreath',
     story:
-      'A neighbour has made a starter wreath. Ask Mum about Mushra’s flower basket, then try the crafting table upstairs at home.',
+      'A neighbour has made a starter wreath. Ask Mum about Mushra’s flower basket, then try the crafting table in the seed shed on the farm.',
     lead: 'tiny-wreath',
     itemId: 'crop_lavender',
   },
@@ -70,8 +70,7 @@ export const NEWS_MILESTONES: Record<string, NewsMilestone> = {
   'pumpkin-carving': {
     title: 'A pumpkin with personality',
     headline: 'carved a pumpkin',
-    story:
-      'A neighbour has discovered pumpkin carving. Mary can show you how in autumn.',
+    story: 'A neighbour has discovered pumpkin carving. Mary can show you how in autumn.',
     lead: 'pumpkin-carving',
     itemId: 'crop_pumpkin',
   },

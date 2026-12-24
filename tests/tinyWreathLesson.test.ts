@@ -24,6 +24,9 @@ vi.mock('../GameState', () => ({
     addPlacedItem: (item: (typeof state.placed)[number]) => {
       state.placed.push(item);
     },
+    removePlacedItem: (id: string) => {
+      state.placed = state.placed.filter((item) => item.id !== id);
+    },
   },
 }));
 vi.mock('../utils/inventoryManager', () => ({
@@ -40,8 +43,8 @@ import {
   startTinyWreathLesson,
   finishTinyWreathLesson,
   readTinyWreathNextStep,
-  ensureTinyWreathTable,
-  TINY_WREATH_TABLE_ID,
+  ensureShedCraftingTable,
+  SHED_CRAFTING_TABLE,
 } from '../utils/tinyWreathLesson';
 import { eventBus, GameEvent } from '../utils/EventBus';
 beforeEach(() => {
@@ -80,29 +83,32 @@ describe('tiny wreath starter lesson', () => {
     finishTinyWreathLesson();
     expect(state.done).toBe(false);
   });
-  it('points at the crafting table upstairs, not the communal easel', () => {
+  it('points at the crafting table in the seed shed, not the communal easel', () => {
     startTinyWreathLesson();
     const step = readTinyWreathNextStep()!;
-    expect(step.where).toMatch(/upstairs/i);
-    expect(`${step.where} ${step.details.join(' ')}`).not.toMatch(/easel/i);
+    expect(step.where).toMatch(/seed shed/i);
+    expect(`${step.where} ${step.details.join(' ')}`).not.toMatch(/easel|upstairs/i);
   });
-  it('places one fixed crafting table upstairs, including for saves that started in the kitchen', () => {
+  it('keeps one table in the shed, and clears the old one out of the bedroom', () => {
+    // A save from when the lesson's table stood in the player's room.
+    state.placed = [
+      { id: 'tiny_wreath_crafting_table', itemId: 'crafting_table', mapId: 'home_upstairs' },
+      { id: 'my_bed', itemId: 'furniture_bed', mapId: 'home_upstairs' },
+    ];
+    expect(ensureShedCraftingTable()).toBe(true);
+    expect(ensureShedCraftingTable()).toBe(false);
     startTinyWreathLesson();
-    startTinyWreathLesson();
-    expect(state.placed).toHaveLength(1);
-    expect(state.placed[0]).toMatchObject({
-      id: TINY_WREATH_TABLE_ID,
-      itemId: 'crafting_table',
-      mapId: 'home_upstairs',
-      permanent: true,
-    });
-    // A save that accepted the lesson at the easel has the quest but no table;
-    // the boot-time ensure gives it one without re-supplying flowers.
-    state.placed = [];
-    const items = { ...state.items };
-    expect(ensureTinyWreathTable()).toBe(true);
-    expect(ensureTinyWreathTable()).toBe(false);
-    expect(state.placed).toHaveLength(1);
-    expect(state.items).toEqual(items);
+    expect(state.placed.map((item) => [item.id, item.mapId])).toEqual([
+      ['my_bed', 'home_upstairs'],
+      [SHED_CRAFTING_TABLE.id, 'seed_shed'],
+    ]);
+  });
+  it('clears the bedroom even when Mushra has already left her table in the shed', () => {
+    state.placed = [
+      { id: SHED_CRAFTING_TABLE.id, itemId: 'crafting_table', mapId: 'seed_shed' },
+      { id: 'tiny_wreath_crafting_table', itemId: 'crafting_table', mapId: 'home_upstairs' },
+    ];
+    expect(ensureShedCraftingTable()).toBe(false);
+    expect(state.placed.map((item) => item.id)).toEqual([SHED_CRAFTING_TABLE.id]);
   });
 });
