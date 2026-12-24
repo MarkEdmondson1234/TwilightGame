@@ -21,7 +21,7 @@ import { sharesFurniture } from '../multiplayer/sharedMaps';
 import { eventBus, GameEvent } from '../utils/EventBus';
 import { gameState } from '../GameState';
 import { getSharedPlacedItemsService, getAuthService, whenFirebaseSettled } from '../firebase/safe';
-import { sharedPlacedItemsManager } from '../multiplayer/sharedPlacedItems';
+import { isEveryonesOwn, sharedPlacedItemsManager } from '../multiplayer/sharedPlacedItems';
 import { PlacedItemPictures } from '../multiplayer/placedItemPictures';
 import { planPlacedItems } from '../multiplayer/placedItemsPlan';
 import { loadPaintingImageDetailed } from '../utils/paintingImageService';
@@ -60,7 +60,9 @@ function settleOwnItems(mapId: string, changedBy: 'us' | 'world'): void {
   if (!service.isAvailable() || !service.hasAnswered()) return;
   if (sharedPlacedItemsManager.getMapId() !== mapId) return;
 
-  const local = gameState.getAllPlacedItems().filter((item) => item.mapId === mapId);
+  const local = gameState
+    .getAllPlacedItems()
+    .filter((item) => item.mapId === mapId && !isEveryonesOwn(item));
   const plan = planPlacedItems(local, (id) => sharedPlacedItemsManager.get(id));
   const outgoing = [...plan.publish];
   if (changedBy === 'us') {

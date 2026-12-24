@@ -29,6 +29,7 @@ import { DEBUG } from '../constants';
 import { reportError } from '../utils/errorReporting';
 import {
   decodeSharedPlacedItem,
+  isEveryonesOwn,
   sharedPlacedItemsManager,
   toPublishablePayload,
 } from '../multiplayer/sharedPlacedItems';
@@ -145,7 +146,8 @@ class SharedPlacedItemsService {
               }
               continue;
             }
-            if (item.mapId !== mapId) continue;
+            // Skipped before publishedIds too, so an old one is never ours to delete.
+            if (item.mapId !== mapId || isEveryonesOwn(item)) continue;
 
             // Only ids for the mirrored map, as getPublishedIds() promises.
             //

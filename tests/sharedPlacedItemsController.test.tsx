@@ -130,3 +130,21 @@ it('leaves the bedroom to each player: nothing sent, nobody else’s bed on top 
   ]);
   unmount();
 });
+
+it('never sends the seed shed’s crafting table, which every game has already', async () => {
+  const shed = { mapId: 'seed_shed' };
+  gameState.addPlacedItem(bench('crafting_table_shed', { ...shed, itemId: 'crafting_table' }));
+  gameState.addPlacedItem(bench('shed-bench', shed));
+  sharedPlacedItemsManager.setMap('seed_shed');
+  const { unmount } = renderHook(() =>
+    useSharedPlacedItemsController({ currentMapId: 'seed_shed' })
+  );
+  await act(async () => {});
+  await act(async () => {
+    world.answered = true;
+    world.onAnswer(new Set());
+  });
+  expect(world.written).toEqual(['shed-bench']);
+  expect(ours('crafting_table_shed')).toBeDefined();
+  unmount();
+});
