@@ -179,6 +179,18 @@ export const FORAGE_SOURCES: ForageSource[] = [
     failureMessage: 'You scrape at the dead spruce bark, but find no lichen worth collecting.',
   },
 
+  // ── Tree stump (forest) — somebody's winter store, any season ──
+  {
+    label: 'tree stump',
+    tileTypes: [TileType.TREE_STUMP],
+    itemId: 'crop_hazelnut',
+    fallbackSuccessRate: 0.7,
+    cooldownMessage: "You've already looked inside this stump today.",
+    failureMessage: 'You feel about inside the old stump, but there is nothing there today.',
+    successMessage: (displayName, quantity) =>
+      `A squirrel has been here! You found ${quantity} ${displayName}.`,
+  },
+
   // ── Spruce trees (spruce sprig) — winter ONLY ──
   {
     label: 'spruce tree',

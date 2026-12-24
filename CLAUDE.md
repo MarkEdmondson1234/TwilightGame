@@ -495,6 +495,7 @@ and root causes (coordinate pipeline, click detection, audio lifecycle, z-index 
 | `utils/interactions/` | Click interaction providers — [README](utils/interactions/README.md) |
 | `utils/pixi/` | PixiJS layers — [README](utils/pixi/README.md) |
 | `maps/` | `MapManager` (SSoT), `index.ts` (registry + daily procedural seeds), `gridParser`, `colorSchemes`, `procedural.ts`, `definitions/` |
+| `maps/forest/` | The forest: `groundPlan.ts` (trails and clearings, from the mines' maze), `kinds.ts` (what each kind of wood has), `clearings.ts`, `stretches.ts` (waystones and landmarks), `generateForest.ts`. Put solid things down with `plot.solid`, never by writing to the grid. Trees stand only inside the thicket, so anything to be gathered from a tree must also be planted by `WITHIN_REACH` |
 | `maps/mine/` | The mines: `maze.ts` (seeded maze), `generateMine.ts` (fills it), `themes.ts` (what each level has), `mineGrid.ts` (where a body can really stand). Put solid things down with `grid.tryPut`, never by writing to the grid, or a level can end up with no way through |
 | `data/` | Items (`data/items/<category>.ts`), tiles (`tiles.ts`), sprite metadata, recipes, shops, cutscenes, quests |
 | `components/` | React UI: `HUD`, `TouchControls`, `RadialMenu`, `dialogue/UnifiedDialogueBox`, `HelpBrowser` (F1), `DebugOverlay` (F3), … |

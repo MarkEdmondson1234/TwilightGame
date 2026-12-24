@@ -187,6 +187,10 @@ export enum TileType {
   LAVA_BRIDGE, // Two tiles square, between two islands
   LAVA_BRIDGE_SUNK, // Under the lava until this level's stage is finished
   LAVA_LEAP_CAVE, // The way into the level's Lava Leap stage
+  // Forest (see maps/forest/)
+  THICKET, // Undergrowth too dense to walk through: the walls between the trails
+  WAYSTONE, // Travels between every fifth stretch
+  FIREFLIES, // Walkable; a drifting light in the darker woods
 }
 
 export interface Position {

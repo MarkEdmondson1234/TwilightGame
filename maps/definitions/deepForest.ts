@@ -14,8 +14,8 @@ import { tileAssets } from '../../assets';
  * Note: Morgan and Stella fairies no longer spawn here permanently.
  * They appear via the fairy attraction manager near mature fairy bluebells.
  *
- * This area is only accessible 20% of the time when going
- * deeper into the forest - making it a rare and special discovery.
+ * Reached from every tenth stretch of the forest (maps/forest/stretches.ts),
+ * or from the lake and the mushroom forest.
  *
  * Grid Legend:
  * G = Grass

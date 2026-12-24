@@ -69,6 +69,22 @@ export const TILE_ANIMATIONS: TileAnimation[] = [
     },
   },
 
+  // Fireflies in the darker woods, by day as well: it is always dusk in there
+  {
+    id: 'fireflies',
+    image: animationAssets.fireflies,
+    tileType: TileType.FIREFLIES,
+    offsetX: 0,
+    offsetY: -0.5,
+    radius: 1,
+    flipHorizontal: true,
+    layer: 'foreground',
+    loop: true,
+    opacity: 1,
+    gifSize: 256,
+    scale: 0.75, // 192px, three tiles
+  },
+
   // Flickering fire in indoor hearths/fireplaces
   {
     id: 'hearth_fire',

@@ -21,6 +21,7 @@
  * omission into an invisible sprite.
  */
 
+import { thicketArt } from './thicketArt';
 import { TILE_LEGEND, SPRITE_METADATA } from '../constants';
 import {
   cookingAssets,
@@ -244,6 +245,7 @@ export function getTexturesForMap(mapId: string, season: SeasonKey = 'spring'): 
   // Loose stones edging the mine walls and the lava, drawn by MineWalls and LavaSea
   if (tileTypes.has(TileType.MINE_WALL) || tileTypes.has(TileType.LAVA_SEA))
     collect(out, tileAssets.wall_stones);
+  if (tileTypes.has(TileType.THICKET)) collect(out, thicketArt(season).edge);
 
   const seen = new Set<TileType>();
   for (const tileType of tileTypes) tileImages(tileType, season, seen, out);

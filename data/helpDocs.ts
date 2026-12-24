@@ -24,6 +24,7 @@ export const DOC_FILES: DocFile[] = [
   { name: 'stamina', title: '💚 Stamina', path: '/TwilightGame/docs/STAMINA.md' },
   { name: 'farming', title: '🌾 Farming Guide', path: '/TwilightGame/docs/FARMING.md' },
   { name: 'mining', title: '⛏️ Mining', path: '/TwilightGame/docs/MINING.md' },
+  { name: 'forest', title: '🌲 The Forest', path: '/TwilightGame/docs/FOREST.md' },
   { name: 'seeds', title: '🌱 Seeds Guide', path: '/TwilightGame/docs/SEEDS.md' },
   { name: 'journal', title: '📖 Journal', path: '/TwilightGame/docs/JOURNAL.md' },
   { name: 'decorations', title: '🎨 Decorations', path: '/TwilightGame/docs/DECORATIONS.md' },

@@ -89,6 +89,7 @@ export function forageProvider(ctx: InteractionContext): AvailableInteraction[] 
           TileType.FROST_FLOWER,
           TileType.HEATHER,
           TileType.DEAD_SPRUCE,
+          TileType.TREE_STUMP,
           TileType.SPRUCE_TREE,
           TileType.SPRUCE_TREE_SMALL,
           TileType.GIANT_MUSHROOM,

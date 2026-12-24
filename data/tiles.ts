@@ -260,6 +260,35 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
       rotationRange: { min: -5, max: 10 },
     },
   },
+  [TileType.THICKET]: {
+    name: 'Thicket',
+    color: 'bg-palette-sage',
+    collisionType: CollisionType.SOLID,
+    // Drawn as one rough shape by utils/pixi/Thicket.ts
+    seasonalImages: {
+      spring: [tileAssets.thicket_spring],
+      summer: [tileAssets.thicket_summer],
+      autumn: [tileAssets.thicket_autumn],
+      winter: [tileAssets.thicket_winter],
+      default: [tileAssets.thicket_summer],
+    },
+  },
+  [TileType.WAYSTONE]: {
+    name: 'Waystone',
+    color: 'bg-palette-sage',
+    collisionType: CollisionType.SOLID,
+    baseType: TileType.GRASS,
+    image: [], // Uses multi-tile sprite from SPRITE_METADATA
+    lightSource: { color: 0x8ff5d2, intensity: 0.8, flickerAmount: 0.06, radiusTiles: 2.6, offsetY: -1 },
+  },
+  [TileType.FIREFLIES]: {
+    name: 'Fireflies',
+    color: 'bg-palette-sage',
+    collisionType: CollisionType.WALKABLE,
+    baseType: TileType.GRASS,
+    image: [], // The lights themselves are in data/tileAnimations.ts
+    lightSource: { color: 0xd8f06a, intensity: 0.55, flickerAmount: 0.3, radiusTiles: 2.4 },
+  },
   [TileType.MINE_WALL]: {
     name: 'Mine Wall',
     color: 'bg-palette-charcoal',
@@ -985,6 +1014,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     baseType: TileType.GRASS, // Render grass underneath
     // No seasonality - glowing toadstools look the same year-round
     image: [tileAssets.luminescent_toadstool],
+    lightSource: { color: 0x7fe9ff, intensity: 0.6, flickerAmount: 0.08, radiusTiles: 2, offsetY: -0.5 },
     // 3x3 multi-tile sprite (see SPRITE_METADATA)
   },
   [TileType.MUSHROOM_HOUSE]: {

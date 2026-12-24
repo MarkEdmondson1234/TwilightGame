@@ -14,6 +14,10 @@ import { eventBus, GameEvent } from './EventBus';
 const EVENT_CHAINS_KEY = 'twilight_event_chains';
 /** Deepest lift stop reached in the mines. */
 export const MINE_LIFT_KEY = 'twilight_mine_lift';
+/** Furthest waystone reached in the forest. */
+export const WAYSTONE_KEY = 'twilight_forest_waystone';
+/** Where two devices disagree about these, the one that got further is right. */
+const FURTHEST_KEYS = [MINE_LIFT_KEY, WAYSTONE_KEY];
 export const PROGRESS_KEYS: readonly string[] = [
   EVENT_CHAINS_KEY,
   'twilight_fruit_trees',
@@ -26,6 +30,8 @@ export const PROGRESS_KEYS: readonly string[] = [
   'mfp_declined_final',
   'twilight_mine_day',
   MINE_LIFT_KEY,
+  'twilight_forest_day',
+  WAYSTONE_KEY,
 ];
 export const PROGRESS_PREFIXES: readonly string[] = ['twilight_minigame_'];
 
@@ -127,11 +133,11 @@ function readBundle(key: string): ProgressBundle | undefined {
   }
 }
 
-/** Everything from both; the cloud wins a clash, except that the further-on quest and the deeper lift win. */
+/** Everything from both; the cloud wins a clash, except that the further-on quest and the furthest stop win. */
 export function joinProgress(local: ProgressBundle, cloud: ProgressBundle): ProgressBundle {
   const joined = { ...local, ...cloud };
-  if (local[MINE_LIFT_KEY] && Number(local[MINE_LIFT_KEY]) > Number(joined[MINE_LIFT_KEY])) {
-    joined[MINE_LIFT_KEY] = local[MINE_LIFT_KEY];
+  for (const key of FURTHEST_KEYS) {
+    if (local[key] && Number(local[key]) > Number(joined[key])) joined[key] = local[key];
   }
   if (local[EVENT_CHAINS_KEY] && cloud[EVENT_CHAINS_KEY]) {
     try {
