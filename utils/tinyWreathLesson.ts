@@ -21,28 +21,42 @@ export const STARTER_WREATH_FLOWERS = ['crop_lavender', 'heather_sprig'] as cons
 export const SHED_CRAFTING_TABLE = {
   id: 'crafting_table_shed',
   mapId: 'seed_shed',
-  position: { x: 3, y: 7 },
+  // At (3, 7) and full size it was half hidden behind the quick slots.
+  position: { x: 3, y: 5 },
+  customScale: 1.7,
 } as const;
-const OLD_BEDROOM_TABLE_ID = 'tiny_wreath_crafting_table';
 
 /**
- * Put the table in the shed if this save lacks it, and clear the old one out of
- * the bedroom. Safe on every boot. `crafting_table` is `fixed`, so it can never
- * be picked up and lost.
+ * Leave exactly one crafting table in the shed and none in the bedroom, whatever
+ * this save had. Safe on every boot. `crafting_table` is `fixed`: players can
+ * neither lose it nor clear a spare one away themselves.
  */
 export function ensureShedCraftingTable(): boolean {
-  const placed = gameState.getAllPlacedItems();
-  const hasTable = placed.some((item) => item.id === SHED_CRAFTING_TABLE.id);
-  if (placed.some((item) => item.id === OLD_BEDROOM_TABLE_ID)) {
-    gameState.removePlacedItem(OLD_BEDROOM_TABLE_ID);
+  const { id, mapId, position, customScale } = SHED_CRAFTING_TABLE;
+  const tables = gameState
+    .getAllPlacedItems()
+    .filter(
+      (item) =>
+        item.itemId === 'crafting_table' && (item.mapId === mapId || item.mapId === 'home_upstairs')
+    );
+  const inPlace = tables.find(
+    (item) =>
+      item.id === id &&
+      item.position.x === position.x &&
+      item.position.y === position.y &&
+      item.customScale === customScale
+  );
+  for (const item of tables) {
+    if (item !== inPlace) gameState.removePlacedItem(item.id);
   }
-  if (hasTable) return false;
+  if (inPlace) return false;
   gameState.addPlacedItem({
-    id: SHED_CRAFTING_TABLE.id,
+    id,
     itemId: 'crafting_table',
-    position: { ...SHED_CRAFTING_TABLE.position },
-    mapId: SHED_CRAFTING_TABLE.mapId,
+    position: { ...position },
+    mapId,
     image: itemAssets.crafting_table,
+    customScale,
     timestamp: Date.now(),
     permanent: true,
   });

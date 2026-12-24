@@ -4,7 +4,13 @@ const state = vi.hoisted(() => ({
   done: false,
   data: {} as Record<string, unknown>,
   items: {} as Record<string, number>,
-  placed: [] as Array<{ id: string; itemId: string; mapId: string; permanent?: boolean }>,
+  placed: [] as Array<{
+    id: string;
+    itemId: string;
+    mapId: string;
+    position: { x: number; y: number };
+    customScale?: number;
+  }>,
 }));
 vi.mock('../GameState', () => ({
   gameState: {
@@ -89,26 +95,28 @@ describe('tiny wreath starter lesson', () => {
     expect(step.where).toMatch(/seed shed/i);
     expect(`${step.where} ${step.details.join(' ')}`).not.toMatch(/easel|upstairs/i);
   });
-  it('keeps one table in the shed, and clears the old one out of the bedroom', () => {
-    // A save from when the lesson's table stood in the player's room.
+  it('leaves one table in the shed and none in the bedroom, whatever the save had', () => {
+    const at = (id: string, itemId: string, mapId: string, x: number, y: number) => ({
+      id,
+      itemId,
+      mapId,
+      position: { x, y },
+    });
     state.placed = [
-      { id: 'tiny_wreath_crafting_table', itemId: 'crafting_table', mapId: 'home_upstairs' },
-      { id: 'my_bed', itemId: 'furniture_bed', mapId: 'home_upstairs' },
+      at('tiny_wreath_crafting_table', 'crafting_table', 'home_upstairs', 2, 4),
+      at('my_bed', 'furniture_bed', 'home_upstairs', 2, 5),
+      at('decoration_old', 'crafting_table', 'seed_shed', 3, 5),
+      at(SHED_CRAFTING_TABLE.id, 'crafting_table', 'seed_shed', 3, 7),
+      at('quest_crafting_table', 'crafting_table', 'village', 15, 24),
     ];
     expect(ensureShedCraftingTable()).toBe(true);
     expect(ensureShedCraftingTable()).toBe(false);
     startTinyWreathLesson();
-    expect(state.placed.map((item) => [item.id, item.mapId])).toEqual([
-      ['my_bed', 'home_upstairs'],
-      [SHED_CRAFTING_TABLE.id, 'seed_shed'],
+    expect(state.placed.map((item) => item.id)).toEqual([
+      'my_bed',
+      'quest_crafting_table',
+      SHED_CRAFTING_TABLE.id,
     ]);
-  });
-  it('clears the bedroom even when Mushra has already left her table in the shed', () => {
-    state.placed = [
-      { id: SHED_CRAFTING_TABLE.id, itemId: 'crafting_table', mapId: 'seed_shed' },
-      { id: 'tiny_wreath_crafting_table', itemId: 'crafting_table', mapId: 'home_upstairs' },
-    ];
-    expect(ensureShedCraftingTable()).toBe(false);
-    expect(state.placed.map((item) => item.id)).toEqual([SHED_CRAFTING_TABLE.id]);
+    expect(state.placed.at(-1)).toMatchObject(SHED_CRAFTING_TABLE);
   });
 });

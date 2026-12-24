@@ -31,7 +31,7 @@ function isWalkable(x: number, y: number): boolean {
 
 /** Same bounding box the click hit-test uses (utils/interactions/index.ts). */
 function tableHitTiles(): Array<{ x: number; y: number }> {
-  const scale = getItem('crafting_table')?.placedScale ?? 1;
+  const scale = SHED_CRAFTING_TABLE.customScale;
   const lo = (scale - 1) / 2;
   const hi = (scale + 1) / 2;
   const tiles: Array<{ x: number; y: number }> = [];
