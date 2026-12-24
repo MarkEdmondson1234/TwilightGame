@@ -1,4 +1,4 @@
-import { type MapDefinition, TileType, type RoomLayer } from '../../types';
+import { type MapDefinition, type MapLight, TileType, type RoomLayer } from '../../types';
 import { parseGrid } from '../gridParser';
 import { Z_PARALLAX_FAR, Z_SPRITE_FOREGROUND } from '../../zIndex';
 
@@ -66,6 +66,17 @@ const house2Layers: RoomLayer[] = [
   // Player is implicitly at Z_PLAYER (100) — between background and foreground
 ];
 
+/**
+ * Firelight from the hearth, centred on the fire animation that the H tile plays.
+ * Kept faint, so it warms the bricks without washing out the painting.
+ */
+const HEARTH_LIGHTS: MapLight[] = [
+  // The fire itself, inside the arch
+  { x: 7.5, y: 4.2, radiusTiles: 1.3, intensity: 1.3, flickerAmount: 0.3, color: 0xff7a2e },
+  // The warmth it throws on the chimney breast and the floor in front
+  { x: 7.5, y: 4.6, radiusTiles: 2.8, intensity: 0.7, flickerAmount: 0.2 },
+];
+
 export const house2: MapDefinition = {
   id: 'house2',
   name: 'House',
@@ -79,6 +90,7 @@ export const house2: MapDefinition = {
   characterScale: 1.8,
   referenceViewport: { width: 1280, height: 720 },
   layers: house2Layers,
+  lights: HEARTH_LIGHTS,
   transitions: [
     {
       fromPosition: { x: 7, y: 8 }, // Door exit (bottom centre)
