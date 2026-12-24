@@ -24,21 +24,34 @@ const DebugOverlay: React.FC<DebugOverlayProps> = ({
   const goy = gridOffset?.y ?? 0;
   // Track clicked tile for coordinate display
   const [clickedTile, setClickedTile] = useState<Position | null>(null);
+  // The exact spot clicked, in fractional tiles — for placing things painted
+  // into a room's artwork, such as MapDefinition.lights
+  const [clickedPoint, setClickedPoint] = useState<Position | null>(null);
 
   // Get current map for transitions
   const currentMap = mapManager.getCurrentMap();
   const transitions = currentMap?.transitions || [];
 
   // Handle tile click
-  const handleTileClick = useCallback((x: number, y: number, e: React.MouseEvent) => {
-    e.stopPropagation();
-    setClickedTile({ x, y });
-    debugLog('Debug', `Clicked tile: (${x}, ${y})`);
-  }, []);
+  const handleTileClick = useCallback(
+    (x: number, y: number, e: React.MouseEvent<HTMLDivElement>) => {
+      e.stopPropagation();
+      // offsetX/Y are in the tile's own (untransformed) pixels, so zoom drops out
+      const point = {
+        x: Math.round((x + e.nativeEvent.offsetX / tileSize) * 100) / 100,
+        y: Math.round((y + e.nativeEvent.offsetY / tileSize) * 100) / 100,
+      };
+      setClickedTile({ x, y });
+      setClickedPoint(point);
+      debugLog('Debug', `Clicked tile: (${x}, ${y}) at point (${point.x}, ${point.y})`);
+    },
+    [tileSize]
+  );
 
   // Clear clicked tile
   const handleClearClick = useCallback(() => {
     setClickedTile(null);
+    setClickedPoint(null);
   }, []);
 
   return (
@@ -118,6 +131,7 @@ const DebugOverlay: React.FC<DebugOverlayProps> = ({
       <DebugInfoPanel
         playerPos={playerPos}
         clickedTile={clickedTile}
+        clickedPoint={clickedPoint}
         onClearClick={handleClearClick}
       />
     </div>

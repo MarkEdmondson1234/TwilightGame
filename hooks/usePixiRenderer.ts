@@ -501,7 +501,19 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
 
     // Update torch lights in darkness layer (must track camera every frame)
     if (darknessLayerRef.current) {
-      darknessLayerRef.current.updateLights(torchPositionsRef.current, cameraX, cameraY, zoom);
+      if (view.backgroundRoom) {
+        // Background rooms draw the grid at gridOffset with their own tile size,
+        // not through the camera — lights must follow the artwork the same way
+        darknessLayerRef.current.updateLights(
+          torchPositionsRef.current,
+          -(view.gridOffset?.x ?? 0),
+          -(view.gridOffset?.y ?? 0),
+          zoom,
+          view.tileSize
+        );
+      } else {
+        darknessLayerRef.current.updateLights(torchPositionsRef.current, cameraX, cameraY, zoom);
+      }
     }
     cloudShadowLayerRef.current?.updateCamera(cameraX, cameraY);
     parallaxLayerRef.current?.update(cameraX, cameraY);
@@ -1266,6 +1278,21 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
             });
           }
         }
+      }
+      // Lights painted into the map's artwork (candles in background rooms)
+      for (const light of map.lights ?? []) {
+        lights.push({
+          x: light.x,
+          y: light.y,
+          radius: light.radiusTiles !== undefined ? light.radiusTiles * TILE_SIZE : undefined,
+          color: light.color,
+          intensity: light.intensity,
+          flickerAmount: light.flickerAmount,
+          // A map light names the exact point, not a tile, so undo the layer's
+          // centre-of-tile offset
+          offsetX: -0.5,
+          offsetY: -0.5,
+        });
       }
       torchPositionsRef.current = lights;
     } else {

@@ -259,6 +259,16 @@ export interface RoomProp {
   parts: RoomPropPart[]; // Drawn in order, back to front
 }
 
+/** A light placed on a map in tile units (see MapDefinition.lights). */
+export interface MapLight {
+  x: number; // Tile X of the glow's centre (fractional allowed)
+  y: number; // Tile Y of the glow's centre (fractional allowed)
+  radiusTiles?: number; // Glow radius in tiles (default: 3.5)
+  color?: number; // Glow tint hex (default: 0xFFA54F amber)
+  intensity?: number; // Base brightness (default: 1.0); above 1 brightens the glow further
+  flickerAmount?: number; // Flicker intensity 0-1 (default: 0.15)
+}
+
 // Map definition
 export interface MapDefinition {
   id: string;
@@ -294,6 +304,12 @@ export interface MapDefinition {
   darkness?: number;
   /** Lava levels only: how dark it is away from the lava, from 0 (bright) to 1 (utils/pixi/LavaLight.ts). */
   lavaDarkness?: number;
+  /**
+   * Flickering lights that belong to the map rather than a tile — candles and
+   * lamps painted into a background room's artwork. Positions may be
+   * fractional; F3 → click shows the exact spot under the pointer.
+   */
+  lights?: MapLight[];
   windowViews?: WindowView[]; // Windows showing outside scenes
   sourceMapId?: string; // For window views: which map player came from
   characterScale?: number; // Scale multiplier for player/NPCs (default: 1.0)

@@ -37,6 +37,7 @@ export type {
   RoomProp,
   RoomPropPart,
   WindowView,
+  MapLight,
   MapDefinition,
   GridString,
 } from './maps';

@@ -11,12 +11,15 @@ import { Z_DEBUG_PANEL, zClass } from '../zIndex';
 interface DebugInfoPanelProps {
   playerPos: Position;
   clickedTile?: Position | null;
+  /** The exact spot clicked, in fractional tiles */
+  clickedPoint?: Position | null;
   onClearClick?: () => void;
 }
 
 const DebugInfoPanel: React.FC<DebugInfoPanelProps> = ({
   playerPos,
   clickedTile,
+  clickedPoint,
   onClearClick,
 }) => {
   const currentTile = getTileCoords(playerPos);
@@ -154,6 +157,14 @@ const DebugInfoPanel: React.FC<DebugInfoPanelProps> = ({
               ({clickedTile.x}, {clickedTile.y})
             </span>
           </div>
+          {clickedPoint && (
+            <div>
+              Exact point:{' '}
+              <span className="text-yellow-200 select-all">
+                ({clickedPoint.x}, {clickedPoint.y})
+              </span>
+            </div>
+          )}
           <div>Tile: {clickedTileData.name}</div>
           <div>
             Type: <span className="text-gray-400">{clickedTileData.type}</span>

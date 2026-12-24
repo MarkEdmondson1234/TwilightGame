@@ -238,7 +238,7 @@ export class DarknessLayer {
   // Torch positions in screen space (updated every camera frame)
   private torchScreenPositions: { x: number; y: number }[] = [];
 
-  // Current zoom level — needed to scale radius alongside position
+  // Screen pixels per world pixel (zoom × room tile scale) — scales radius and jitter
   private currentZoom = 1;
 
   // State tracking
@@ -297,7 +297,9 @@ export class DarknessLayer {
       this.currentDarkness = 0;
       this.targetDarkness = 0;
       this.lastColorScheme = colorScheme;
-      this._clearLights();
+      // Lights are left alone: a lit room with no darkness (candles in the magic
+      // shop) still shows their warm glow, and updateLights() clears them when a
+      // map has none. Clearing here dropped the glow until the camera next moved.
       return;
     }
 
@@ -379,19 +381,30 @@ export class DarknessLayer {
     this._compositeDarkness();
   }
 
-  updateLights(lightSources: LightSource[], cameraX: number, cameraY: number, zoom = 1): void {
+  /**
+   * @param tileSize On-screen size of one tile before zoom. TILE_SIZE on tiled
+   *   maps; background rooms scale their grid, and the lights (radius included)
+   *   scale with it so a candle stays on its flame at any window size.
+   */
+  updateLights(
+    lightSources: LightSource[],
+    cameraX: number,
+    cameraY: number,
+    zoom = 1,
+    tileSize = TILE_SIZE
+  ): void {
     const hasLightSources = lightSources.length > 0;
     const hadLights = this.hasLights;
     this.hasLights = hasLightSources;
-    this.currentZoom = zoom;
+    this.currentZoom = zoom * (tileSize / TILE_SIZE);
 
     // Convert tile world coordinates to screen-pixel coordinates.
     // The DarknessLayer container has scale 1/zoom to counteract the stage zoom,
     // so its local coordinates ARE screen pixels. We must apply zoom here so
     // the glow tracks the zoomed sprite position rather than the unzoomed one.
     this.torchScreenPositions = lightSources.map((ls) => ({
-      x: (ls.x * TILE_SIZE + TILE_SIZE / 2 + (ls.offsetX ?? 0) * TILE_SIZE - cameraX) * zoom,
-      y: (ls.y * TILE_SIZE + TILE_SIZE / 2 + (ls.offsetY ?? 0) * TILE_SIZE - cameraY) * zoom,
+      x: ((ls.x + 0.5 + (ls.offsetX ?? 0)) * tileSize - cameraX) * zoom,
+      y: ((ls.y + 0.5 + (ls.offsetY ?? 0)) * tileSize - cameraY) * zoom,
     }));
 
     // Ensure we have flicker state for each light (with per-light config)

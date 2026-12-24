@@ -20,17 +20,16 @@ it('wavers without flashing, each candle in its own time', () => {
   expect(apart).toBeGreaterThan(0.3);
 });
 
-it('keeps every light in the magic shop inside its painting', async () => {
-  const layers = createMagicShop(1).layers!.flatMap((l) => (l.type === 'image' && l.lights ? [l] : []));
-  expect(layers).toHaveLength(1);
-  for (const { image, lights, artWidth } of layers) {
-    const art = await sharp(image.replace('/TwilightGame', 'public')).metadata();
-    expect(artWidth).toBe(art.width);
-    for (const { x, y, radiusX, radiusY } of lights!) {
-      expect(x - radiusX).toBeGreaterThanOrEqual(0);
-      expect(y - radiusY).toBeGreaterThanOrEqual(0);
-      expect(x + radiusX).toBeLessThanOrEqual(art.width!);
-      expect(y + radiusY).toBeLessThanOrEqual(art.height!);
-    }
-  }
+it('keeps every light in the magic shop on its painting', async () => {
+  const shop = createMagicShop(1);
+  const background = shop.layers!.find((l) => l.type === 'image');
+  if (background?.type !== 'image') throw new Error('magic shop has no background painting');
+  const art = await sharp(background.image.replace('/TwilightGame', 'public')).metadata();
+  // The painting spans the map's width, so this many source pixels make one tile
+  const pixelsPerTile = art.width! / shop.width;
+  expect(shop.lights?.length).toBeGreaterThan(0);
+  const offPainting = (shop.lights ?? []).filter(
+    ({ x, y }) => x < 0 || y < 0 || x > shop.width || y > art.height! / pixelsPerTile
+  );
+  expect(offPainting, 'MapDefinition.lights are in tiles, not pixels — see F3 "Exact point"').toEqual([]);
 });
