@@ -215,4 +215,6 @@ Press **F1** anytime to open the Help Browser:
 - **AI Chat** - Setting up AI conversations
 - **Cloud Saves** - Save your progress across devices
 
+If something goes wrong, open Help and choose **Report a problem**. Tell us what happened and we will take a look.
+
 Enjoy your time in Clover Village!

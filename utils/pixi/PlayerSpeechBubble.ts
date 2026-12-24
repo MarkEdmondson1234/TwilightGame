@@ -19,6 +19,7 @@
  */
 
 import * as PIXI from 'pixi.js';
+import { PRIVATE_LABEL } from '../reportPicture';
 import { wrapSpeechText } from './speechBubbleLayout';
 
 /** Padding around the text, in world pixels. */
@@ -51,7 +52,7 @@ export class PlayerSpeechBubble {
   private readonly scratchPoint = new PIXI.Point();
 
   constructor(parent: PIXI.Container) {
-    this.container = new PIXI.Container();
+    this.container = new PIXI.Container({ label: PRIVATE_LABEL });
     this.container.visible = false;
 
     this.background = new PIXI.Graphics();

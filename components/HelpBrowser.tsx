@@ -24,6 +24,7 @@ import { reportError } from '../utils/errorReporting';
 import { getChatHistory, onChatHistoryChange } from '../multiplayer/chatHistory';
 import SharedWorldStatus from './SharedWorldStatus';
 import AccountSignIn, { SunholoSignInButton } from './account/AccountSignIn';
+import ReportProblemButton from './ReportProblem';
 import GrownUpTools from './account/GrownUpTools';
 import { DOC_FILES } from '../data/helpDocs';
 
@@ -307,13 +308,21 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
         </div>
 
         <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
-          <button
-            onClick={() => setShowTopics(!showTopics)}
-            className="md:hidden shrink-0 min-h-12 px-4 text-left font-serif"
+          <div
+            className="md:hidden shrink-0 flex items-center gap-2 pr-3"
             style={{ color: colours.text, background: colours.parchmentDark }}
           >
-            {showTopics ? 'Back to page' : 'Browse Help & Settings'}
-          </button>
+            <button
+              onClick={() => setShowTopics(!showTopics)}
+              className="flex-1 min-h-12 px-4 text-left font-serif"
+            >
+              {showTopics ? 'Back to page' : 'Browse Help & Settings'}
+            </button>
+            <ReportProblemButton
+              className="min-h-11 px-3 rounded font-serif font-semibold"
+              style={{ background: colours.parchment, border: `2px solid ${colours.wood}` }}
+            />
+          </div>
           {/* Sidebar */}
           <div
             className={`${showTopics ? 'block' : 'hidden'} md:block w-full md:w-64 shrink-0 overflow-y-auto`}
@@ -329,6 +338,14 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
               >
                 Topics
               </h2>
+              <ReportProblemButton
+                className="hidden md:block w-full text-left px-4 py-3 mb-2 rounded font-serif font-semibold"
+                style={{
+                  color: colours.text,
+                  background: colours.parchment,
+                  border: `2px solid ${colours.wood}`,
+                }}
+              />
               {onOpenEmotes && (
                 <button
                   onClick={onOpenEmotes}
