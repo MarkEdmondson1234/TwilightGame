@@ -1,5 +1,5 @@
 import { dialogueSpriteAssets, npcAssets } from '../../assets';
-import { NIGELS_SHOP_ID } from '../../data/shopIds';
+import { MR_BERNARDS_SHOP_ID, NIGELS_SHOP_ID } from '../../data/shopIds';
 import { MAGIC_SHOP_ID } from '../../maps/magicShopId';
 
 export interface ShopTheme {
@@ -37,6 +37,12 @@ const THEMES: Record<string, ShopTheme> = {
     keeper: npcAssets.nigel_portrait,
     crop: { x: 0.27, y: 0.14, size: 0.42 },
     wall: '#57505f',
+  },
+  [MR_BERNARDS_SHOP_ID]: {
+    title: "Mr Bernards' Pack",
+    keeper: npcAssets.mr_bernards,
+    crop: { x: 0.29, y: 0.04, size: 0.42 },
+    wall: '#6d5a3c',
   },
   [MAGIC_SHOP_ID]: {
     title: 'Magic Shop',

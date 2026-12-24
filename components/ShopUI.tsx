@@ -193,14 +193,14 @@ const ShopUI: React.FC<ShopUIProps> = ({
   const executeTrade = ({ itemId, buying }: Trade, quantity: number) => {
     const result = buying
       ? shopManager.executeBuyTransaction(itemId, quantity, playerGold, playerInventory, shopId)
-      : shopManager.executeSellTransaction(itemId, quantity, playerGold, playerInventory);
+      : shopManager.executeSellTransaction(itemId, quantity, playerGold, playerInventory, shopId);
     if (result) {
       onTransaction(result.gold, result.inventory);
       setFeedback({ message: result.result.message, ok: true });
     } else {
       const { message } = buying
         ? shopManager.validateBuyTransaction(itemId, quantity, playerGold, playerInventory, shopId)
-        : shopManager.validateSellTransaction(itemId, quantity, playerInventory);
+        : shopManager.validateSellTransaction(itemId, quantity, playerInventory, shopId);
       setFeedback({ message, ok: false });
     }
     setTrade(null);
@@ -253,7 +253,7 @@ const ShopUI: React.FC<ShopUIProps> = ({
         key={`${itemId}-${index}`}
         item={item}
         image={getPlayerItemImage(itemId, item)}
-        info={`Sell: ${shopManager.getItemSellPrice(itemId, playerInventory) || 0}g each${bonus}`}
+        info={`Sell: ${shopManager.getItemSellPrice(itemId, playerInventory, shopId) || 0}g each${bonus}`}
         label={quantity > 1 ? String(quantity) : undefined}
         quantity={quantity}
         onTrade={() => startTrade({ itemId, buying: false, max: quantity })}
@@ -369,7 +369,7 @@ const ShopUI: React.FC<ShopUIProps> = ({
               price={
                 (trade.buying
                   ? shopInventory.find((item) => item.itemId === trade.itemId)?.buyPrice
-                  : shopManager.getItemSellPrice(trade.itemId, playerInventory)) ?? 0
+                  : shopManager.getItemSellPrice(trade.itemId, playerInventory, shopId)) ?? 0
               }
               max={trade.max}
               onConfirm={(quantity) => executeTrade(trade, quantity)}

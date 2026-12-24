@@ -3,7 +3,9 @@
  * Handles buying, selling, and inventory filtering for the shop system
  */
 
-import { NIGELS_SHOP_ID } from '../data/shopIds';
+import { MR_BERNARDS_SHOP_ID, NIGELS_SHOP_ID } from '../data/shopIds';
+import { getMrBernardsInventory, getMrBernardsSellPrice } from '../data/mrBernardsStock';
+import { visitNumber } from './mrBernardsVisits';
 import { type ItemDefinition, getItem } from '../data/items';
 import {
   type ShopItem,
@@ -106,6 +108,9 @@ export class ShopManager {
     if (shopId === NIGELS_SHOP_ID) {
       return this.filterUnlockedItems(getNigelsShopInventory());
     }
+    if (shopId === MR_BERNARDS_SHOP_ID) {
+      return getMrBernardsInventory(visitNumber());
+    }
     if (shopId === 'seaSide') {
       return this.filterUnlockedItems(getShellaShopInventory(season));
     }
@@ -205,12 +210,14 @@ export class ShopManager {
    * @param itemId Item to sell
    * @param quantity Quantity to sell
    * @param playerInventory Player's inventory
+   * @param shopId Who is buying: Mr Bernards pays more
    * @returns Validation result
    */
   public validateSellTransaction(
     itemId: string,
     quantity: number,
-    playerInventory: InventoryItem[]
+    playerInventory: InventoryItem[],
+    shopId?: string
   ): TransactionResult {
     // Get item definition
     const itemDef = getItem(itemId);
@@ -240,7 +247,7 @@ export class ShopManager {
 
     // Get sell price (from shop inventory or item definition)
     // Pass mastery level from inventory item to apply mastery bonus
-    const sellPrice = getSellPrice(itemId, inventoryItem.masteryLevel);
+    const sellPrice = this.priceFor(itemId, inventoryItem.masteryLevel, shopId);
     if (sellPrice === undefined) {
       return {
         success: false,
@@ -329,16 +336,18 @@ export class ShopManager {
    * @param quantity Quantity to sell
    * @param playerGold Current gold
    * @param playerInventory Current inventory (for validation only)
+   * @param shopId Who is buying: Mr Bernards pays more
    * @returns Updated gold and inventory, or null if transaction failed
    */
   public executeSellTransaction(
     itemId: string,
     quantity: number,
     playerGold: number,
-    playerInventory: InventoryItem[]
+    playerInventory: InventoryItem[],
+    shopId?: string
   ): { gold: number; inventory: InventoryItem[]; result: TransactionResult } | null {
     // Validate transaction
-    const validation = this.validateSellTransaction(itemId, quantity, playerInventory);
+    const validation = this.validateSellTransaction(itemId, quantity, playerInventory, shopId);
 
     if (!validation.success || validation.goldChange === undefined) {
       return null;
@@ -395,13 +404,23 @@ export class ShopManager {
    * Get sell price for an item from player inventory (includes mastery bonus)
    * @param itemId Item to sell
    * @param playerInventory Player's inventory
+   * @param shopId Who is buying: Mr Bernards pays more
    * @returns Sell price with mastery bonus, or undefined if not sellable
    */
-  public getItemSellPrice(itemId: string, playerInventory: InventoryItem[]): number | undefined {
+  public getItemSellPrice(
+    itemId: string,
+    playerInventory: InventoryItem[],
+    shopId?: string
+  ): number | undefined {
     const inventoryItem = playerInventory.find((item) => item.itemId === itemId);
     if (!inventoryItem) return undefined;
 
-    return getSellPrice(itemId, inventoryItem.masteryLevel);
+    return this.priceFor(itemId, inventoryItem.masteryLevel, shopId);
+  }
+
+  private priceFor(itemId: string, masteryLevel?: number, shopId?: string): number | undefined {
+    const price = shopId === MR_BERNARDS_SHOP_ID ? getMrBernardsSellPrice : getSellPrice;
+    return price(itemId, masteryLevel);
   }
 }
 

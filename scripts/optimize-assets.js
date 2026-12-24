@@ -577,7 +577,7 @@ async function optimizeNPCs() {
     // canvas (they share one so she stays put). Her chat portrait keeps its detail.
     //
     // The dog is drawn at ~128 CSS px.
-    const size = /^mary_(?!portrait)/.test(file) ? 384 : /^(eugene|nigel|dog)_/.test(file) ? 512 : NPC_SIZE;
+    const size = /^mary_(?!portrait)/.test(file) ? 384 : /^(eugene|nigel|dog|mr)_/.test(file) ? 512 : NPC_SIZE;
     //
     // fit:'inside' (not 'contain') preserves the source aspect ratio exactly instead
     // of padding non-square art out to a square. Padding shifts where the artwork sits

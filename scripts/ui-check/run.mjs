@@ -37,6 +37,7 @@ const SCENES = [
   'shop-mushra',
   'shop-shella',
   'shop-nigel',
+  'shop-bernards',
   'shop-magic',
 ].filter((scene) => scene.includes(arg('only') ?? ''));
 

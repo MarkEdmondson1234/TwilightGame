@@ -73,7 +73,7 @@ export const CROP_ITEMS: Record<string, ItemDefinition> = {
     description: 'A hearty potato. Perfect for roasting.',
     stackable: true,
     sellPrice: 20,
-    buyPrice: 10,
+    buyPrice: 30,
     image: groceryAssets.sack_of_potatoes,
   },
 

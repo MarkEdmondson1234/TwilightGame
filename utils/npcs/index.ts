@@ -53,6 +53,9 @@ export {
   createCowNPC,
 } from './farmNPCs';
 
+// Travelling salesman
+export { createMrBernardsNPC } from './mrBernards';
+
 // Mine NPCs
 export {
   createGoblinNPC,
