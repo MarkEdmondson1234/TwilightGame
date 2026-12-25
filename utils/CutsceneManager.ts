@@ -161,17 +161,6 @@ class CutsceneManagerClass {
   }
 
   /**
-   * Count this season's cutscene as seen without playing it, for a player
-   * continuing a saved game. Left due, the in-world trigger check would start
-   * it a moment after they arrive. Returns the season, for the caller to save.
-   */
-  skipSeasonCutscene(): string {
-    const season = TimeManager.getCurrentTime().season.toLowerCase();
-    this.state = { ...this.state, lastSeasonTriggered: season };
-    return season;
-  }
-
-  /**
    * Force-start a cutscene, bypassing requirements and playOnce checks.
    * Used by DevTools for testing.
    */

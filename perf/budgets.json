@@ -1,5 +1,5 @@
 {
-  "$comment": "Ceilings for scripts/perf-ci.mjs. Each map is measured once per CI run (boot once, teleport between maps); a value over its ceiling fails the job. Improve a number, lower its ceiling in the same PR. Regenerate all of them with `node scripts/perf-ci.mjs --update` and check the diff. `hour` pins the in-game clock (10 = day; caves are measured by day because SwiftShader cannot draw the lit cave); `walk: false` measures at rest.",
+  "$comment": "Ceilings for scripts/perf-ci.mjs. Each map is measured once per CI run (boot once, teleport between maps); a value over its ceiling fails the job. Improve a number, lower its ceiling in the same PR. Regenerate all of them with `node scripts/perf-ci.mjs --update` and check the diff. `hour` pins the in-game clock (10 = day; caves are measured by day because SwiftShader cannot draw the lit cave); `walk: false` measures at rest. App renders: a walking player commits up to 10 a second by design (TIMING.PLAYER_SNAPSHOT_MS).",
   "maps": {
     "village": {
       "hour": 10,
@@ -66,7 +66,7 @@
         "sceneRebuildsPerSec": 1,
         "npcDrawsPerFrame": 1.52,
         "saveFlushesPerMin": 17,
-        "appRendersPerSec": 6.5
+        "appRendersPerSec": 12
       }
     }
   }

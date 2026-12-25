@@ -69,6 +69,27 @@ describe('season cutscene: once per season', () => {
     expect(manager.getState().lastSeasonTriggered).toBe(currentSeason());
   });
 
+  it('is not skipped for a returning player (#205)', () => {
+    const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf-8');
+    const start = app.indexOf('const handlePlay = useCallback');
+    const beforeScene = app.slice(start, app.indexOf('startSeasonCutsceneIfDue({', start));
+    expect(start).toBeGreaterThan(0);
+    expect(
+      beforeScene.includes('return'),
+      'handlePlay leaves before the season scene. Anyone with a saved game always presses ' +
+        'Continue, so they would never see one; the once-a-season rule already keeps it rare.'
+    ).toBe(false);
+  });
+
+  it('is not started behind the title page', () => {
+    // The game loop runs there too. It used to start the scene unseen, so by the
+    // time the player pressed Continue this season's scene had been used up.
+    const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf-8');
+    const call = app.indexOf('cutsceneManager.checkAndTriggerCutscenes(');
+    expect(call).toBeGreaterThan(0);
+    expect(app.slice(call - 120, call)).toContain('!showSplashScreen && !isLoadingCutscene');
+  });
+
   it('App starts the season cutscene only via startSeasonCutsceneIfDue', () => {
     const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf-8');
 

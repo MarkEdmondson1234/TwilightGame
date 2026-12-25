@@ -55,6 +55,10 @@ login on a shared tablet would adopt it. Guarded by `tests/cloudSyncDevices.test
 localStorage keys. Write it with `writeProgress()` from `utils/localProgress.ts` and list the key
 there, or it silently stays on one device. `tests/localProgress.test.ts` fails on a direct write.
 
+**Signed in but refused:** shared writes need the `world` claim that Sunholo sign-in gives. A Google
+session from before it has none, so `authService` sets `mustSignInAgain`, `isLookingOnly()` treats the
+player as a guest and `useSaveReminder` asks them to sign in again.
+
 **IMPORTANT — Safe imports:** Components must import from `firebase/safe` (not `firebase/index`) to avoid crashing when the `firebase` npm package is not installed:
 
 ```typescript

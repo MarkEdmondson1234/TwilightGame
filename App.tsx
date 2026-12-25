@@ -1144,16 +1144,10 @@ const App: React.FC = () => {
   const handlePlay = useCallback(() => {
     setShowSplashScreen(false);
 
-    // Continuing a saved game goes straight back in: one tap, no opening scene.
-    const isResuming = gameState.hasSelectedCharacter();
-    markTitleExit(isResuming ? 'continue' : 'new');
+    markTitleExit(gameState.hasSelectedCharacter() ? 'continue' : 'new');
     startPlayTracking();
-    if (isResuming) {
-      gameState.setLastSeasonTriggered(cutsceneManager.skipSeasonCutscene());
-      loadingCutsceneDoneRef.current = true;
-      return;
-    }
 
+    // Continue goes straight back in, except the first time in each new season (#205).
     const playerLocation = gameState.getPlayerLocation();
     const startedId = cutsceneManager.startSeasonCutsceneIfDue({
       mapId: playerLocation.mapId,
@@ -1641,10 +1635,14 @@ const App: React.FC = () => {
     if (now - lastChainCheckTime.current >= TIMING.EVENT_CHAIN_CHECK_MS) {
       lastChainCheckTime.current = now;
       checkChainProximity(currentMapId, playerPosRef.current.x, playerPosRef.current.y);
-      cutsceneManager.checkAndTriggerCutscenes({
-        playerPosition: playerPosRef.current,
-        currentMapId,
-      });
+      // Not behind the title page: a scene started there plays to nobody, and
+      // Continue then finds the season's scene already used up (#205).
+      if (!showSplashScreen && !isLoadingCutscene) {
+        cutsceneManager.checkAndTriggerCutscenes({
+          playerPosition: playerPosRef.current,
+          currentMapId,
+        });
+      }
     }
 
     // Check seasonal festival decoration placement/removal (throttled)
@@ -1658,7 +1656,7 @@ const App: React.FC = () => {
       yuleCelebrationManager.check(playerPosRef.current);
       // Gated the same way as the position-based cutscene check below — the
       // catch-up recap must not interrupt dialogue or another cutscene.
-      if (!activeNPC && !isCutscenePlaying) {
+      if (!activeNPC && !isCutscenePlaying && !showSplashScreen && !isLoadingCutscene) {
         harvestFeastManager.checkCatchUpCutscene();
         yuleCelebrationManager.checkCatchUpCutscene();
       }
@@ -1732,8 +1730,7 @@ const App: React.FC = () => {
     checkChainProximity,
     tickMultiplayer,
     isMovingRef,
-    playerPosRef,
-  ]);
+    playerPosRef, showSplashScreen, isLoadingCutscene]);
 
   // Disabled automatic transitions - now using action key (E or Enter)
 
@@ -2892,6 +2889,7 @@ const App: React.FC = () => {
       />
       {saveReminder.showing && isInWorld && !isUIActive && !activeChainPopup && !radialMenuVisible && (
         <SaveReminder
+          signInAgain={saveReminder.signInAgain}
           onOpenAccount={() => {
             saveReminder.dismiss();
             uiControlActions.openAccount();

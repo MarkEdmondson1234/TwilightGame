@@ -30,7 +30,7 @@ import { getFirebaseAuth, getFirebaseDb, isFirebaseInitialized } from './config'
 import { type UserProfile, FIRESTORE_PATHS } from './types';
 import { reportError, setErrorReportingUser } from '../utils/errorReporting';
 import { debugLog } from '../utils/debugLog';
-import { finishSignIn, noteSignInFailed } from './sunholoAuth';
+import { finishSignIn, noteSignInFailed, sunholoAuthUrl } from './sunholoAuth';
 
 // ============================================
 // Types
@@ -44,6 +44,11 @@ export interface AuthState {
   profileError?: string | null;
   /** What a Sunholo sign-in allows. Empty for guests and Google. */
   roles?: PlayerRoles;
+  /**
+   * Still signed in the old way (Google, before Sunholo sign-in). Their own save
+   * works, but the rules refuse anything shared until they sign in again.
+   */
+  mustSignInAgain?: boolean;
 }
 
 export interface PlayerRoles {
@@ -63,6 +68,7 @@ class AuthService {
   private currentUser: User | null = null;
   private isLoading = true;
   private roles: PlayerRoles = {};
+  private mustSignInAgain = false;
   private listeners: Set<AuthStateListener> = new Set();
   /**
    * Run before the token is dropped. Anything that owns a per-user record the
@@ -94,18 +100,20 @@ class AuthService {
       this.currentUser = user;
       this.isLoading = false;
       this.roles = {};
+      this.mustSignInAgain = false;
       this.notifyListeners();
-      if (user && !user.isAnonymous) void this.readRoles(user);
+      if (user && !user.isAnonymous) void this.readClaims(user);
     });
   }
 
-  /** Roles travel in the token. Told to listeners only if there are any. */
-  private async readRoles(user: User): Promise<void> {
+  /** What the player may do travels in the token. Told to listeners only if it changes anything. */
+  private async readClaims(user: User): Promise<void> {
     try {
       const { claims } = await user.getIdTokenResult();
       if (this.currentUser?.uid !== user.uid) return;
       this.roles = { admin: claims.admin === true, adult: claims.adult === true };
-      if (this.roles.admin || this.roles.adult) this.notifyListeners();
+      this.mustSignInAgain = sunholoAuthUrl() !== null && claims.world !== true;
+      if (this.roles.admin || this.roles.adult || this.mustSignInAgain) this.notifyListeners();
     } catch {
       // Offline with an expired token: no extra buttons until the next start.
     }
@@ -182,6 +190,7 @@ class AuthService {
       isAuthenticated: this.currentUser !== null,
       isAnonymous: this.currentUser?.isAnonymous ?? false,
       roles: this.roles,
+      mustSignInAgain: this.mustSignInAgain,
     };
   }
 
