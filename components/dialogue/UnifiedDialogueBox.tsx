@@ -97,7 +97,8 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
 
   // Shared state
   const [currentEmotion, setCurrentEmotion] = useState<NPCEmotion>('neutral');
-  const [typewriterDone, setTypewriterDone] = useState(false);
+  /** The last line to finish typing itself out */
+  const [typedId, setTypedId] = useState<string>();
 
   // Hooks
   const {
@@ -123,6 +124,12 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
     finaliseStreamingMessage,
     replaceStreamingWithFallback,
   } = useChatHistory();
+
+  // Replies wait for the newest line to finish typing. Asked of the line itself:
+  // a greeting that repeats the last one is not added or typed again, and a flag
+  // waiting to hear that it was done hid the replies for good on a second chat.
+  const lastMessage = chatMessages[chatMessages.length - 1];
+  const isTyping = !!lastMessage?.typewriter && lastMessage.id !== typedId;
 
   const persona = NPC_PERSONAS[npc.id];
   const canUseAI = isAIAvailable() && persona?.aiEnabled;
@@ -178,21 +185,12 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
           setCurrentEmotion('neutral'); // Reset — scripted uses expression not emotion
         }
 
-        // addAssistantMessage silently no-ops when this text duplicates the last
-        // shown message (e.g. reopening on an unchanged greeting) — no new
-        // `typewriter` flag gets set, so the completion callback that reveals the
-        // response controls would never fire. Skip hiding the controls in that
-        // case rather than waiting on a typewriter animation that isn't coming.
-        const lastMessage = chatMessages[chatMessages.length - 1];
-        const isDuplicateMessage =
-          lastMessage?.role === 'assistant' && lastMessage.content === dialogue.text;
-
-        setTypewriterDone(isDuplicateMessage);
         addAssistantMessage(dialogue.text, undefined, undefined, true);
         addToChatHistory(npc.id, 'assistant', `[${currentNodeId}] ${dialogue.text}`);
       }
     };
     loadDialogue();
+    // chatMessages: a reply may lead back to the same node, whose text can have changed.
   }, [npc, currentNodeId, mode, chatMessages, addAssistantMessage, onNodeChange]);
 
   /**
@@ -657,7 +655,7 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
         npcName={npc.name}
         playerName={playerName}
         isLoading={isActivelyLoading}
-        onTypewriterDone={() => setTypewriterDone(true)}
+        onTypewriterDone={setTypedId}
       />
 
       {/* Controls: scripted or AI (hidden until typewriter finishes) */}
@@ -665,8 +663,8 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
         <div
           className="dialogue-controls transition-opacity duration-300"
           style={{
-            opacity: typewriterDone ? 1 : 0,
-            pointerEvents: typewriterDone ? 'auto' : 'none',
+            opacity: isTyping ? 0 : 1,
+            pointerEvents: isTyping ? 'none' : 'auto',
           }}
         >
           <ScriptedControls
