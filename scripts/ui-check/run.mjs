@@ -37,6 +37,7 @@ const SCENES = [
   'shop-mushra',
   'shop-shella',
   'shop-nigel',
+  'shop-bernards',
   'shop-magic',
   'report-problem',
   // No server to send to in the gallery, so this shows the "did not send" message

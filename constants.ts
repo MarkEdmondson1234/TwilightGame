@@ -358,6 +358,18 @@ export const MINING = {
 } as const;
 
 /**
+ * FOREST_TRAIL - what the player does along the trails (see maps/forest/)
+ */
+export const FOREST_TRAIL = {
+  /** How near a waystone you must stand to use it, in tiles. Less than from where you arrive. */
+  WAYSTONE_REACH: 1.3,
+  /** How near brambles you must stand to clear them, in tiles. */
+  BRAMBLE_REACH: 1.1,
+  /** Tugs to clear a patch of brambles, each costing as much as foraging. */
+  BRAMBLE_TUGS: 3,
+} as const;
+
+/**
  * COOKING - where cooking is allowed (see utils/cookingStations.ts)
  */
 export const COOKING = {

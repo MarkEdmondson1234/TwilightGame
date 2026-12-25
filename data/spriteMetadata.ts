@@ -728,6 +728,22 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     collisionOffsetY: -2.2, // Just the bottom area (player can walk behind roof)
   },
   {
+    tileType: TileType.WAYSTONE,
+    spriteWidth: 3,
+    spriteHeight: 3,
+    offsetX: -1, // Centred on its tile
+    offsetY: -2, // Stands on its anchor row
+    image: tileAssets.waystone,
+    enableFlip: false,
+    enableRotation: false,
+    enableScale: false,
+    enableBrightness: false,
+    collisionWidth: 1,
+    collisionHeight: 0.8,
+    collisionOffsetX: 0,
+    collisionOffsetY: 0,
+  },
+  {
     tileType: TileType.MINE_LIFT,
     spriteWidth: 3,
     spriteHeight: 3,

@@ -72,7 +72,7 @@ import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
 import { getPortraitSprite } from './utils/portraitSprites';
 import { handleDialogueAction } from './utils/dialogueHandlers';
-import { recordBeaten } from './utils/mineProgress';
+import { recordBeaten } from './utils/beatenToday';
 import { handleOpenCooking } from './utils/actionHandlers';
 import { getLavaLakeAnchor, getTileCoords } from './utils/mapUtils';
 import { chooseLavaEntranceTile, openLavaEntranceAt } from './utils/lavaEntrance';
@@ -157,9 +157,9 @@ import { convertInventoryToUI } from './utils/inventoryUIHelper';
 import ShopUI from './components/ShopUI';
 import FurnitureCatalogueUI from './components/FurnitureCatalogueUI';
 import GiftModal, { type GiftResult } from './components/GiftModal';
-import MineLift from './components/MineLift';
+import TravelStops from './components/TravelStops';
 import { useLavaLevels } from './hooks/useLavaLevels';
-import { useMineLift } from './hooks/useMineLift';
+import { useTravelStops } from './hooks/useTravelStops';
 import BasketModal from './components/BasketModal';
 import HarvestFeastModal from './components/HarvestFeastModal';
 import GlamourModal from './components/GlamourModal';
@@ -1016,11 +1016,11 @@ const App: React.FC = () => {
     return spawn;
   };
 
-  const closeMineLift = useCallback(() => closeUI('mineLift'), [closeUI]);
-  const rideMineLift = useMineLift({
+  const closeTravelStops = useCallback(() => closeUI('travelStops'), [closeUI]);
+  const { by: travelBy, travelTo } = useTravelStops({
     currentMapId,
-    onOpen: useCallback(() => openUI('mineLift'), [openUI]),
-    onClose: closeMineLift,
+    onOpen: useCallback(() => openUI('travelStops'), [openUI]),
+    onClose: closeTravelStops,
     onMapTransition: handleMapTransition,
     onShowToast: showToast,
   });
@@ -1154,16 +1154,10 @@ const App: React.FC = () => {
   const handlePlay = useCallback(() => {
     setShowSplashScreen(false);
 
-    // Continuing a saved game goes straight back in: one tap, no opening scene.
-    const isResuming = gameState.hasSelectedCharacter();
-    markTitleExit(isResuming ? 'continue' : 'new');
+    markTitleExit(gameState.hasSelectedCharacter() ? 'continue' : 'new');
     startPlayTracking();
-    if (isResuming) {
-      gameState.setLastSeasonTriggered(cutsceneManager.skipSeasonCutscene());
-      loadingCutsceneDoneRef.current = true;
-      return;
-    }
 
+    // Continue goes straight back in, except the first time in each new season (#205).
     const playerLocation = gameState.getPlayerLocation();
     const startedId = cutsceneManager.startSeasonCutsceneIfDue({
       mapId: playerLocation.mapId,
@@ -1651,10 +1645,14 @@ const App: React.FC = () => {
     if (now - lastChainCheckTime.current >= TIMING.EVENT_CHAIN_CHECK_MS) {
       lastChainCheckTime.current = now;
       checkChainProximity(currentMapId, playerPosRef.current.x, playerPosRef.current.y);
-      cutsceneManager.checkAndTriggerCutscenes({
-        playerPosition: playerPosRef.current,
-        currentMapId,
-      });
+      // Not behind the title page: a scene started there plays to nobody, and
+      // Continue then finds the season's scene already used up (#205).
+      if (!showSplashScreen && !isLoadingCutscene) {
+        cutsceneManager.checkAndTriggerCutscenes({
+          playerPosition: playerPosRef.current,
+          currentMapId,
+        });
+      }
     }
 
     // Check seasonal festival decoration placement/removal (throttled)
@@ -1668,7 +1666,7 @@ const App: React.FC = () => {
       yuleCelebrationManager.check(playerPosRef.current);
       // Gated the same way as the position-based cutscene check below — the
       // catch-up recap must not interrupt dialogue or another cutscene.
-      if (!activeNPC && !isCutscenePlaying) {
+      if (!activeNPC && !isCutscenePlaying && !showSplashScreen && !isLoadingCutscene) {
         harvestFeastManager.checkCatchUpCutscene();
         yuleCelebrationManager.checkCatchUpCutscene();
       }
@@ -1742,8 +1740,7 @@ const App: React.FC = () => {
     checkChainProximity,
     tickMultiplayer,
     isMovingRef,
-    playerPosRef,
-  ]);
+    playerPosRef, showSplashScreen, isLoadingCutscene]);
 
   // Disabled automatic transitions - now using action key (E or Enter)
 
@@ -2902,6 +2899,7 @@ const App: React.FC = () => {
       />
       {saveReminder.showing && isInWorld && !isUIActive && !activeChainPopup && !radialMenuVisible && (
         <SaveReminder
+          signInAgain={saveReminder.signInAgain}
           onOpenAccount={() => {
             saveReminder.dismiss();
             uiControlActions.openAccount();
@@ -3276,12 +3274,8 @@ const App: React.FC = () => {
           onShowToast={showToast}
         />
       )}
-      {ui.mineLift && (
-        <MineLift
-          currentDepth={gameState.getCaveDepth()}
-          onRide={rideMineLift}
-          onClose={closeMineLift}
-        />
+      {ui.travelStops && (
+        <TravelStops by={travelBy} onTravel={travelTo} onClose={closeTravelStops} />
       )}
 
       {ui.basketModal && (

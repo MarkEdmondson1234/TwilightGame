@@ -14,7 +14,7 @@ import { ReportProblemForm } from '../../components/ReportProblem';
 import ShopUI from '../../components/ShopUI';
 import { npcAssets } from '../../assets';
 import { ITEMS } from '../../data/items';
-import { NIGELS_SHOP_ID } from '../../data/shopIds';
+import { MR_BERNARDS_SHOP_ID, NIGELS_SHOP_ID } from '../../data/shopIds';
 import { MAGIC_SHOP_ID } from '../../maps/magicShopId';
 import { createStaticNPC } from '../../utils/npcs/createNPC';
 import { createShellaNPC } from '../../utils/npcs/seaSideNPCs';
@@ -121,6 +121,7 @@ const SCENES: Record<string, () => React.ReactNode> = {
   'shop-mushra': () => shop('mushras_shop'),
   'shop-shella': () => shop('seaSide'),
   'shop-nigel': () => shop(NIGELS_SHOP_ID, []),
+  'shop-bernards': () => shop(MR_BERNARDS_SHOP_ID),
   'shop-magic': () => shop(MAGIC_SHOP_ID),
   'report-problem': () => <ReportProblemForm picture={pictureTaken} onClose={noop} />,
 };

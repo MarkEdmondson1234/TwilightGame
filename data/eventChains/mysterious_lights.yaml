@@ -39,7 +39,7 @@ stages:
       - text: "We should ask the witch about this"
         next: witch_path
         requires:
-          questCompleted: witch_garden_quest
+          questCompleted: witch_garden
 
   - id: brave_path
     text: You venture deep into the forest at dusk and discover ancient fairy circles glowing with a gentle light.

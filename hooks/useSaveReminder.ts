@@ -22,27 +22,32 @@ function isSnoozed(): boolean {
  * Raised by a harvest or a cooked dish, so there is something to keep, and never
  * when accounts are unavailable. Guests are left alone: the account screen
  * already tells them, and offers no sign-up until they sign out.
+ *
+ * On any device, it also asks a player whose old sign-in no longer lets them
+ * share (firebase/guestAccess.ts) to sign in again. Nothing else tells them:
+ * they look signed in, and simply play alone.
  */
 export function useSaveReminder(enabled: boolean) {
   const [due, setDue] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
+  const [signInAgain, setSignInAgain] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
     let cancelled = false;
     let unsubscribe: (() => void) | undefined;
     void safeInitializeFirebase().then((ready) => {
       if (cancelled || !ready) return;
-      unsubscribe = getAuthService().onAuthStateChange((state) =>
+      unsubscribe = getAuthService().onAuthStateChange((state) => {
         // While the session is being restored, "no user" does not mean signed out.
-        setSignedOut(!state.isLoading && !state.isAuthenticated)
-      );
+        setSignedOut(!state.isLoading && !state.isAuthenticated);
+        setSignInAgain(state.mustSignInAgain === true);
+      });
     });
     return () => {
       cancelled = true;
       unsubscribe?.();
     };
-  }, [enabled]);
+  }, []);
 
   useEffect(
     () =>
@@ -53,6 +58,7 @@ export function useSaveReminder(enabled: boolean) {
   );
 
   const dismiss = useCallback(() => {
+    if (signInAgain) return setSignInAgain(false); // Until the next visit
     setDue(false);
     try {
       window.localStorage.setItem(
@@ -62,7 +68,7 @@ export function useSaveReminder(enabled: boolean) {
     } catch {
       // Storage blocked: it may come back after the next harvest.
     }
-  }, []);
+  }, [signInAgain]);
 
-  return { showing: enabled && due && signedOut, dismiss };
+  return { showing: signInAgain || (enabled && due && signedOut), signInAgain, dismiss };
 }

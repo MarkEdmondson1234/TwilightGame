@@ -7,9 +7,8 @@
  * anchor — overlapping canopies made foraging hard to target and could block
  * a walkable path.
  *
- * generateRandomForest() now places every plant through a shared
- * createFootprintTracker (see placeScattered/placeScatteredMixed in
- * maps/procedural.ts), so no two "solid" multi-tile plants should land with
+ * generateRandomForest() keeps trees and bushes apart (createSpacing in
+ * maps/forest/generateForest.ts), so no two "solid" multi-tile plants should land with
  * their anchors immediately adjacent to (or on top of) each other.
  */
 import { describe, it, expect } from 'vitest';
@@ -43,12 +42,12 @@ describe('Procedural forest plant spacing (#14)', () => {
     'places no two solid plants adjacent to or on top of each other (seed %i)',
     (seed) => {
       const map = generateRandomForest(seed);
-      const anchors: Array<{ x: number; y: number }> = [];
+      const anchors: Array<{ x: number; y: number; brambles: boolean }> = [];
 
       for (let y = 0; y < map.height; y++) {
         for (let x = 0; x < map.width; x++) {
           if (SOLID_PLANT_TYPES.has(map.grid[y][x])) {
-            anchors.push({ x, y });
+            anchors.push({ x, y, brambles: map.grid[y][x] === TileType.BRAMBLES });
           }
         }
       }
@@ -59,6 +58,8 @@ describe('Procedural forest plant spacing (#14)', () => {
 
       for (let i = 0; i < anchors.length; i++) {
         for (let j = i + 1; j < anchors.length; j++) {
+          // Brambles across a path stand together on purpose.
+          if (anchors[i].brambles && anchors[j].brambles) continue;
           const distance = chebyshevDistance(anchors[i], anchors[j]);
           expect(distance).toBeGreaterThanOrEqual(2);
         }

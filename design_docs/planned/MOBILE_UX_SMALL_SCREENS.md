@@ -103,8 +103,8 @@ tap. That is correct for memory (see `MOBILE_UI_PLAN.md`), but it adds a wait to
 
 - **Signed-in resume.** When a cloud or local save exists for the signed-in uid, the title
   shows a single large **Continue** button, with the character's portrait and "Village, spring
-  day 6". Account and Help become small secondary links. One tap goes to the world, with no
-  season cutscene on a resume.
+  day 6". Account and Help become small secondary links. One tap goes to the world, except
+  the first time in a new season, when that season's scene plays first (#205).
 - **Returning from the Home Screen app.** For an installed app (`display-mode: standalone`)
   with a save, skip the title entirely and load straight into the last map. The title is one
   menu tap away.

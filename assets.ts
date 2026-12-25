@@ -70,6 +70,16 @@ export const tileAssets = {
   mine_wall: '/TwilightGame/assets-optimized/tiles/mine/mine_wall.png',
   cracked_wall: '/TwilightGame/assets-optimized/tiles/mine/cracked_wall.png',
   mine_lift: '/TwilightGame/assets-optimized/tiles/mine/mine_lift.png',
+  // Forest thicket: a picture that repeats, and a 3x3 sheet of the bushes along its edge
+  thicket_spring: '/TwilightGame/assets-optimized/tiles/thicket/thicket_spring.png',
+  thicket_summer: '/TwilightGame/assets-optimized/tiles/thicket/thicket_summer.png',
+  thicket_autumn: '/TwilightGame/assets-optimized/tiles/thicket/thicket_autumn.png',
+  thicket_winter: '/TwilightGame/assets-optimized/tiles/thicket/thicket_winter.png',
+  thicket_edge_spring: '/TwilightGame/assets-optimized/tiles/thicket/thicket_edge_spring.png',
+  thicket_edge_summer: '/TwilightGame/assets-optimized/tiles/thicket/thicket_edge_summer.png',
+  thicket_edge_autumn: '/TwilightGame/assets-optimized/tiles/thicket/thicket_edge_autumn.png',
+  thicket_edge_winter: '/TwilightGame/assets-optimized/tiles/thicket/thicket_edge_winter.png',
+  waystone: '/TwilightGame/assets-optimized/tiles/waystone.png',
   wall_stones: '/TwilightGame/assets-optimized/tiles/mine/wall_stones.png',
   ore_coal: '/TwilightGame/assets-optimized/tiles/mine/ore_coal.png',
   ore_copper: '/TwilightGame/assets-optimized/tiles/mine/ore_copper.png',
@@ -710,6 +720,8 @@ export const npcAssets = {
   nigel_right_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_1.png',
   nigel_right_2: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_2.png',
   nigel_portrait: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_1.png',
+  // Mr Bernards, the travelling salesman (a stand-in until he is drawn)
+  mr_bernards: '/TwilightGame/assets-optimized/npcs/mr_bernards/mr_bernards.png',
   // Eugene the owl (forest bird - asleep by day, awake at night)
   eugene_asleep_1: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_1.png',
   eugene_asleep_2: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_2.png',
@@ -810,7 +822,7 @@ export const animationAssets = {
   // Future animations:
   // rain: '/TwilightGame/assets-optimized/animations/rain.gif',
   // snow: '/TwilightGame/assets-optimized/animations/snow.gif',
-  // fireflies: '/TwilightGame/assets-optimized/animations/fireflies.gif',
+  fireflies: '/TwilightGame/assets-optimized/animations/fireflies.sheet.png',
 };
 
 // Pre-rendered Blender weather instrument. Order: base, turning arrow, weather signs.

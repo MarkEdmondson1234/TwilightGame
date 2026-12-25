@@ -47,6 +47,17 @@ describe('useSaveReminder', () => {
     firebase.auth = { isLoading: false, isAuthenticated: false };
   });
 
+  it('asks a player with an old sign-in to sign in again, on any device', async () => {
+    firebase.auth = { isLoading: false, isAuthenticated: true };
+    const reminder = await mount(false);
+    expect(reminder.current.showing).toBe(false);
+    // The answer comes a moment after the sign-in itself.
+    act(() => firebase.listener!({ ...firebase.auth, mustSignInAgain: true }));
+    expect(reminder.current).toMatchObject({ showing: true, signInAgain: true });
+    act(() => reminder.current.dismiss());
+    expect(reminder.current.showing).toBe(false);
+  });
+
   it('waits for a harvest or a cooked dish', async () => {
     const reminder = await mount();
     expect(reminder.current.showing).toBe(false);

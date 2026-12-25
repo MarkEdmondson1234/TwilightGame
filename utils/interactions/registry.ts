@@ -28,7 +28,8 @@ import { npcGardenProvider } from './providers/npcGarden';
 import { forageProvider } from './providers/forage';
 import { miningProvider } from './providers/mining';
 import { leapCaveProvider } from './providers/leapCave';
-import { mineLiftProvider } from './providers/mineLift';
+import { bramblesProvider } from './providers/brambles';
+import { travelStopsProvider } from './providers/travelStops';
 import { deskProvider } from './providers/desk';
 import { decorationPlacementProvider } from './providers/decorationPlacement';
 import { mapLocationProvider } from './providers/mapLocation';
@@ -60,12 +61,14 @@ export const INTERACTION_PROVIDERS: InteractionProvider[] = [
   // Gathering.
   berryProvider,
   leafPileProvider,
+  // Exclusive, and ahead of foraging: both have something to gather drawn behind them.
+  bramblesProvider,
+  travelStopsProvider,
   fruitTreeProvider,
   farmingProvider,
   npcGardenProvider,
   forageProvider,
   miningProvider,
-  mineLiftProvider,
   leapCaveProvider,
 
   // Placement and furnishing.

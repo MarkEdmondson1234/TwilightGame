@@ -29,7 +29,7 @@ const MAX_EVENTS_PER_FETCH = 50;
 
 const QUEST_DISPLAY_NAMES: Record<string, string> = {
   gardening_quest: 'the village garden',
-  witch_garden_quest: "the witch's garden",
+  witch_garden: "the witch's garden",
   althea_chores: "Althea's chores",
   fairy_queen_quest: 'the Fairy Queen',
   fairy_bluebells_quest: 'the fairy bluebells',

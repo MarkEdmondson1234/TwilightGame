@@ -724,7 +724,13 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
                           {sunholoAuthUrl() ? ' and join in with other players' : ''}!
                         </p>
                       )}
-                      {authState.user.isAnonymous && sunholoAuthUrl() && (
+                      {authState.mustSignInAgain && (
+                        <p className="text-sm" style={{ color: '#8b4444' }}>
+                          Signing in has changed. Please sign in again, so your friends can see you
+                          and what you make.
+                        </p>
+                      )}
+                      {(authState.user.isAnonymous || authState.mustSignInAgain) && sunholoAuthUrl() && (
                         <SunholoSignInButton colours={colours} onError={setAuthError} />
                       )}
                       <GrownUpTools colours={colours} roles={authState.roles} />

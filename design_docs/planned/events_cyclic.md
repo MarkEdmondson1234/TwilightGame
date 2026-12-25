@@ -23,10 +23,11 @@ Mr Bernards visits the village periodically with his travelling shop.
 - Stocks goods that are otherwise hard to come by in the village
 - Gives you an extra good price for your wares
 
-**Implementation Notes**:
-- Need to define visit frequency (weekly? bi-weekly?)
-- Need to define his unique inventory
-- Need to define his buy prices vs shop prices
+**Built** (a stand-in picture until he is drawn):
+- Here two game days in every five (`utils/mrBernardsVisits.ts`)
+- Eight goods a visit, from things no other shop sells (`data/mrBernardsStock.ts`)
+- Pays half as much again as the shops, but never as much as a shop asks for the same thing
+- Still to come: the bear and his rotten truffles
 
 ## The Book Club
 

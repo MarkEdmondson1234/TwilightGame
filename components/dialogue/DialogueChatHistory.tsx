@@ -21,7 +21,7 @@ interface DialogueChatHistoryProps {
   npcName: string;
   playerName: string;
   isLoading: boolean;
-  onTypewriterDone?: () => void;
+  onTypewriterDone?: (messageId: string) => void;
 }
 
 /** Animated thinking indicator with bouncing dots */
@@ -83,7 +83,7 @@ const MessageList: React.FC<{
   playerName: string;
   isLoading: boolean;
   showTimestamps?: boolean;
-  onTypewriterDone?: () => void;
+  onTypewriterDone?: (messageId: string) => void;
 }> = ({ messages, npcName, playerName, isLoading, showTimestamps, onTypewriterDone }) => {
   let lastTimestamp = '';
 
@@ -120,7 +120,7 @@ const MessageList: React.FC<{
               emotion={msg.emotion}
               isStreaming={msg.isStreaming}
               typewriter={msg.typewriter}
-              onTypewriterDone={msg.typewriter ? onTypewriterDone : undefined}
+              onTypewriterDone={msg.typewriter ? () => onTypewriterDone?.(msg.id) : undefined}
               npcName={msg.role === 'assistant' ? npcName : undefined}
               playerName={msg.role === 'user' ? playerName : undefined}
             />

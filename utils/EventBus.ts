@@ -138,7 +138,7 @@ export enum GameEvent {
   MAP_TILE_CHANGED = 'map:tile_changed',
 
   /** The player wants to ride the mine lift */
-  MINE_LIFT_OPENED = 'mine:lift_opened',
+  TRAVEL_STOPS_OPENED = 'travel:stops_opened',
   LEAP_CAVE_ENTERED = 'lava:leap_cave_entered',
 
   // Fruit tree events
@@ -164,6 +164,9 @@ export enum GameEvent {
 /**
  * Type-safe payload definitions for each event
  */
+/** What takes you between stops you have already reached. */
+export type TravelBy = 'lift' | 'waystone';
+
 export interface EventPayloads {
   /** `detail` names what was made (recipe id, potion recipe id, crop item id) for village news. */
   [GameEvent.PLAYER_MILESTONE]: { milestoneId: string; detail?: string };
@@ -202,7 +205,7 @@ export interface EventPayloads {
     mapId: string;
   };
   [GameEvent.MAP_TILE_CHANGED]: { mapId: string; x: number; y: number };
-  [GameEvent.MINE_LIFT_OPENED]: Record<string, never>;
+  [GameEvent.TRAVEL_STOPS_OPENED]: { by: TravelBy };
   [GameEvent.LEAP_CAVE_ENTERED]: Record<string, never>;
   [GameEvent.NPC_DESPAWNED]: {
     npcId: string;

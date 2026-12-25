@@ -32,6 +32,7 @@ import { debugLog } from './debugLog';
 import { ensureShedCraftingTable } from './tinyWreathLesson';
 import { setSlowMinuteContext } from './sessionDiagnostics';
 import { applyLavaProgress } from './lavaProgress';
+import { applyForestProgress } from './forestProgress';
 import { applyMineProgress } from './mineProgress';
 import { startActionTrail } from './actionTrail';
 import { getSlowMinuteRuntimeContext } from './diagnosticsRuntimeContext';
@@ -411,7 +412,7 @@ export async function initializeGameAssets(
     const generatedDepth = Math.max(1, depth);
     let newMap;
     if (mapType === 'forest') {
-      newMap = generateRandomForest(seed, generatedDepth);
+      newMap = applyForestProgress(generateRandomForest(seed, generatedDepth));
     } else if (mapType === 'cave') {
       newMap = applyMineProgress(generateRandomCave(seed, generatedDepth));
     } else if (mapType === 'shop') {

@@ -8,7 +8,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
 import { isLookingOnly } from '../firebase/guestAccess';
 
-const auth = (isAnonymous: boolean) => ({ getState: () => ({ isAnonymous }) });
+const auth = (isAnonymous: boolean, mustSignInAgain = false) => ({
+  getState: () => ({ isAnonymous, mustSignInAgain }),
+});
 
 describe('guests', () => {
   afterEach(() => vi.unstubAllEnvs());
@@ -19,6 +21,8 @@ describe('guests', () => {
     vi.stubEnv('VITE_SUNHOLO_AUTH_URL', 'https://sign-in.example');
     expect(isLookingOnly(auth(true))).toBe(true);
     expect(isLookingOnly(auth(false))).toBe(false);
+    // Signed in before the change: the rules refuse them as well.
+    expect(isLookingOnly(auth(false, true))).toBe(true);
   });
 
   it('are refused by every shared rule', () => {

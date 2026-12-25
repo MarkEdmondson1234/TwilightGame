@@ -124,17 +124,17 @@ describe('procedural map determinism', () => {
   }
 
   it('generation reads no clock and no unseeded randomness', () => {
-    const mine = join(__dirname, '../maps/mine');
+    const folders = ['mine', 'forest', 'lava'].map((name) => join(__dirname, '../maps', name));
     const files = [
       join(__dirname, '../maps/procedural.ts'),
-      ...readdirSync(mine).map((file) => join(mine, file)),
+      ...folders.flatMap((folder) => readdirSync(folder).map((file) => join(folder, file))),
     ];
 
     const offenders = files.flatMap((file) => nondeterministicCalls(readFileSync(file, 'utf-8')));
 
     expect(
       offenders,
-      'maps/procedural.ts and maps/mine/ must derive every random choice from its seed ' +
+      'maps/procedural.ts, maps/mine/, maps/forest/ and maps/lava/ must derive every random choice from its seed ' +
         '(use the local `rng()` / `rand()`), or two players entering the same ' +
         'map id will see different worlds:\n' +
         offenders.join('\n')

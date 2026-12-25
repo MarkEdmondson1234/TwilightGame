@@ -43,6 +43,7 @@ import { PixiLayer } from './PixiLayer';
 import { LavaLight } from './LavaLight';
 import { LavaSea, isUnderLava } from './LavaSea';
 import { MineWalls, isMineRock } from './MineWalls';
+import { Thicket } from './Thicket';
 import {
   Z_TILE_BASE,
   Z_TILE_BASE_SPRITE,
@@ -175,6 +176,7 @@ export class TileLayer extends PixiLayer {
 
   private readonly mineWalls: MineWalls;
   private readonly lavaSea: LavaSea;
+  private readonly thicket: Thicket;
   private readonly lavaLight = new LavaLight();
 
   constructor() {
@@ -184,6 +186,7 @@ export class TileLayer extends PixiLayer {
     this.container.isRenderGroup = true;
     this.mineWalls = new MineWalls(this.container);
     this.lavaSea = new LavaSea(this.container);
+    this.thicket = new Thicket(this.container);
   }
 
   /**
@@ -260,6 +263,7 @@ export class TileLayer extends PixiLayer {
 
     this.mineWalls.render(map, mapId);
     this.lavaSea.render(map, mapId);
+    this.thicket.render(map, mapId, seasonKey);
     this.lavaLight.render(map, mapId);
 
     // Render visible tiles
@@ -298,6 +302,8 @@ export class TileLayer extends PixiLayer {
       tileData = getTileData(x, y, TileType.MINE_FLOOR) ?? tileData;
     } else if (isUnderLava(tileData.type)) {
       tileData = getTileData(x, y, TileType.LAVA_ROCK) ?? tileData;
+    } else if (tileData.type === TileType.THICKET) {
+      tileData = getTileData(x, y, TileType.GRASS_PLAIN) ?? tileData;
     }
 
     // Determine if we should hide this sprite during snowfall
@@ -1255,6 +1261,7 @@ export class TileLayer extends PixiLayer {
     this.sprites.clear();
     this.mineWalls.clear();
     this.lavaSea.clear();
+    this.thicket.clear();
     this.lavaLight.clear();
     if (this.bgTextureSprite) {
       this.bgTextureSprite.destroy();
