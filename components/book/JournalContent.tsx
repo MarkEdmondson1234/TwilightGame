@@ -34,6 +34,7 @@ import type { EventChainProgress } from '../../utils/eventChainTypes';
 
 interface JournalContentProps {
   theme: BookThemeConfig;
+  onClose?: () => void;
 }
 
 // Journal chapter types
@@ -52,6 +53,7 @@ interface JournalEntry {
   stageText?: string;
   progressPercent?: number;
   choicesSummary?: string[];
+  hasPendingChoices?: boolean;
   // NPC-specific
   npcId?: string;
   portrait?: string;
@@ -98,7 +100,7 @@ function getNPCIdsWithConversations(): string[] {
  * - History: Completed quests with choices made
  * - Conversations: NPC AI conversation summaries
  */
-const JournalContent: React.FC<JournalContentProps> = ({ theme }) => {
+const JournalContent: React.FC<JournalContentProps> = ({ theme, onClose }) => {
   // Counter to force diary data refresh after Firestore sync
   const [diaryRefreshKey, setDiaryRefreshKey] = useState(0);
 
@@ -112,6 +114,10 @@ const JournalContent: React.FC<JournalContentProps> = ({ theme }) => {
       const definition = chain?.definition;
       const currentStage = chain?.stageMap.get(progress.currentStageId);
       const nextStep = readQuestNextStep(progress.chainId);
+      const pendingChoices =
+        typeof eventChainManager.getAvailableChoices === 'function'
+          ? eventChainManager.getAvailableChoices(progress.chainId)
+          : (currentStage?.choices ?? []);
 
       return {
         id: progress.chainId,
@@ -121,6 +127,7 @@ const JournalContent: React.FC<JournalContentProps> = ({ theme }) => {
         progress,
         stageText: currentStage?.text ?? 'In progress...',
         nextStep,
+        hasPendingChoices: pendingChoices.length > 0,
       };
     });
 
@@ -420,6 +427,24 @@ const JournalContent: React.FC<JournalContentProps> = ({ theme }) => {
           }}
         >
           Keep this lead in Things to try
+        </button>
+      )}
+      {pagination.currentChapterId === 'active' && selectedEntry?.hasPendingChoices && (
+        <button
+          type="button"
+          className="p-3 rounded mb-3 font-semibold"
+          style={{ background: theme.accentPrimary, color: '#fff', minHeight: 44 }}
+          onClick={() => {
+            const reopened =
+              typeof eventChainManager.promptCurrentStageChoices === 'function'
+                ? eventChainManager.promptCurrentStageChoices(selectedEntry.id)
+                : false;
+            if (reopened) {
+              onClose?.();
+            }
+          }}
+        >
+          Make your choice
         </button>
       )}
       {selectedEntry?.nextStep && isPinnableQuest(selectedEntry.id) && (

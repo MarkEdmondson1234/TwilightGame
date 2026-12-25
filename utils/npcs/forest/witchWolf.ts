@@ -255,7 +255,7 @@ export function createWitchWolfNPC(
         requiredQuestStage: 1,
         hiddenIfQuestCompleted: 'witch_garden',
         responses: [
-          { text: "I'll get planting!", maxQuestStage: 1 },
+          { text: "I'll get planting!", requiredQuest: 'witch_garden', maxQuestStage: 1 },
           { text: 'What should I grow?', nextId: 'garden_advice' },
         ],
       },
@@ -266,7 +266,11 @@ export function createWitchWolfNPC(
         requiredQuestStage: 1,
         hiddenIfQuestCompleted: 'witch_garden',
         responses: [
-          { text: "I'll grow something different next!", maxQuestStage: 1 },
+          {
+            text: "I'll grow something different next!",
+            requiredQuest: 'witch_garden',
+            maxQuestStage: 1,
+          },
           { text: 'Any suggestions?', nextId: 'garden_advice' },
         ],
       },
@@ -276,7 +280,7 @@ export function createWitchWolfNPC(
         requiredQuest: 'witch_garden',
         requiredQuestStage: 1,
         hiddenIfQuestCompleted: 'witch_garden',
-        responses: [{ text: 'Almost there!', maxQuestStage: 1 }],
+        responses: [{ text: 'Almost there!', requiredQuest: 'witch_garden', maxQuestStage: 1 }],
       },
       {
         id: 'garden_advice',
@@ -358,9 +362,7 @@ export function createWitchWolfNPC(
       {
         id: 'journeyman_congrats',
         text: '*Juniper looks up from her cauldron, her eyes widening with pride.* "You\'ve done it! Every novice potion, brewed to perfection." *She claps her hands together.* "I must say, I\'m impressed. Not many have the patience to master them all."',
-        responses: [
-          { text: 'What happens now?', nextId: 'journeyman_declaration' },
-        ],
+        responses: [{ text: 'What happens now?', nextId: 'journeyman_declaration' }],
       },
       {
         id: 'journeyman_declaration',
@@ -385,9 +387,7 @@ export function createWitchWolfNPC(
       {
         id: 'althea_greeting_fondly',
         text: '*She is quiet for a moment longer than is comfortable.* "I am glad." *She sets the ladle down carefully.* "Forgive me — I do not speak of this easily, particularly to someone I\'ve only just met. Althea and I... we made different choices, a long time ago. I miss her. That part is simple." *Her jaw tightens slightly.* "The rest of it is not."',
-        responses: [
-          { text: 'I understand. I\'ll leave it there.' },
-        ],
+        responses: [{ text: "I understand. I'll leave it there." }],
       },
       {
         id: 'magic_talk',
@@ -533,7 +533,7 @@ export function createWitchWolfNPC(
             nextId: 'sisters_photo_offer',
           },
           {
-            text: "Not yet \u2014 soon.",
+            text: 'Not yet \u2014 soon.',
           },
         ],
       },

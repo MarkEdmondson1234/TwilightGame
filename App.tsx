@@ -3,7 +3,11 @@ import VillageNews from './components/VillageNews';
 import { useVillageNews } from './hooks/useVillageNews';
 import ActivityInvitation from './components/ActivityInvitation';
 import { canSkiHere } from './utils/activityDiscovery';
-import { getPlayerBodyFraction, playerGroundingOffset, isOutsideMobileShopFloor } from './utils/playerGrounding';
+import {
+  getPlayerBodyFraction,
+  playerGroundingOffset,
+  isOutsideMobileShopFloor,
+} from './utils/playerGrounding';
 import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, lazy } from 'react';
 import {
   TILE_SIZE,
@@ -31,7 +35,11 @@ import Bookshelf from './components/Bookshelf';
 import { initializeGameCore, initializeGameAssets } from './utils/gameInitializer';
 import { mapManager } from './maps/MapManager';
 import { transitionToMap } from './maps';
-import { getValidationErrors, hasValidationErrors, type MapValidationError } from './maps/gridParser';
+import {
+  getValidationErrors,
+  hasValidationErrors,
+  type MapValidationError,
+} from './maps/gridParser';
 import { gameState, type CharacterCustomization } from './GameState';
 import { useTouchDevice } from './hooks/useTouchDevice';
 import { useKeyboardControls } from './hooks/useKeyboardControls';
@@ -51,7 +59,12 @@ import { EventChainPopup } from './components/EventChainPopup';
 import { useAmbientVFX } from './hooks/useAmbientVFX';
 import { useCharacterSprites, getPlayerSpriteInfo } from './hooks/useCharacterSprites';
 import { useViewFrame } from './hooks/useViewFrame';
-import { usePinchZoom, getZoomLimitsForRoom, getCoverZoom, DEFAULT_MIN_ZOOM } from './hooks/usePinchZoom';
+import {
+  usePinchZoom,
+  getZoomLimitsForRoom,
+  getCoverZoom,
+  DEFAULT_MIN_ZOOM,
+} from './hooks/usePinchZoom';
 import { useBrowserZoomLock } from './hooks/useBrowserZoomLock';
 import { useBrowserZoom } from './hooks/useBrowserZoom';
 import { useViewportCulling } from './hooks/useViewportCulling';
@@ -61,7 +74,12 @@ import { eventBus, GameEvent } from './utils/EventBus';
 import { calculateViewportScale, DEFAULT_REFERENCE_VIEWPORT } from './hooks/useViewportScale';
 import { getRoomArtworkSize, getRoomCoverScale } from './utils/backgroundRoomLayout';
 import { getMobileInteriorFraming, getRoomHeightFitZoom } from './utils/mobileInteriorFraming';
-import { getCameraOverscroll, getTouchLayout, getWorldMinZoom, isCompactTouchLayout } from './utils/touchLayout';
+import {
+  getCameraOverscroll,
+  getTouchLayout,
+  getWorldMinZoom,
+  isCompactTouchLayout,
+} from './utils/touchLayout';
 import { useDpadHidden } from './utils/dpadPreference';
 import { useHomeScreenTip } from './hooks/useHomeScreenTip';
 import { useSaveReminder } from './hooks/useSaveReminder';
@@ -193,7 +211,6 @@ import { reportMessageOnce } from './utils/errorReporting';
 const DevTools = lazy(() =>
   import('./components/DevTools').catch(() => ({ default: (() => null) as typeof DevToolsPanel }))
 );
-
 
 /**
  * Find the nearest clear MINE_FLOOR tile to an origin position.
@@ -341,7 +358,10 @@ const App: React.FC = () => {
     },
     [inventoryItems, openItemActionMenu]
   );
-  const cameraOwned = useMemo(() => inventoryItems.some((item) => item.id === 'camera'), [inventoryItems]);
+  const cameraOwned = useMemo(
+    () => inventoryItems.some((item) => item.id === 'camera'),
+    [inventoryItems]
+  );
 
   // Yule celebration state
   const [isYuleCelebrationActive, setIsYuleCelebrationActive] = useState(false);
@@ -404,13 +424,20 @@ const App: React.FC = () => {
 
   const currentMap = mapManager.getCurrentMap();
   // Room framing policy on touch devices lives in utils/mobileInteriorFraming.ts.
-  const interiorFraming = getMobileInteriorFraming(currentMapId, isTouchDevice, viewportSize.height);
+  const interiorFraming = getMobileInteriorFraming(
+    currentMapId,
+    isTouchDevice,
+    viewportSize.height
+  );
   const isMobileInteriorCamera = interiorFraming.enabled;
   const interiorControlInset = interiorFraming.reservedInset;
-  const roomViewport = useMemo(() => ({
-    width: viewportSize.width,
-    height: viewportSize.height - interiorControlInset,
-  }), [viewportSize, interiorControlInset]);
+  const roomViewport = useMemo(
+    () => ({
+      width: viewportSize.width,
+      height: viewportSize.height - interiorControlInset,
+    }),
+    [viewportSize, interiorControlInset]
+  );
   // Browser page-zoom factor relative to load (1.0 = normal). Keeps the
   // viewportScale memo below invariant to browser zoom — see useBrowserZoom.
   const browserZoom = useBrowserZoom();
@@ -499,7 +526,16 @@ const App: React.FC = () => {
       viewportSize.height,
       worldMinZoom
     );
-  }, [isBackgroundImageRoom, currentMapId, currentMap, viewportSize, roomViewport, viewportScale, interiorFraming.fitWholeHeight, worldMinZoom]);
+  }, [
+    isBackgroundImageRoom,
+    currentMapId,
+    currentMap,
+    viewportSize,
+    roomViewport,
+    viewportScale,
+    interiorFraming.fitWholeHeight,
+    worldMinZoom,
+  ]);
   // Toast notifications for user feedback
   const { messages: toastMessages, showToast, dismissToast } = useToast();
 
@@ -530,10 +566,13 @@ const App: React.FC = () => {
 
   // Setup collision detection (with NPC collision support and movement mode)
   const { checkCollision: checkWorldCollision } = useCollisionDetection(npcsRef, movementMode);
-  const constrainShopFloor = isMobileInteriorCamera && currentMapId === 'shop' && movementMode !== 'flying';
-  const checkCollision = useCallback((position: Position) =>
-    (constrainShopFloor && isOutsideMobileShopFloor(position)) || checkWorldCollision(position),
-    [constrainShopFloor, checkWorldCollision]);
+  const constrainShopFloor =
+    isMobileInteriorCamera && currentMapId === 'shop' && movementMode !== 'flying';
+  const checkCollision = useCallback(
+    (position: Position) =>
+      (constrainShopFloor && isOutsideMobileShopFloor(position)) || checkWorldCollision(position),
+    [constrainShopFloor, checkWorldCollision]
+  );
 
   // Reuse the overlay flag for path cancellation, etc. The title screen counts as
   // an overlay: the world is live and rendering underneath it the whole time it's
@@ -597,8 +636,11 @@ const App: React.FC = () => {
   // terrain tile can still be occupied by Fox or another moving NPC.
   useEffect(() => {
     if (!isTouchDevice || !isMapInitialized || !currentMap || movementMode === 'flying') return;
-    const safe = mapManager.findUnoccupiedPosition(currentMap.id, playerPosRef.current,
-      (pos) => currentMap.id !== 'shop' || !isOutsideMobileShopFloor(pos));
+    const safe = mapManager.findUnoccupiedPosition(
+      currentMap.id,
+      playerPosRef.current,
+      (pos) => currentMap.id !== 'shop' || !isOutsideMobileShopFloor(pos)
+    );
     if (safe && (safe.x !== playerPosRef.current.x || safe.y !== playerPosRef.current.y)) {
       teleportPlayer(safe);
       gameState.updatePlayerLocation(currentMap.id, safe, gameState.getPlayerLocation().seed);
@@ -837,9 +879,11 @@ const App: React.FC = () => {
     setActiveNPC,
   });
 
-  // Event chain UI - manages popup state and proximity checking for tile-triggered chains
+  // Event chain UI - manages FIFO popup queue and proximity checking for tile-triggered chains
   const { activeChainPopup, checkChainProximity, handleChainChoice, dismissChainPopup } =
-    useEventChainUI();
+    useEventChainUI({
+      blocked: isUIActive || isLoadingCutscene || isCutscenePlaying || !isMapInitialized,
+    });
 
   // Use character sprites hook for loading and managing player sprites
   // Passes isFairyForm to use fairy transformation sprites when active
@@ -871,8 +915,14 @@ const App: React.FC = () => {
     selectedCharacterId
   );
 
-  const playerBodyHeight = PLAYER_SIZE * spriteScale * (currentMap?.characterScale ?? 1) *
-    playerScale * TILE_SIZE * viewportScale * (getRoomArtworkSize(currentMap)?.layerScale ?? 1) *
+  const playerBodyHeight =
+    PLAYER_SIZE *
+    spriteScale *
+    (currentMap?.characterScale ?? 1) *
+    playerScale *
+    TILE_SIZE *
+    viewportScale *
+    (getRoomArtworkSize(currentMap)?.layerScale ?? 1) *
     getPlayerBodyFraction(playerSpriteUrl);
   const zoomLimits = useMemo(
     () =>
@@ -883,14 +933,29 @@ const App: React.FC = () => {
         isMobileInteriorCamera,
         worldMinZoom
       ),
-    [isBackgroundImageRoom, isAnyOverlayOpen, needsLandscape, showSplashScreen, isMobileCommunicationOpen, coverZoom, isMobileInteriorCamera, worldMinZoom]
+    [
+      isBackgroundImageRoom,
+      isAnyOverlayOpen,
+      needsLandscape,
+      showSplashScreen,
+      isMobileCommunicationOpen,
+      coverZoom,
+      isMobileInteriorCamera,
+      worldMinZoom,
+    ]
   );
   // Menus retain native browser magnification.
   useBrowserZoomLock(
     !isAnyOverlayOpen && !showSplashScreen && !needsLandscape && !isMobileCommunicationOpen
   );
   const maxCameraZoom = isMobileInteriorCamera
-    ? Math.max(zoomLimits.minZoom, Math.min(zoomLimits.maxZoom, (roomViewport.height - interiorFraming.anchorInset - 24) / playerBodyHeight))
+    ? Math.max(
+        zoomLimits.minZoom,
+        Math.min(
+          zoomLimits.maxZoom,
+          (roomViewport.height - interiorFraming.anchorInset - 24) / playerBodyHeight
+        )
+      )
     : zoomLimits.maxZoom;
   const { zoom, setZoomLevel } = usePinchZoom({
     minZoom: zoomLimits.minZoom,
@@ -962,8 +1027,11 @@ const App: React.FC = () => {
     const transition = transitionToMap(mapId, spawnPos);
     const map = transition.map;
     const spawn = isTouchDevice
-      ? mapManager.findUnoccupiedPosition(map.id, transition.spawn,
-          (pos) => map.id !== 'shop' || !isOutsideMobileShopFloor(pos)) ?? transition.spawn
+      ? (mapManager.findUnoccupiedPosition(
+          map.id,
+          transition.spawn,
+          (pos) => map.id !== 'shop' || !isOutsideMobileShopFloor(pos)
+        ) ?? transition.spawn)
       : transition.spawn;
     setCurrentMapId(map.id);
     teleportPlayer(spawn);
@@ -1459,7 +1527,11 @@ const App: React.FC = () => {
     // The debug hotkeys pass an updater (`prev => !prev`); treating it as a boolean
     // made every press "open", so the key could never close its panel.
     onSetShowDevTools: (show) =>
-      typeof show === 'function' ? toggleUI('devTools') : show ? openUI('devTools') : closeUI('devTools'),
+      typeof show === 'function'
+        ? toggleUI('devTools')
+        : show
+          ? openUI('devTools')
+          : closeUI('devTools'),
     onSetShowSpriteEditor: (show) =>
       typeof show === 'function'
         ? toggleUI('spriteEditor')
@@ -1572,7 +1644,12 @@ const App: React.FC = () => {
   // ═══════════════════════ GAME LOOP (requestAnimationFrame) ═══════════════════════
   // Per-frame inputs that change with UI state, mirrored into a ref during
   // render (same pattern as currentMapIdRef) so gameLoop is not rebuilt on them.
-  const loopStateRef = useRef({ activeNPC, isCutscenePlaying, activeChainPopup, miniGame: ui.miniGame });
+  const loopStateRef = useRef({
+    activeNPC,
+    isCutscenePlaying,
+    activeChainPopup,
+    miniGame: ui.miniGame,
+  });
   loopStateRef.current = { activeNPC, isCutscenePlaying, activeChainPopup, miniGame: ui.miniGame };
 
   const gameLoop = useCallback(() => {
@@ -1740,7 +1817,10 @@ const App: React.FC = () => {
     checkChainProximity,
     tickMultiplayer,
     isMovingRef,
-    playerPosRef, showSplashScreen, isLoadingCutscene]);
+    playerPosRef,
+    showSplashScreen,
+    isLoadingCutscene,
+  ]);
 
   // Disabled automatic transitions - now using action key (E or Enter)
 
@@ -1886,13 +1966,28 @@ const App: React.FC = () => {
       viewportScale,
       zoom,
       cameraAnchorLiftTiles: isMobileInteriorCamera
-        ? playerBodyHeight / (TILE_SIZE * viewportScale * (getRoomArtworkSize(currentMap)?.layerScale ?? 1)) / 2
+        ? playerBodyHeight /
+          (TILE_SIZE * viewportScale * (getRoomArtworkSize(currentMap)?.layerScale ?? 1)) /
+          2
         : 0,
       bottomInset: interiorFraming.anchorInset,
       // Touch, tiled maps: let edge rows scroll out from under the controls (#157).
       cameraOverscroll: getCameraOverscroll(isTouchDevice, currentMap?.renderMode, touchLayout),
     }),
-    [currentMap, mapWidth, mapHeight, viewportSize, roomViewport, viewportScale, zoom, isMobileInteriorCamera, playerBodyHeight, interiorFraming.anchorInset, isTouchDevice, touchLayout]
+    [
+      currentMap,
+      mapWidth,
+      mapHeight,
+      viewportSize,
+      roomViewport,
+      viewportScale,
+      zoom,
+      isMobileInteriorCamera,
+      playerBodyHeight,
+      interiorFraming.anchorInset,
+      isTouchDevice,
+      touchLayout,
+    ]
   );
   const { viewFrameRef, worldLayerRef, syncViewFrame, view } = useViewFrame(
     viewFrameInputs,
@@ -2541,16 +2636,25 @@ const App: React.FC = () => {
       {/* Z_TILE_BACKGROUND ensures canvas stays below foreground parallax (z-250) and weather overlays */}
       {USE_PIXI_RENDERER && (
         // key: a lost WebGL context is recovered on a fresh canvas (issue #157)
-        <canvas key={canvasKey} ref={canvasRef} className={`absolute top-0 left-0 ${zClass(Z_TILE_BACKGROUND)}`}
+        <canvas
+          key={canvasKey}
+          ref={canvasRef}
+          className={`absolute top-0 left-0 ${zClass(Z_TILE_BACKGROUND)}`}
           style={{
             touchAction: isTouchDevice && zoomLimits.enabled ? 'none' : undefined,
-            clipPath: interiorControlInset > 0 ? `inset(0 0 ${interiorControlInset}px 0)` : undefined,
-          }} />
+            clipPath:
+              interiorControlInset > 0 ? `inset(0 0 ${interiorControlInset}px 0)` : undefined,
+          }}
+        />
       )}
 
       {interiorControlInset > 0 && (
-        <div data-game-ui aria-hidden="true" className="absolute bottom-0 left-0 right-0"
-          style={{ height: interiorControlInset, zIndex: 1 }} />
+        <div
+          data-game-ui
+          aria-hidden="true"
+          className="absolute bottom-0 left-0 right-0"
+          style={{ height: interiorControlInset, zIndex: 1 }}
+        />
       )}
 
       {/* DOM Tile Renderer (Only when PixiJS is disabled) */}
@@ -2591,10 +2695,8 @@ const App: React.FC = () => {
           pointerEvents: 'none', // Allow clicks to pass through to canvas
         }}
       >
-
         {/* Foreground Image Layers are now rendered by PixiJS BackgroundImageLayer */}
         {/* (skipForeground: false enables full PixiJS rendering for background-image rooms) */}
-
 
         {/* Render Player as DOM element when PixiJS is disabled, or when the map opts in
             to DOM player so depth-sorted z-index keeps the player above midground DOM animations */}
@@ -2617,7 +2719,12 @@ const App: React.FC = () => {
                     (effectiveGridOffset?.x ?? 0),
                   top:
                     (playerPos.y - (PLAYER_SIZE * effectiveScale) / 2) * effectiveTileSize -
-                    (isMobileInteriorCamera ? playerGroundingOffset(playerSpriteUrl, PLAYER_SIZE * effectiveScale * effectiveTileSize) : 0) +
+                    (isMobileInteriorCamera
+                      ? playerGroundingOffset(
+                          playerSpriteUrl,
+                          PLAYER_SIZE * effectiveScale * effectiveTileSize
+                        )
+                      : 0) +
                     (effectiveGridOffset?.y ?? 0),
                   width: PLAYER_SIZE * effectiveScale * effectiveTileSize,
                   height: PLAYER_SIZE * effectiveScale * effectiveTileSize,
@@ -2660,7 +2767,6 @@ const App: React.FC = () => {
             gridOffset={effectiveGridOffset}
           />
         )}
-
 
         {/* Weather effects now handled by PixiJS WeatherLayer */}
 
@@ -2892,32 +2998,57 @@ const App: React.FC = () => {
           tier={touchLayout.tier}
         />
       )}
-      <VillageNews key={villageNews.uid ?? 'offline'} news={villageNews} blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible} onJournal={() => openUI('journal')} />
-      <PinnedQuest
-        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible || activityInvitationVisible || saveReminder.showing || villageNews.showing}
+      <VillageNews
+        key={villageNews.uid ?? 'offline'}
+        news={villageNews}
+        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible}
         onJournal={() => openUI('journal')}
       />
-      {saveReminder.showing && isInWorld && !isUIActive && !activeChainPopup && !radialMenuVisible && (
-        <SaveReminder
-          signInAgain={saveReminder.signInAgain}
-          onOpenAccount={() => {
-            saveReminder.dismiss();
-            uiControlActions.openAccount();
-          }}
-          onLater={saveReminder.dismiss}
-        />
-      )}
+      <PinnedQuest
+        blocked={
+          !isInWorld ||
+          isUIActive ||
+          !!activeChainPopup ||
+          radialMenuVisible ||
+          activityInvitationVisible ||
+          saveReminder.showing ||
+          villageNews.showing
+        }
+        onJournal={() => openUI('journal')}
+      />
+      {saveReminder.showing &&
+        isInWorld &&
+        !isUIActive &&
+        !activeChainPopup &&
+        !radialMenuVisible && (
+          <SaveReminder
+            signInAgain={saveReminder.signInAgain}
+            onOpenAccount={() => {
+              saveReminder.dismiss();
+              uiControlActions.openAccount();
+            }}
+            onLater={saveReminder.dismiss}
+          />
+        )}
       <ActivityInvitation
         onVisibilityChange={setActivityInvitationVisible}
         mapId={currentMapId}
         playerPosition={playerPosRef}
-        blocked={!isInWorld || isUIActive || !!activeChainPopup || radialMenuVisible || saveReminder.showing || villageNews.showing}
+        blocked={
+          !isInWorld ||
+          isUIActive ||
+          !!activeChainPopup ||
+          radialMenuVisible ||
+          saveReminder.showing ||
+          villageNews.showing
+        }
         onTalk={setActiveNPC}
         onSki={() => {
           if (
             !canSkiHere(mapManager.getCurrentMapId() ?? '', TimeManager.getCurrentTime().season) ||
             inventoryManager.getQuantity('tool_skis') < 1
-          ) return;
+          )
+            return;
           openUI('miniGame', {
             activeMiniGameId: 'skiing',
             miniGameTriggerData: { triggerType: 'inventory', itemId: 'tool_skis' },
@@ -2950,7 +3081,7 @@ const App: React.FC = () => {
           }
         />
       )}
-      {activeChainPopup && !activeNPC && !isCutscenePlaying && (
+      {activeChainPopup && (
         <EventChainPopup
           chainId={activeChainPopup.chainId}
           stageText={activeChainPopup.stageText}
@@ -2961,44 +3092,44 @@ const App: React.FC = () => {
       )}
       {ui.devTools && (
         <Suspense fallback={null}>
-        <DevTools
-          onClose={() => {
-            debugLog('App', 'Closing DevTools');
-            closeUI('devTools');
-          }}
-          onFarmUpdate={() => {
-            debugLog('App', 'Farm update triggered from DevTools');
-            // EventBus handles re-renders via FARM_PLOT_CHANGED events
-            eventBus.emit(GameEvent.FARM_PLOT_CHANGED, {});
-          }}
-          isFairyForm={isFairyForm}
-          onFairyFormToggle={(active) => {
-            debugLog('App', `Fairy form ${active ? 'activated' : 'deactivated'}`);
-            // Update game state
-            gameState.setFairyForm(active);
-            // Update local state
-            setFairyForm(active);
-            // Apply/remove tiny size effect when fairy form changes
-            if (active) {
-              // Fairy form: set to tiny size (tier -3)
-              setPlayerSizeTier(-3 as SizeTier);
-              setPlayerScale(0.25); // Tiny scale
-              showToast('Transformed into a fairy! You are now Tiny.', 'info');
-            } else {
-              // Reset to normal size when fairy form ends
-              setPlayerSizeTier(0 as SizeTier);
-              setPlayerScale(1.0);
-              showToast('Returned to normal form.', 'info');
-            }
-          }}
-          onOpenMiniGame={(miniGameId, triggerData) => {
-            closeUI('devTools');
-            openUI('miniGame', {
-              activeMiniGameId: miniGameId,
-              miniGameTriggerData: triggerData,
-            });
-          }}
-        />
+          <DevTools
+            onClose={() => {
+              debugLog('App', 'Closing DevTools');
+              closeUI('devTools');
+            }}
+            onFarmUpdate={() => {
+              debugLog('App', 'Farm update triggered from DevTools');
+              // EventBus handles re-renders via FARM_PLOT_CHANGED events
+              eventBus.emit(GameEvent.FARM_PLOT_CHANGED, {});
+            }}
+            isFairyForm={isFairyForm}
+            onFairyFormToggle={(active) => {
+              debugLog('App', `Fairy form ${active ? 'activated' : 'deactivated'}`);
+              // Update game state
+              gameState.setFairyForm(active);
+              // Update local state
+              setFairyForm(active);
+              // Apply/remove tiny size effect when fairy form changes
+              if (active) {
+                // Fairy form: set to tiny size (tier -3)
+                setPlayerSizeTier(-3 as SizeTier);
+                setPlayerScale(0.25); // Tiny scale
+                showToast('Transformed into a fairy! You are now Tiny.', 'info');
+              } else {
+                // Reset to normal size when fairy form ends
+                setPlayerSizeTier(0 as SizeTier);
+                setPlayerScale(1.0);
+                showToast('Returned to normal form.', 'info');
+              }
+            }}
+            onOpenMiniGame={(miniGameId, triggerData) => {
+              closeUI('devTools');
+              openUI('miniGame', {
+                activeMiniGameId: miniGameId,
+                miniGameTriggerData: triggerData,
+              });
+            }}
+          />
         </Suspense>
       )}
       {import.meta.env.DEV && ui.spriteEditor && (
@@ -3018,16 +3149,37 @@ const App: React.FC = () => {
       {ui.helpBrowser && (
         <HelpBrowser
           initialTab={helpInitialTab}
-          onOpenEmotes={isTouchDevice ? () => { closeUI('helpBrowser'); setShowEmoteWheel(true); } : undefined}
-          onReload={isTouchDevice ? () => { gameState.flushSave(); window.location.reload(); } : undefined}
+          onOpenEmotes={
+            isTouchDevice
+              ? () => {
+                  closeUI('helpBrowser');
+                  setShowEmoteWheel(true);
+                }
+              : undefined
+          }
+          onReload={
+            isTouchDevice
+              ? () => {
+                  gameState.flushSave();
+                  window.location.reload();
+                }
+              : undefined
+          }
           onResetPosition={() => {
             if (isTouchDevice && currentMap) {
-              const safe = mapManager.findUnoccupiedPosition(currentMap.id, currentMap.spawnPoint,
-                (pos) => !constrainShopFloor || !isOutsideMobileShopFloor(pos));
+              const safe = mapManager.findUnoccupiedPosition(
+                currentMap.id,
+                currentMap.spawnPoint,
+                (pos) => !constrainShopFloor || !isOutsideMobileShopFloor(pos)
+              );
               if (safe) {
                 cancelClickToMove();
                 teleportPlayer(safe);
-                gameState.updatePlayerLocation(currentMap.id, safe, gameState.getPlayerLocation().seed);
+                gameState.updatePlayerLocation(
+                  currentMap.id,
+                  safe,
+                  gameState.getPlayerLocation().seed
+                );
                 gameState.flushSave();
                 showToast('Moved to a clear place.', 'success');
               } else showToast('No clear place found. Please try again in a moment.', 'info');

@@ -627,4 +627,33 @@ describe('EventChainManager - checkAutoAdvance()', () => {
 
     expect(eventChainManager.getProgress(CHAIN_ID)?.currentStageId).toBe('rumours');
   });
+
+  it('promptCurrentStageChoices() re-emits choice popup only when choices are pending', async () => {
+    const { eventChainManager } = await import('../utils/EventBus').then(
+      () => import('../utils/EventChainManager')
+    );
+    const { eventBus, GameEvent } = await import('../utils/EventBus');
+
+    const received: Array<{ chainId: string; stageId: string }> = [];
+    const unsub = eventBus.on(GameEvent.EVENT_CHAIN_CHOICE_REQUIRED, (payload) => {
+      received.push({ chainId: payload.chainId, stageId: payload.stageId });
+    });
+
+    try {
+      expect(eventChainManager.promptCurrentStageChoices(CHAIN_ID)).toBe(false);
+
+      await eventChainManager.startChain(CHAIN_ID);
+      received.length = 0;
+
+      expect(eventChainManager.promptCurrentStageChoices(CHAIN_ID)).toBe(true);
+      expect(received).toEqual([{ chainId: CHAIN_ID, stageId: 'rumours' }]);
+
+      await eventChainManager.makeChoice(CHAIN_ID, CAUTIOUS_CHOICE_INDEX);
+      received.length = 0;
+      expect(eventChainManager.promptCurrentStageChoices(CHAIN_ID)).toBe(false);
+      expect(received).toEqual([]);
+    } finally {
+      unsub();
+    }
+  });
 });

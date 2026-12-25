@@ -139,7 +139,7 @@ const CottageBook: React.FC<CottageBookProps> = ({
               onItemPlaced={onItemPlaced}
             />
           ) : theme === 'journal' ? (
-            <JournalContent theme={themeConfig} />
+            <JournalContent theme={themeConfig} onClose={onClose} />
           ) : theme === 'photoAlbum' ? (
             <PhotoAlbumContent theme={themeConfig} />
           ) : (

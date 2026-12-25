@@ -420,6 +420,25 @@ class EventChainManager {
     return this.filterChoices(stage.choices);
   }
 
+  /**
+   * Re-emit EVENT_CHAIN_CHOICE_REQUIRED if the chain is active and its current
+   * stage still has unresolved player choices (e.g. reopened from the Journal).
+   */
+  promptCurrentStageChoices(chainId: string): boolean {
+    const chain = this.chainMap.get(chainId);
+    const progress = this.progress.get(chainId);
+    if (!chain || !progress || progress.completed) return false;
+
+    const stage = chain.stageMap.get(progress.currentStageId);
+    if (!stage?.choices || stage.choices.length === 0) return false;
+
+    const available = this.filterChoices(stage.choices);
+    if (available.length === 0) return false;
+
+    this.emitChoiceIfNeeded(chain, stage);
+    return true;
+  }
+
   /** Get rewards for the current stage (if any) */
   getStageRewards(chainId: string): { item: string; quantity: number }[] {
     const chain = this.chainMap.get(chainId);
