@@ -397,7 +397,9 @@ export async function initializeGameAssets(
         ? null
         : dailyProceduralSeed(mapType as ProceduralMapKind, Math.max(1, depth));
     const savedSeed = savedLocation.seed;
-    const seed = todaysSeed ?? savedSeed ?? Date.now();
+    // A shop keeps the number in its id, so a reload rejoins friends inside.
+    const shopSeed = Number(savedLocation.mapId.match(/^shop_(\d+)$/)?.[1] ?? Date.now());
+    const seed = todaysSeed ?? shopSeed;
     const rotatedAway = todaysSeed !== null && savedSeed !== undefined && savedSeed !== todaysSeed;
 
     debugLog(
@@ -416,8 +418,9 @@ export async function initializeGameAssets(
     } else if (mapType === 'cave') {
       newMap = applyMineProgress(generateRandomCave(seed, generatedDepth));
     } else if (mapType === 'shop') {
-      const playerLoc = gameState.getPlayerLocation();
-      newMap = generateRandomShop(seed, playerLoc.mapId, playerLoc.position);
+      // The way in is not saved. Its exit goes to the village: the saved location
+      // is the shop itself, and an exit leading there could never be left by.
+      newMap = generateRandomShop(seed);
     } else if (mapType === 'lava') {
       newMap = applyLavaProgress(generateLavaMap(seed, generatedDepth), generatedDepth);
     }

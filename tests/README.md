@@ -95,6 +95,7 @@ box, an out-of-bounds transition dumps the player somewhere arbitrary. Nothing t
 | `emoteVocabulary.test.ts` | **Safety-critical.** `multiplayer/emotes.ts` and `database.rules.json` listing different emotes — a hole in the closed vocabulary that is the whole reason player-to-player chat is safe | Adding or renaming an emote |
 | `presenceProtocol.test.ts` | Wire encode/decode, publish throttling, staleness eviction, remote-player interpolation lifecycle | Touching presence, the wire format, or RemotePlayerManager |
 | `remotePlayerInterpolation.test.ts` | The lerp/snap/hold maths that makes other players glide instead of teleport | Touching `multiplayer/interpolation.ts` |
+| `presenceRoomChanges.test.ts` | A player nobody else can see: no character chosen, or a second map change before the server answered the first | Touching `enterRoom`/`leaveRoom` or what presence publishes |
 | `multiplayerSafeStubs.test.ts` | A method on the real presence service missing from the `firebase/safe` stub — crashes **only** in a build without the `firebase` package | Adding a method to any Firebase service |
 | `determinism.test.ts` | `Math.random()` creeping back into NPC wander or fairy spawning, which silently desyncs what two players see | Touching NPC movement, fairies, or `utils/seededRandom.ts` |
 | `proceduralDeterminism.test.ts` | `Math.random()` or a clock read creeping back into `maps/procedural.ts`, so two players holding the same `forest_<seed>` id rebuild different worlds | Touching any procedural generator |

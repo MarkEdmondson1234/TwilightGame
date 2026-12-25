@@ -41,6 +41,7 @@ import { useMovementController } from './hooks/useMovementController';
 import { useInteractionController } from './hooks/useInteractionController';
 import { useEnvironmentController } from './hooks/useEnvironmentController';
 import { useMultiplayerController } from './hooks/useMultiplayerController';
+import { getLocalAppearance } from './multiplayer/localAppearance';
 import { useChatController } from './hooks/useChatController';
 import { useSharedPlacedItemsController } from './hooks/useSharedPlacedItemsController';
 import { useGiftsController } from './hooks/useGiftsController';
@@ -612,13 +613,9 @@ const App: React.FC = () => {
   presenceStateRef.current = { playerSizeTier, isFairyForm };
 
   const getLocalPresence = useCallback(() => {
-    const character = gameState.getSelectedCharacter();
-    if (!character) return null;
     const live = presenceStateRef.current;
     return {
-      name: character.name,
-      characterId: character.characterId || 'character1',
-      outfit: character.outfit,
+      ...getLocalAppearance(gameState.getSelectedCharacter()),
       position: playerPosRef.current,
       direction: directionRef.current,
       sizeTier: live.playerSizeTier,

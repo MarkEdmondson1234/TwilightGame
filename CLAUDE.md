@@ -173,8 +173,8 @@ implementation notes: [`design_docs/planned/MULTIPLAYER.md`](design_docs/planned
 5. **`multiplayer/sharedMaps.ts` is the one predicate for "do other players exist
    here."** Presence, chat, NPC speech, shared placement and battles all import
    `isSharedMap` from it. Do not re-add a local copy — they drifted before.
-   `shop_<seed>` is deliberately excluded: its exit points back at whichever map the
-   individual player came from.
+   `shop_<seed>` is shared because its seed comes from the map it was entered from
+   (`magicShopSeed()`), so everyone inside leaves to the same place.
    Placed items ask `sharesFurniture` (same file) instead: friends meet in the bedroom
    (`home_upstairs`), but each player has their own furniture there.
 6. **Every controller that joins a per-map room must retry on sign-in.** Firebase

@@ -4,7 +4,7 @@
  * One predicate, used by every shared-world system (presence, chat, NPC speech,
  * placed items) so they can never disagree about where other people exist.
  *
- * Two kinds of map qualify:
+ * Three kinds of map qualify:
  *
  *  1. **Named maps** — the outdoor spaces and public interiors in
  *     `MULTIPLAYER.SHARED_MAPS`, including Mum's house. The personal garden stays private.
@@ -18,19 +18,19 @@
  *     identifies one specific world that everybody reconstructs identically —
  *     which is exactly what a presence room key has to be.
  *
- * `shop_<seed>` is deliberately NOT shared. Its seed is still a clock value and
- * its exit transition is written to point back at whichever map the individual
- * player came from, so two players in "the same" shop would leave through each
- * other's door.
+ *  3. **The magic shop**, `shop_<seed>`. Its exit leads back to the forest or mine
+ *     it was entered from, so its seed is made from that map's id
+ *     (`magicShopSeed()` in `maps/index.ts`): friends who go in from the same
+ *     place meet, and all of them leave to that same place.
  */
 
 import { MULTIPLAYER } from '../constants';
 
 /**
  * Procedural map ids that rotate on a daily seed and are therefore the same
- * world for everyone. Anchored so `shop_123` and anything else cannot match.
+ * world for everyone. Anchored so nothing else can match.
  */
-const DAILY_PROCEDURAL_MAP_ID = /^(forest|cave|lava)_\d+$/;
+const DAILY_PROCEDURAL_MAP_ID = /^(forest|cave|lava|shop)_\d+$/;
 
 /**
  * Rooms where each player has their own furniture. Friends still meet there, but

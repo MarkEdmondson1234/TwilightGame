@@ -57,6 +57,9 @@ function takeSnapshot(): Snapshot {
   const status = getPresenceService().getStatus();
   const clock = describeClock();
   const stats = getPresenceService().getStats();
+  const lookingOnly = isLookingOnly(getAuthService());
+  // In a room but never sent anything: nobody can see this player.
+  const unseen = Boolean(status.room) && !lookingOnly && stats.published === 0;
   const lastIn = stats.lastReceivedAt
     ? `${Math.round((Date.now() - stats.lastReceivedAt) / 1000)} s ago`
     : 'never';
@@ -65,7 +68,7 @@ function takeSnapshot(): Snapshot {
     uid: auth.user?.uid ?? null,
     presence: status.available
       ? status.room
-        ? isLookingOnly(getAuthService())
+        ? lookingOnly
           ? `watching "${status.room}" as a guest — sign in to be seen and join in`
           : `sharing "${status.room}"`
         : 'ready, but this map is private'
@@ -81,8 +84,11 @@ function takeSnapshot(): Snapshot {
     // game never subscribed — records arrive and go nowhere.
     traffic: `in ${stats.received} (last ${lastIn}), dropped ${stats.dropped}, out ${stats.published}${
       stats.publishFailed ? `, ${stats.publishFailed} refused` : ''
-    }${stats.subscribers === 0 && status.room ? ', nobody listening' : ''}`,
-    trafficOk: stats.publishFailed === 0 && !(stats.subscribers === 0 && Boolean(status.room)),
+    }${unseen ? ' (others cannot see you)' : ''}${
+      stats.subscribers === 0 && status.room ? ', nobody listening' : ''
+    }`,
+    trafficOk:
+      stats.publishFailed === 0 && !unseen && !(stats.subscribers === 0 && Boolean(status.room)),
     clock: clock.text,
     clockOk: clock.ok,
     garden: getCommunityGardenService().isActive(),
@@ -143,7 +149,7 @@ const SharedWorldStatus: React.FC<Props> = ({ colours }) => {
         ))}
       </dl>
       <p className="mt-2 text-xs" style={{ color: colours.textLight }}>
-        If a friend can see you but you cannot see them, read these lines out to whoever is helping.
+        If you and a friend cannot both see each other, read these lines out to whoever is helping.
         Anything in red is the reason.
       </p>
     </div>

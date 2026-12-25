@@ -71,10 +71,18 @@ export const EMOTES = [
 
 export type EmoteId = (typeof EMOTES)[number]['id'] | `item:${string}`;
 
+/**
+ * The folder is spelt out here, not read from the catalogue, because the build
+ * deletes pictures it cannot find a path to (scripts/prune-dist-assets.mjs).
+ * Joining two halves at run time hid it, and every one went missing on the live site.
+ */
+const itemEmoteImage = (id: string) =>
+  `${import.meta.env.BASE_URL}assets/emotes/items/${id.replace('item:', '')}.png`;
+
 export const ITEM_EMOTES = itemCatalog.map((item) => ({
   ...item,
   id: item.id as EmoteId,
-  image: `${import.meta.env.BASE_URL}${item.image}`,
+  image: itemEmoteImage(item.id),
 }));
 const ITEM_EMOTE_BY_ID = new Map(ITEM_EMOTES.map((item) => [item.id as string, item]));
 

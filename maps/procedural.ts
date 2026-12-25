@@ -11,7 +11,7 @@ export { generateLavaMap } from './lava/generateLava';
 
 /** The rare "To Shop" door leads here — a background-image room, see maps/definitions/magicShop.ts. */
 export function generateRandomShop(
-  seed: number = Date.now(),
+  seed: number,
   returnToMapId?: string,
   returnToPosition?: Position
 ): MapDefinition {
