@@ -21,6 +21,7 @@ import { playerGroundingOffset } from '../playerGrounding';
 import { TILE_SIZE, PLAYER_SIZE } from '../../constants';
 import type { Position } from '../../types';
 import { textureManager } from '../TextureManager';
+import { PRIVATE_LABEL } from '../reportPicture';
 import { PixiLayer } from './PixiLayer';
 import { Z_DEPTH_SORTED_BASE } from '../../zIndex';
 import { getRemoteSpriteInfo } from '../../multiplayer/remoteSprites';
@@ -99,6 +100,7 @@ export class RemotePlayerLayer extends PixiLayer {
     target.addChild(sprite);
 
     const nameTag = new PIXI.Text({
+      label: PRIVATE_LABEL,
       text: '',
       style: {
         fontFamily: 'system-ui, -apple-system, sans-serif',

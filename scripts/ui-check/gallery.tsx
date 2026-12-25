@@ -10,6 +10,7 @@ import AIControls from '../../components/dialogue/AIControls';
 import DialogueChatHistory from '../../components/dialogue/DialogueChatHistory';
 import DialogueFrame from '../../components/dialogue/DialogueFrame';
 import UnifiedDialogueBox from '../../components/dialogue/UnifiedDialogueBox';
+import { ReportProblemForm } from '../../components/ReportProblem';
 import ShopUI from '../../components/ShopUI';
 import { npcAssets } from '../../assets';
 import { ITEMS } from '../../data/items';
@@ -99,6 +100,18 @@ const chat = (npc: typeof longNPC) => (
   <UnifiedDialogueBox npc={npc} playerSprite={PLAYER} onClose={noop} />
 );
 
+/** A picture the shape of this screen, as the game would take it. */
+const reportPicture = async () => {
+  const canvas = document.createElement('canvas');
+  canvas.width = innerWidth;
+  canvas.height = innerHeight;
+  const context = canvas.getContext('2d')!;
+  context.fillStyle = '#4a7c4a';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  return new Promise<Blob | null>((done) => canvas.toBlob(done, 'image/jpeg'));
+};
+const pictureTaken = reportPicture();
+
 const SCENES: Record<string, () => React.ReactNode> = {
   'chat-short': () => chat(createShellaNPC({ x: 0, y: 0 })),
   'chat-long': () => chat(longNPC),
@@ -110,6 +123,7 @@ const SCENES: Record<string, () => React.ReactNode> = {
   'shop-nigel': () => shop(NIGELS_SHOP_ID, []),
   'shop-bernards': () => shop(MR_BERNARDS_SHOP_ID),
   'shop-magic': () => shop(MAGIC_SHOP_ID),
+  'report-problem': () => <ReportProblemForm picture={pictureTaken} onClose={noop} />,
 };
 
 const scene = new URLSearchParams(location.search).get('scene') ?? 'chat-short';

@@ -65,6 +65,7 @@ import { type MovementMode } from '../utils/tileCategories';
 import { getCachedPerformanceSettings } from '../utils/performanceTier';
 import { debugLog } from '../utils/debugLog';
 import { getPlayerSpriteInfo } from './useCharacterSprites';
+import { setPictureSource } from '../utils/reportPicture';
 import { isSameViewFrame, type ViewFrame } from '../utils/viewFrame';
 
 /** The NPCs to draw on a map: the manager's plus any painted into room layers. */
@@ -794,6 +795,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
         });
 
         pixiAppRef.current = app;
+        setPictureSource(app);
         setDiagnosticView({
           zoom,
           viewportWidth: window.innerWidth,
@@ -1086,6 +1088,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
         // Drop the stage reference BEFORE destroy, so nothing can walk a tree
         // that is being torn down.
         performanceMonitor.attachStage(null);
+        setPictureSource(null);
         try {
           pixiAppRef.current.destroy(true);
         } catch (error) {

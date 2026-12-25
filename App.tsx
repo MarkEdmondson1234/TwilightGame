@@ -25,6 +25,7 @@ import { getSplashLocationName } from './utils/splashLocation';
 import TouchControls from './components/TouchControls';
 import UnifiedDialogueBox from './components/dialogue/UnifiedDialogueBox';
 import HelpBrowser from './components/HelpBrowser';
+import { useReportView } from './hooks/useReportView';
 import SpriteMetadataEditor from './components/SpriteMetadataEditor/SpriteMetadataEditor';
 import Bookshelf from './components/Bookshelf';
 import { initializeGameCore, initializeGameAssets } from './utils/gameInitializer';
@@ -842,6 +843,15 @@ const App: React.FC = () => {
 
   // Use character sprites hook for loading and managing player sprites
   // Passes isFairyForm to use fairy transformation sprites when active
+  useReportView({
+    playerPosRef,
+    currentMapId,
+    heldItemId: selectedItemSlot !== null ? (inventoryItems[selectedItemSlot]?.id ?? null) : null,
+    activeNPC,
+    ui,
+    playerNotInPicture: !USE_PIXI_RENDERER || currentMap?.useDOMPlayer === true,
+  });
+
   const playerSprites = useCharacterSprites(
     characterVersion,
     gameState.getSelectedCharacter(),

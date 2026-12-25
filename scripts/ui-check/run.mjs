@@ -39,6 +39,9 @@ const SCENES = [
   'shop-nigel',
   'shop-bernards',
   'shop-magic',
+  'report-problem',
+  // No server to send to in the gallery, so this shows the "did not send" message
+  'report-problem+send',
 ].filter((scene) => scene.includes(arg('only') ?? ''));
 
 /** Runs in the page. Returns a sentence for each thing that is wrong. */
@@ -73,7 +76,7 @@ function measure() {
 
   if (document.documentElement.scrollWidth > innerWidth) problems.push('page scrolls sideways');
 
-  const controls = [...top.querySelectorAll('button, input')].filter(visible);
+  const controls = [...top.querySelectorAll('button, input, textarea')].filter(visible);
   for (const el of controls) {
     const box = el.getBoundingClientRect();
     const scroll = scroller(el);
@@ -207,6 +210,11 @@ try {
         document.querySelector('.shop-shelves button:not(:disabled)').click()
       );
       await page.waitForSelector('[aria-label="Confirm trade"]');
+    }
+    if (action === 'send') {
+      await page.type('#report-problem-text', 'I fell through the floor by the well.');
+      await page.click('.report-problem-send');
+      await page.waitForSelector('[role="alert"]');
     }
     await page.waitForNetworkIdle({ idleTime: 150, timeout: 5000 }).catch(() => {});
     await new Promise((done) => setTimeout(done, 350)); // Buttons fade in

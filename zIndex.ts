@@ -337,6 +337,9 @@ export const Z_ERROR = 4000;
  *  keep initialising underneath while it's shown. */
 export const Z_SPLASH_SCREEN = 4500;
 
+/** "Report a problem" form: opened from Help, which the title screen also shows */
+export const Z_REPORT_PROBLEM = 4550;
+
 /** Which-save-to-keep question: has to be answerable from the title screen too */
 export const Z_SAVE_CONFLICT = 4600;
 

@@ -222,3 +222,83 @@ export function reportMessageOnce(
   reportedOnce.add(dedupeKey);
   reportMessage(message, category, extra);
 }
+
+
+/** What a player sends from "Report a problem". Built by utils/problemReport.ts. */
+export interface PlayerReport {
+  message: string;
+  /** JPEG bytes, or null when the player left the picture out. */
+  picture: Uint8Array | null;
+  /** Named groups of plain facts, shown as separate sections in Sentry. */
+  contexts: Record<string, Record<string, string | number | boolean>>;
+  /** Sent from the crash screen: ties the report to the crash itself. */
+  afterCrash?: boolean;
+}
+
+/** Contexts set elsewhere (utils/sessionDiagnostics.ts) that a player's report may carry. */
+const REPORT_CONTEXTS = ['feedback', 'trace', 'game_device', 'game_view', 'game_performance'];
+const REPORT_TIMEOUT_MS = 20_000;
+
+/** False when Sentry is not running, so nothing offers to send a report that would go nowhere. */
+export function canSendPlayerReports(): boolean {
+  return initialised;
+}
+
+/**
+ * Send a player's report as Sentry user feedback, with the picture attached.
+ * Resolves only when Sentry has answered that it has it; rejects otherwise,
+ * because captureFeedback() itself returns an id even when nothing was sent.
+ *
+ * What leaves is an allow-list. Every ordinary Sentry event also carries
+ * breadcrumbs (console lines and the labels of pressed buttons, where another
+ * player's name can appear) and the page address (a sign-in code). A child
+ * pressed Send on a form that says what goes, so neither is added here.
+ */
+export function sendPlayerReport(report: PlayerReport): Promise<void> {
+  const client = Sentry.getClient();
+  if (!initialised || !client) return Promise.reject(new Error('Reporting is not available'));
+
+  const allowed = new Set([...REPORT_CONTEXTS, ...Object.keys(report.contexts)]);
+  return new Promise((resolve, reject) => {
+    const eventId = Sentry.withScope((scope) => {
+      for (const [name, facts] of Object.entries(report.contexts)) scope.setContext(name, facts);
+      scope.addEventProcessor((event) => {
+        delete event.breadcrumbs;
+        delete event.request;
+        delete event.extra;
+        if (event.user) event.user = { id: event.user.id };
+        event.contexts = Object.fromEntries(
+          Object.entries(event.contexts ?? {}).filter(([name]) => allowed.has(name))
+        );
+        return event;
+      });
+      return Sentry.captureFeedback(
+        {
+          message: report.message,
+          source: 'report_a_problem',
+          associatedEventId: report.afterCrash ? Sentry.lastEventId() : undefined,
+          tags: { category: 'player_report', 'report.has_picture': report.picture !== null },
+        },
+        report.picture
+          ? {
+              attachments: [
+                { filename: 'screenshot.jpg', data: report.picture, contentType: 'image/jpeg' },
+              ],
+            }
+          : undefined
+      );
+    });
+    const timeout = setTimeout(() => {
+      stopListening();
+      reject(new Error('No answer from Sentry'));
+    }, REPORT_TIMEOUT_MS);
+    const stopListening = client.on('afterSendEvent', (event, response) => {
+      if (event.event_id !== eventId) return;
+      clearTimeout(timeout);
+      stopListening();
+      const status = response?.statusCode ?? 0;
+      if (status >= 200 && status < 300) resolve();
+      else reject(new Error(`Sentry answered ${status || 'nothing'}`));
+    });
+  });
+}

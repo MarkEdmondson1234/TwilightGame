@@ -34,6 +34,7 @@ import { setSlowMinuteContext } from './sessionDiagnostics';
 import { applyLavaProgress } from './lavaProgress';
 import { applyForestProgress } from './forestProgress';
 import { applyMineProgress } from './mineProgress';
+import { startActionTrail } from './actionTrail';
 import { getSlowMinuteRuntimeContext } from './diagnosticsRuntimeContext';
 
 /**
@@ -123,6 +124,7 @@ export function initializeGameCore(): void {
   // Slow-minute attribution: consulted only when a minute crosses the stall
   // threshold, so registering early costs nothing on healthy sessions.
   setSlowMinuteContext(getSlowMinuteRuntimeContext);
+  startActionTrail(); // The last few things done, for "Report a problem"
 }
 
 /**

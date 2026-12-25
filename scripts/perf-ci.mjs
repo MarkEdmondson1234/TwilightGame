@@ -69,7 +69,11 @@ const UPDATE = hasArg('update');
 
 /** Frames to let a map settle after a teleport before reading its resting scene. */
 const SETTLE_FRAMES = 60;
-const SETTLE_MAX_MS = 20_000;
+/**
+ * A slow runner draws a frame every few seconds. At 20 s it gave up after one
+ * frame and counted the last map's scenery along with this one's.
+ */
+const SETTLE_MAX_MS = 120_000;
 /**
  * The measurement window per map: at least this many frames (the per-frame
  * rates' sample size) AND this many seconds (the per-second and per-minute

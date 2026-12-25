@@ -42,7 +42,10 @@ vi.mock('../utils/AudioManager', () => ({
     isSfxMuted: () => false,
   },
 }));
-vi.mock('../utils/errorReporting', () => ({ reportError: vi.fn() }));
+vi.mock('../utils/errorReporting', () => ({
+  reportError: vi.fn(),
+  canSendPlayerReports: () => false,
+}));
 import HelpBrowser from '../components/HelpBrowser';
 
 describe('mobile account access', () => {

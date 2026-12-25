@@ -2,7 +2,12 @@
 import * as Sentry from '@sentry/react';
 import { performanceMonitor } from './PerformanceMonitor';
 import { getCachedPerformanceSettings } from './performanceTier';
-import { startHeartbeat, takePreviousAbruptEnd, type Heartbeat } from './sessionHeartbeat';
+import {
+  startHeartbeat,
+  takePreviousAbruptEnd,
+  type Heartbeat,
+  type HeartbeatState,
+} from './sessionHeartbeat';
 
 type Fields = Record<string, string | number | boolean>;
 type Operation =
@@ -51,6 +56,7 @@ let slowMinuteContext: (() => Fields) | undefined;
 // abruptly was in the middle of (see sessionHeartbeat.ts).
 let inFlight: { name: Operation; at: number } | null = null;
 let heartbeat: Heartbeat | null = null;
+let startedAt = 0;
 
 function safely(action: () => void): void {
   try {
@@ -206,8 +212,24 @@ function reportPreviousAbruptEnd(): void {
   }
 }
 
+/** What the session is doing right now: for the heartbeat, and for a player's problem report. */
+export function getSessionState(): HeartbeatState {
+  const scene = performanceMonitor.getMetrics().scene;
+  return {
+    map: mapId,
+    inFlight: inFlight?.name ?? null,
+    // Wall-clock start of the in-flight operation, so the report can say how long it had run.
+    inFlightSinceMs: inFlight ? Date.now() - Math.round(performance.now() - inFlight.at) : null,
+    residentTextureMB: residentMemory ? Math.round(residentMemory()) : null,
+    sceneTextureMB: Math.round(scene.textureMB),
+    visibleSprites: scene.visibleSprites,
+    uptimeMs: Math.round(performance.now() - startedAt),
+    worldReady,
+  };
+}
+
 function startSessionHeartbeat(): void {
-  const startedAt = performance.now();
+  startedAt = performance.now();
   heartbeat = startHeartbeat({
     storage: localStorage,
     now: Date.now,
@@ -224,20 +246,7 @@ function startSessionHeartbeat(): void {
     },
     setInterval: (fn, ms) => setInterval(fn, ms),
     clearInterval: (handle) => clearInterval(handle as ReturnType<typeof setInterval>),
-    getState: () => {
-      const scene = performanceMonitor.getMetrics().scene;
-      return {
-        map: mapId,
-        inFlight: inFlight?.name ?? null,
-        // Wall-clock start of the in-flight operation, so the report can say how long it had run.
-        inFlightSinceMs: inFlight ? Date.now() - Math.round(performance.now() - inFlight.at) : null,
-        residentTextureMB: residentMemory ? Math.round(residentMemory()) : null,
-        sceneTextureMB: Math.round(scene.textureMB),
-        visibleSprites: scene.visibleSprites,
-        uptimeMs: Math.round(performance.now() - startedAt),
-        worldReady,
-      };
-    },
+    getState: getSessionState,
   });
 }
 

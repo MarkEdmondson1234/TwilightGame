@@ -1,4 +1,5 @@
 import React from 'react';
+import ReportProblemButton from './ReportProblem';
 import { reportError } from '../utils/errorReporting';
 
 interface ErrorBoundaryState {
@@ -95,6 +96,18 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, Error
             >
               Reset Save & Reload
             </button>
+            <ReportProblemButton
+              afterCrash
+              style={{
+                padding: '0.75rem 1.5rem',
+                fontSize: '1rem',
+                backgroundColor: 'transparent',
+                color: 'white',
+                border: '2px solid #e0e0e0',
+                borderRadius: '0.5rem',
+                cursor: 'pointer',
+              }}
+            />
           </div>
         </div>
       );
