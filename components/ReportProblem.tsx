@@ -175,8 +175,8 @@ export function ReportProblemForm({ picture, afterCrash, onClose }: ReportProble
             </div>
             <p>
               We get your words{preview && includePicture ? ', this picture' : ''}, what you were
-              doing in the game, what kind of device you have, and your player number if you are
-              signed in. Please don’t write your name or anyone else’s.
+              doing in the game, what kind of device you have, roughly where you are (your town), and
+              your player number if you are signed in. Please don’t write your name or anyone else’s.
             </p>
             {state === 'failed' && (
               <p
