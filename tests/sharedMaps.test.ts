@@ -14,7 +14,9 @@
  * deterministic (tests/proceduralDeterminism.test.ts), the id names one world
  * everybody rebuilds identically, which is what a room key has to be.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+import { gameState } from '../GameState';
+import { transitionToMap } from '../maps';
 import { isSharedMap, sharesFurniture } from '../multiplayer/sharedMaps';
 import { MULTIPLAYER } from '../constants';
 import { mushroomMap } from '../maps/definitions/mushroomMap';
@@ -81,12 +83,19 @@ describe('isSharedMap', () => {
     expect(isSharedMap('lava_123456')).toBe(true);
   });
 
-  it('does NOT share random shops', () => {
-    // A shop's exit transition is written to point back at whichever map the
-    // individual player came from, so two players in "the same" shop would walk
-    // out through each other's door. Its seed is still a clock value too.
-    expect(isSharedMap('shop_123456')).toBe(false);
-    expect(isSharedMap('RANDOM_SHOP')).toBe(false);
+  it('shares the magic shop between friends who went in from the same place', () => {
+    const enterFrom = (mapId: string) => {
+      vi.spyOn(gameState, 'getPlayerLocation').mockReturnValue({ mapId, position: { x: 5, y: 5 } });
+      const { map } = transitionToMap('RANDOM_SHOP', { x: 4, y: 5 });
+      expect(map.transitions[0].toMapId).toBe(mapId);
+      return map.id;
+    };
+    const shop = enterFrom('forest_123456');
+    expect(isSharedMap(shop)).toBe(true);
+    expect(enterFrom('forest_123456')).toBe(shop);
+    // Its exit leads somewhere else, so it has to be a different room.
+    expect(enterFrom('cave_123456')).not.toBe(shop);
+    expect(isSharedMap('RANDOM_SHOP')).toBe(false); // the placeholder id, never a real room
   });
 
   it('keeps the personal garden private', () => {

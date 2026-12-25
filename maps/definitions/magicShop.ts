@@ -14,8 +14,8 @@ import { magicShopMapId } from '../magicShopId';
  * Magic Shop - Background Image Interior
  *
  * The rare shop reached through a "To Shop" door in the procedural forest and
- * mines (`RANDOM_SHOP`). Not a fixed map: `createMagicShop()` builds one per
- * visit, because its exit has to lead back to whichever forest or cave the
+ * mines (`RANDOM_SHOP`). Not a fixed map: `createMagicShop()` builds one for each
+ * place it is entered from, because its exit has to lead back to whichever forest or cave the
  * player came in from. `generateRandomShop()` in maps/procedural.ts delegates
  * here.
  *

@@ -91,7 +91,7 @@ export function initializeMaps(): void {
   // These will be regenerated when transitioning to RANDOM_* IDs
   mapManager.registerMap(generateRandomForest());
   mapManager.registerMap(generateRandomCave());
-  mapManager.registerMap(generateRandomShop());
+  mapManager.registerMap(generateRandomShop(magicShopSeed('village')));
 }
 
 /**
@@ -135,6 +135,15 @@ export function transitionToMap(mapId: string, spawnPoint?: { x: number; y: numb
  */
 export function dailyProceduralSeed(kind: ProceduralMapKind, depth: number): number {
   return hashString(`${kind}:${calendarDayKey()}:${depth}`);
+}
+
+/**
+ * The seed for the magic shop entered from `parentMapId`. Friends who go in from
+ * the same forest or mine get the same shop, so they meet there. It used to be
+ * the clock, which gave everybody a shop of their own.
+ */
+export function magicShopSeed(parentMapId: string): number {
+  return hashString(`shop:${parentMapId}`);
 }
 
 /** `YYYY-MM-DD` in UTC — the same string on every device at the same moment. */
@@ -201,7 +210,11 @@ function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number
       case 'shop': {
         // Generate shop with exit back to the current map location from game state
         const playerLocation = gameState.getPlayerLocation();
-        newMap = generateRandomShop(undefined, playerLocation.mapId, playerLocation.position);
+        newMap = generateRandomShop(
+          magicShopSeed(playerLocation.mapId),
+          playerLocation.mapId,
+          playerLocation.position
+        );
         break;
       }
       case 'lava': {

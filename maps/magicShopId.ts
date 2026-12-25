@@ -1,8 +1,8 @@
 /**
  * The magic shop's map id — one place for the pattern.
  *
- * The shop is rebuilt on every visit (its exit leads back to whichever forest or
- * cave the player came from), so its id is `shop_<seed>` rather than a fixed name.
+ * There is one shop for each forest or cave it is entered from (its exit leads back
+ * there), so its id is `shop_<seed>` rather than a fixed name.
  * Anything that needs to recognise it — footsteps, the shop counter, the shop
  * inventory — asks here instead of matching ids itself. Plain prefix matching is
  * not enough: the village grocery is `shop`, which `shop_<seed>` also starts with.

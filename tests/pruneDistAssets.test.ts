@@ -61,6 +61,18 @@ describe('pruning original artwork from the build', () => {
     expect(plan(['tiles/grass.png'], source).drop).toEqual(['tiles/grass.png']);
   });
 
+  it('is never asked to follow a path joined from two halves', () => {
+    // `${BASE_URL}${path}` hides the folder from the build, which then deletes
+    // the pictures. That emptied the "More icons" emotes on the live site.
+    const sources = import.meta.glob<string>(
+      ['../{multiplayer,components,data,utils,hooks,minigames,maps}/**/*.{ts,tsx}', '../*.{ts,tsx}'],
+      { query: '?raw', import: 'default', eager: true }
+    );
+    expect(Object.keys(sources).length).toBeGreaterThan(100);
+    const hidden = Object.keys(sources).filter((f) => /BASE_URL\}\$\{/.test(sources[f]));
+    expect(hidden, 'Write the assets/… folder out after BASE_URL').toEqual([]);
+  });
+
   it('runs as part of the build', () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as {
       scripts: Record<string, string>;

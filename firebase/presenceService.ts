@@ -51,6 +51,12 @@ interface ChildSnapshot {
 
 class PresenceService {
   private roomMapId: string | null = null;
+  /**
+   * Counts joins and leaves. Joining waits on the server, and a player can walk
+   * through another door meanwhile; a join that finds this has moved on must stop,
+   * or it puts them back in the room they left, invisible in the one they are in.
+   */
+  private roomChange = 0;
   private unsubscribers: Array<() => void> = [];
   private selfRef: DatabaseReference | null = null;
   private listeners = new Set<(event: PresenceEvent) => void>();
@@ -136,7 +142,10 @@ class PresenceService {
    */
   async enterRoom(mapId: string): Promise<boolean> {
     if (this.roomMapId === mapId) return true;
-    await this.leaveRoom();
+    const leaving = this.leaveRoom();
+    const thisJoin = this.roomChange;
+    await leaving;
+    if (thisJoin !== this.roomChange) return false;
 
     const db = getRealtimeDb();
     const uid = this.getUid();
@@ -154,6 +163,7 @@ class PresenceService {
       // Arm before the first write, so a crash between the two cannot leave a
       // ghost behind.
       if (this.selfRef) await onDisconnect(this.selfRef).remove();
+      if (thisJoin !== this.roomChange) return false;
 
       const handle = (type: 'joined' | 'changed') => (snapshot: ChildSnapshot) => {
         const otherUid = snapshot.key;
@@ -239,6 +249,8 @@ class PresenceService {
       if (DEBUG.MULTIPLAYER) console.log(`[Presence] Entered room "${mapId}"`);
       return true;
     } catch (error) {
+      // The room we are in now is not this join's to clear.
+      if (thisJoin !== this.roomChange) return false;
       console.warn(`[Presence] Failed to enter room "${mapId}":`, error);
       reportError(error, 'presence', { room: mapId });
       this.roomMapId = null;
@@ -298,6 +310,7 @@ class PresenceService {
 
   /** Leave the current room, removing our record and detaching listeners. */
   async leaveRoom(): Promise<void> {
+    this.roomChange++;
     for (const unsubscribe of this.unsubscribers) {
       try {
         unsubscribe();
@@ -315,9 +328,10 @@ class PresenceService {
     if (selfRef) {
       try {
         // Cancel first: otherwise the old room's disconnect handler stays armed
-        // and could delete a record we have since written elsewhere.
-        await onDisconnect(selfRef).cancel();
-        await remove(selfRef);
+        // and could delete a record we have since written elsewhere. Both are
+        // sent now, not one after the other's reply: a player who turns straight
+        // back would otherwise have their new record deleted by the late one.
+        await Promise.all([onDisconnect(selfRef).cancel(), remove(selfRef)]);
       } catch (error) {
         // A record we could not remove is a ghost of us for everyone else.
         console.warn(`[Presence] Could not remove our record from "${leftRoom}":`, error);

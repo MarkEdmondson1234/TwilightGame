@@ -162,6 +162,7 @@ export function useMultiplayerController(
 
     const join = async () => {
       await whenFirebaseSettled();
+      if (cancelled) return;
       const presence: PresenceTransport = getPresenceService();
 
       // A private map (personal garden, random shop) or an
@@ -171,25 +172,28 @@ export function useMultiplayerController(
 
       if (!isSharedMap(currentMapId) || !status.available) {
         await presence.leaveRoom();
+        // Already on another map: its own join decides who is there.
+        if (cancelled) return;
         remotePlayerManager.setMap(null);
-        if (!cancelled) {
-          activeRef.current = false;
-          setIsActive(false);
-          setRemotePlayerCount(0);
-          setRemotePlayerNames([]);
-        }
+        activeRef.current = false;
+        setIsActive(false);
+        setRemotePlayerCount(0);
+        setRemotePlayerNames([]);
         return;
       }
 
       remotePlayerManager.setMap(currentMapId);
-      // Force a publish on arrival, so we appear immediately rather than after
-      // the first movement threshold is crossed.
-      lastPublishedRef.current = null;
-      lastPublishAtRef.current = 0;
+      // Nothing can be sent between rooms. Trying would count as sent, and leave
+      // a player who stands still unseen until the next heartbeat.
+      activeRef.current = false;
 
       const joined = await presence.enterRoom(currentMapId);
       if (cancelled) return;
 
+      // Force a publish on arrival, so we appear immediately rather than after
+      // the first movement threshold is crossed.
+      lastPublishedRef.current = null;
+      lastPublishAtRef.current = 0;
       activeRef.current = joined;
       setIsActive(joined);
       if (joined) {
