@@ -12,6 +12,7 @@ import {
   createDuckNPC,
   createSpringPeriwinkleNPC,
   createKittenNPC,
+  createMrBernardsNPC,
   createNigelNightNPC,
 } from '../../utils/npcFactories';
 import { createVillageMushraNPC } from '../../utils/npcs/forest/mushra';
@@ -220,6 +221,8 @@ export const village: MapDefinition = {
     createKittenNPC('kitten', { x: 21, y: 18 }),
     // Nigel the bat - tool pedlar, out of the mine (entrance at (20, 3)) at night only
     createNigelNightNPC({ x: 23, y: 5 }),
+    // Mr Bernards - travelling salesman, two days in every five, on the grass above the main path
+    createMrBernardsNPC({ x: 18.5, y: 12 }),
     // Spring Periwinkle - visiting rabbit, present for 3 days every 8-day cycle
     // Follows the little girl in spring/summer; moves to house2 with her in autumn/winter
     createSpringPeriwinkleNPC('spring_periwinkle', { x: 18, y: 9 }),

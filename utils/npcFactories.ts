@@ -49,6 +49,7 @@ export {
   createGoblinNPC,
   createKingLavaFrogNPC,
   createLavaFrogWorkerNPC,
+  createMrBernardsNPC,
   createNigelNPC,
   createNigelNightNPC,
   // Sea Side NPCs

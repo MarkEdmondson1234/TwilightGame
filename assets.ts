@@ -720,6 +720,8 @@ export const npcAssets = {
   nigel_right_1: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_1.png',
   nigel_right_2: '/TwilightGame/assets-optimized/npcs/nigel/nigel_right_2.png',
   nigel_portrait: '/TwilightGame/assets-optimized/npcs/nigel/nigel_left_1.png',
+  // Mr Bernards, the travelling salesman (a stand-in until he is drawn)
+  mr_bernards: '/TwilightGame/assets-optimized/npcs/mr_bernards/mr_bernards.png',
   // Eugene the owl (forest bird - asleep by day, awake at night)
   eugene_asleep_1: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_1.png',
   eugene_asleep_2: '/TwilightGame/assets-optimized/npcs/eugene/eugene_asleep_2.png',

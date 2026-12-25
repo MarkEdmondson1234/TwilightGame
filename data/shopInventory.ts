@@ -331,7 +331,7 @@ export const GENERAL_STORE_INVENTORY: ShopItem[] = [
   },
   {
     itemId: 'crop_potato',
-    buyPrice: 10,
+    buyPrice: 30, // More than it sells for, or the shop hands out free gold
     sellPrice: 20,
     stock: 'unlimited',
   },

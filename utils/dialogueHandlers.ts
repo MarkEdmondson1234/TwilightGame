@@ -11,7 +11,8 @@ import { cookingManager } from './CookingManager';
 import { debugLog } from './debugLog';
 import { eventBus, GameEvent } from './EventBus';
 import { handleNigelUpgrade, NIGEL_SHOP_NODE } from './npcs/mine/nigelPickaxes';
-import { NIGELS_SHOP_ID } from '../data/shopIds';
+import { MR_BERNARDS_SHOP_NODE } from './npcs/mrBernards';
+import { MR_BERNARDS_SHOP_ID, NIGELS_SHOP_ID } from '../data/shopIds';
 import { startFairyQueenQuest, markPotionReceived } from '../data/questHandlers/fairyQueenHandler';
 import {
   setQuestOffered,
@@ -116,6 +117,9 @@ export function handleDialogueAction(npcId: string, nodeId: string): string | vo
 
   if (nodeId === NIGEL_SHOP_NODE) {
     eventBus.emit(GameEvent.NPC_SHOP_OPENED, { shopId: NIGELS_SHOP_ID });
+  }
+  if (nodeId === MR_BERNARDS_SHOP_NODE) {
+    eventBus.emit(GameEvent.NPC_SHOP_OPENED, { shopId: MR_BERNARDS_SHOP_ID });
   }
   const nigelReply = handleNigelUpgrade(nodeId);
   if (nigelReply) return nigelReply;
