@@ -113,11 +113,10 @@ export async function waitForGame(page) {
   // Wait a bit for React to hydrate
   await new Promise(r => setTimeout(r, 2000));
 
-  // Check for and skip character creation screen
-  await skipCharacterCreation(page);
-
-  // Get past the title screen — see dismissTitleScreen for why this matters
-  await dismissTitleScreen(page);
+  // Get past the title screen — see dismissTitleScreen for why this matters.
+  // First, and on its own: the character creation step presses any button with
+  // "play" in it, which on the title screen is "Account / Multiplayer".
+  if (!(await dismissTitleScreen(page))) await skipCharacterCreation(page);
 
   // Check what elements are on the page
   const pageInfo = await page.evaluate(() => {
@@ -332,45 +331,36 @@ export async function skipCharacterCreation(page) {
  * press Play, skip the cutscene, then measure.
  */
 export async function dismissTitleScreen(page) {
-  const clicked = await page.evaluate(() => {
-    const play = Array.from(document.querySelectorAll('button')).find(
-      (b) => b.textContent && b.textContent.trim() === 'Play'
-    );
-    if (!play) return false;
-    play.click();
-    return true;
-  });
-
-  if (!clicked) {
-    log('  No title screen present', 'dim');
-    return;
-  }
-  log('  Title screen dismissed (Play)', 'dim');
-
-  // Play only starts the season cutscene when the season has actually turned,
-  // so skip conditionally rather than assuming one is running.
-  const skipped = await page.evaluate(() => {
-    const manager = window.cutsceneManager;
-    if (!manager || !manager.getState().isPlaying) return false;
-    manager.endCutscene();
-    return true;
-  });
-  if (skipped) log('  Season cutscene skipped', 'dim');
-
   try {
     await page.waitForFunction(
       () => {
-        const stillOnTitle = Array.from(document.querySelectorAll('button')).some(
-          (b) => b.textContent && b.textContent.trim() === 'Play'
+        // "Play" for a new game, "Continue" and a line about the save otherwise.
+        const enter = Array.from(document.querySelectorAll('button')).find((b) =>
+          /^(Play$|Continue)/.test(b.textContent?.trim() ?? '')
         );
-        const cutscenePlaying = !!(window.cutsceneManager && window.cutsceneManager.getState().isPlaying);
-        return !stillOnTitle && !cutscenePlaying;
+        enter?.click();
+        return !!enter;
       },
-      { timeout: 15000 }
+      { timeout: 30000, polling: 250 }
     );
-  } catch (e) {
-    log('  Warning: title screen/cutscene did not clear in 15s', 'yellow');
+  } catch {
+    log('  No title screen present', 'dim');
+    return false;
   }
+  log('  Title screen dismissed', 'dim');
+
+  // Entering starts the season cutscene when the season has turned, and it covers
+  // the world until it ends. Skip it the way a player does, pressing again if the
+  // first press came before a slow runner had drawn it.
+  await new Promise((r) => setTimeout(r, 1000));
+  const deadline = Date.now() + 60000;
+  while (await page.evaluate(() => !!window.cutsceneManager?.getState().isPlaying)) {
+    if (Date.now() > deadline) throw new Error('the season cutscene could not be skipped');
+    await page.keyboard.press('Escape');
+    log('  Skipping the season cutscene', 'dim');
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  return true;
 }
 
 export async function verifyInGame(page) {
@@ -486,6 +476,10 @@ export async function pinWorld(page, { hour = 10, weather = 'clear' } = {}) {
     const tm = window.TimeManager;
     const gs = window.gameState;
     if (!tm || !gs) return null;
+    // Pinning the season turns it, so say spring's cutscene has been seen or it
+    // starts over the world and nothing walks.
+    const cutscenes = window.cutsceneManager;
+    cutscenes?.loadState(cutscenes.getCompletedCutscenes(), 'spring');
     tm.setTimeOverride({ season: 'Spring', day: 5, hour, minute: 0 });
     gs.setAutomaticWeather(false);
     gs.setWeather(weather);
@@ -496,6 +490,24 @@ export async function pinWorld(page, { hour = 10, weather = 'clear' } = {}) {
   } else {
     log('  Warning: could not pin world time/weather (globals missing)', 'yellow');
   }
+}
+
+/**
+ * Wait for the weather that was falling before pinWorld() to finish fading.
+ * Counted with the scene, a wet moment in the real game's weather added up to
+ * 70 sprites to every map and failed whichever change was being checked.
+ */
+export async function waitForClearSky(page, maxMs = 30000) {
+  const start = Date.now();
+  let clearLooks = 0;
+  while (Date.now() - start < maxMs) {
+    const drawn = await describeScene(page, Infinity);
+    // A few looks running: arriving somewhere wet, the rain starts a moment later.
+    clearLooks = drawn.some((line) => line.includes('particles/')) ? 0 : clearLooks + 1;
+    if (clearLooks >= 8) return;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  log('  Warning: weather was still falling when the scene was counted', 'yellow');
 }
 
 /**
