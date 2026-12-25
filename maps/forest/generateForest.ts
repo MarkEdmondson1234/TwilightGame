@@ -1,5 +1,5 @@
 /**
- * A stretch of forest: winding trails and clearings between thickets.
+ * A stretch of forest: open wood and clearings, with thickets to wander round.
  *
  * A pure function of `(seed, depth)`, because two players in `forest_<seed>` each
  * build it for themselves. Never use Math.random() or the season here
@@ -38,7 +38,12 @@ const MOST_TREES = 90;
 /** Open tiles a tree's picture may hang over: more, and it hides the trail behind it. */
 const MOST_HIDDEN = 5;
 const MOST_HIDDEN_BY_ONE = 14;
+/** Trees standing on their own in the open, and how far apart, so there is always a way between. */
+const OPEN_TREES = 34;
+const OPEN_TREES_APART = 3;
+const MOST_HIDDEN_IN_OPEN = 24;
 const WITHIN_REACH: Planting = [
+  [TileType.TREE_STUMP, 2],
   [TileType.DEAD_SPRUCE, 2],
   [TileType.SPRUCE_TREE_SMALL, 3],
   [TileType.SAKURA_TREE, 1],
@@ -209,6 +214,16 @@ export function generateRandomForest(seed: number = Date.now(), depth = 1): MapD
     spaced.mark(x, y);
     return true;
   });
+  let standingAlone = 0;
+  for (let attempt = 0; attempt < OPEN_TREES * 8 && standingAlone < OPEN_TREES; attempt++) {
+    if (trees + standingAlone >= MOST_TREES) break;
+    const { x, y } = ground[Math.floor(rng() * ground.length)];
+    const tree = species[Math.floor(rng() * species.length)];
+    if (!spaced.isClear(x, y) || hiddenBy(tree, x, y, open) > MOST_HIDDEN_IN_OPEN) continue;
+    if (!plot.solid(x, y, tree)) continue;
+    spaced.mark(x, y, OPEN_TREES_APART);
+    standingAlone++;
+  }
   if (kind.fireflies) {
     plant(rng, [[TileType.FIREFLIES, kind.fireflies]], ground, plot.soft);
   }

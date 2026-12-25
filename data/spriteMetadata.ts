@@ -51,10 +51,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -1, // Extends 1 tile upward
     image: tileAssets.hawthorn_summer, // Seasonal images handled by TILE_LEGEND
     // Collision only at the base (1x1)
-    collisionWidth: 1,
-    collisionHeight: 1,
-    collisionOffsetX: 0,
-    collisionOffsetY: 0,
+    collisionWidth: 0.6,
+    collisionHeight: 0.35,
+    collisionOffsetX: 0.2,
+    collisionOffsetY: 0.2,
     // Transform controls: subtle scaling only, no rotation/brightness for bushes
     enableFlip: true,
     enableRotation: false,
@@ -70,10 +70,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -1, // Extends 1 tile upward
     image: tileAssets.brambles_summer, // Seasonal images handled by TILE_LEGEND
     // Collision at the base (1x1)
-    collisionWidth: 1,
-    collisionHeight: 1,
-    collisionOffsetX: 0,
-    collisionOffsetY: 0,
+    collisionWidth: 0.9,
+    collisionHeight: 0.8,
+    collisionOffsetX: 0.05,
+    collisionOffsetY: -0.15,
     // Transform controls: subtle scaling, flipping for variety
     enableFlip: true,
     enableRotation: false,
@@ -89,10 +89,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -3, // Extends 3 tiles upward
     image: tileAssets.hazel_bush_summer, // Seasonal images handled by TILE_LEGEND
     // Collision at the base (1x1)
-    collisionWidth: 1,
-    collisionHeight: 1,
-    collisionOffsetX: 0,
-    collisionOffsetY: 0,
+    collisionWidth: 0.5,
+    collisionHeight: 0.3,
+    collisionOffsetX: 0.25,
+    collisionOffsetY: -0.45,
     // Transform controls: subtle scaling, flipping for variety
     enableFlip: true,
     enableRotation: false,
@@ -108,10 +108,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -2, // Extends 2 tiles upward
     image: tileAssets.blueberry_bush_summer, // Seasonal images handled by TILE_LEGEND
     // Collision at the base (1x1)
-    collisionWidth: 1,
-    collisionHeight: 1,
-    collisionOffsetX: 0,
-    collisionOffsetY: 0,
+    collisionWidth: 0.6,
+    collisionHeight: 0.3,
+    collisionOffsetX: 0.2,
+    collisionOffsetY: -0.4,
     // Transform controls: subtle scaling, flipping for variety
     enableFlip: true,
     enableRotation: false,
@@ -416,10 +416,7 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     collisionOffsetX: -1,
     collisionOffsetY: -2.5,
     // Animation frames (subtle house animation - chimney smoke, lights, etc.)
-    animationFrames: [
-      tileAssets.mushroom_house_01,
-      tileAssets.mushroom_house_02,
-    ],
+    animationFrames: [tileAssets.mushroom_house_01, tileAssets.mushroom_house_02],
     animationSpeed: 500, // 500ms per frame = slow subtle animation
   },
   {
@@ -451,10 +448,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -5, // Extends 5 tiles upward
     image: tileAssets.birch_summer, // Use birch tree (seasonal handled by TILE_LEGEND)
     // Collision only at the base (1x1)
-    collisionWidth: 0.2,
-    collisionHeight: 0.2,
-    collisionOffsetX: 0.3,
-    collisionOffsetY: 1,
+    collisionWidth: 0.3,
+    collisionHeight: 0.25,
+    collisionOffsetX: 0.4,
+    collisionOffsetY: 0.55,
     // Transform controls: subtle scaling only, no rotation/brightness for trees
     enableFlip: true,
     enableRotation: false, // No rotation for trees
@@ -470,10 +467,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -5, // Extends 5 tiles upward
     image: tileAssets.birch_summer, // Use birch tree (seasonal handled by TILE_LEGEND)
     // Collision only at the base (1x1)
-    collisionWidth: 0.2,
-    collisionHeight: 0.2,
-    collisionOffsetX: 0.3,
-    collisionOffsetY: 1,
+    collisionWidth: 0.3,
+    collisionHeight: 0.25,
+    collisionOffsetX: 0.4,
+    collisionOffsetY: 0.55,
     // Transform controls: subtle scaling only, no rotation/brightness for trees
     enableFlip: true,
     enableRotation: false,
@@ -695,10 +692,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     tileType: TileType.COTTAGE_STONE,
     // Source art is a square 1024×1024 canvas, so the tile box must be square too or the
     // cottage is drawn 13% too wide. Was 9×8, which contradicted this comment.
-    spriteWidth: 9,  // 9×9 tile footprint (square image)
+    spriteWidth: 9, // 9×9 tile footprint (square image)
     spriteHeight: 9,
-    offsetX: -4.0,   // Shifted +0.5 right so door aligns to whole tile
-    offsetY: -7.5,   // sprite extends mostly upward; bottom stays 1.5 tiles below anchor
+    offsetX: -4.0, // Shifted +0.5 right so door aligns to whole tile
+    offsetY: -7.5, // sprite extends mostly upward; bottom stays 1.5 tiles below anchor
     image: tileAssets.cottage_medium_spring, // seasonal rendering overrides at runtime
     enableFlip: false,
     enableRotation: false,
@@ -905,10 +902,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     enableBrightness: false,
     scaleRange: { min: 0.95, max: 1.05 }, // Slight variation: 95% to 105%
     // Collision at the stump (1x1 centered)
-    collisionWidth: 1,
-    collisionHeight: 1,
-    collisionOffsetX: 0,
-    collisionOffsetY: 0,
+    collisionWidth: 0.8,
+    collisionHeight: 0.45,
+    collisionOffsetX: 0.05,
+    collisionOffsetY: 0.15,
   },
   {
     tileType: TileType.STREAM,
@@ -927,11 +924,7 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     collisionOffsetX: -2,
     collisionOffsetY: -2,
     // Animation frames (flowing water effect)
-    animationFrames: [
-      tileAssets.stream_1,
-      tileAssets.stream_2,
-      tileAssets.stream_3,
-    ],
+    animationFrames: [tileAssets.stream_1, tileAssets.stream_2, tileAssets.stream_3],
     animationSpeed: 200, // 200ms per frame = 5 FPS gentle flowing water
     // Depth sorting - place depth line very high so player always appears above water
     depthLineOffset: -10, // Player walks through/over the stream, not under it
@@ -1184,9 +1177,9 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     image: tileAssets.fairy_oak_summer, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision only at the base trunk (small area)
     collisionWidth: 0.5,
-    collisionHeight: 0.5,
+    collisionHeight: 0.35,
     collisionOffsetX: 0.25,
-    collisionOffsetY: 0.25,
+    collisionOffsetY: -0.6,
     // Transform controls: subtle scaling only, no rotation for magical trees
     enableFlip: true,
     enableRotation: false,
@@ -1204,10 +1197,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -5, // Extends 5 tiles upward
     image: tileAssets.oak_tree_summer, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision only at the base trunk (small area)
-    collisionWidth: 0.3,
+    collisionWidth: 0.5,
     collisionHeight: 0.3,
-    collisionOffsetX: 0.35,
-    collisionOffsetY: 0.35,
+    collisionOffsetX: 0.3,
+    collisionOffsetY: 0.2,
     // Transform controls: more variation for natural forest feel
     enableFlip: true,
     enableRotation: false,
@@ -1220,16 +1213,16 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
   },
   {
     tileType: TileType.SPRUCE_TREE,
-    spriteWidth: 8, // 4 tiles wide (towering forest conifer)
-    spriteHeight: 8, // 8 tiles tall (proper forest tree)
-    offsetX: -1, // Center horizontally on tile
-    offsetY: -7, // Extends 7 tiles upward
+    spriteWidth: 8, // Towering forest conifer
+    spriteHeight: 8,
+    offsetX: -3.3, // The trunk is a little right of the middle of the picture
+    offsetY: -6.15, // Stands on its anchor tile
     image: tileAssets.spruce_tree, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision only at the base trunk (small area)
     collisionWidth: 0.4,
     collisionHeight: 0.3,
-    collisionOffsetX: -0.3,
-    collisionOffsetY: -1,
+    collisionOffsetX: 0.3,
+    collisionOffsetY: 0.15,
     // Transform controls: more variation for natural forest feel
     enableFlip: true,
     enableRotation: false,
@@ -1248,10 +1241,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -5.5, // Extends 2 tiles upward
     image: tileAssets.willow_tree, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision only at the base trunk (small area)
-    collisionWidth: 0.3,
-    collisionHeight: 1.6,
-    collisionOffsetX: 0.35,
-    collisionOffsetY: 0.35,
+    collisionWidth: 0.45,
+    collisionHeight: 0.35,
+    collisionOffsetX: 0.3,
+    collisionOffsetY: 1.65,
     // Transform controls: subtle variation for graceful trees
     enableFlip: true,
     enableRotation: false,
@@ -1289,10 +1282,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -4, // Extends 4 tiles upward
     image: tileAssets.giant_mushroom, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision at the mushroom stem base
-    collisionWidth: 0.8,
-    collisionHeight: 0.8,
-    collisionOffsetX: 0.1,
-    collisionOffsetY: 0.1,
+    collisionWidth: 0.5,
+    collisionHeight: 0.3,
+    collisionOffsetX: 0.35,
+    collisionOffsetY: -0.55,
     // Transform controls: subtle variation for magical mushrooms
     enableFlip: true,
     enableRotation: false,
@@ -1330,10 +1323,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -6, // Extends 6 tiles upward
     image: tileAssets.dead_spruce, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision only at the base trunk (small area)
-    collisionWidth: 0.3,
-    collisionHeight: 0.3,
-    collisionOffsetX: 0.35,
-    collisionOffsetY: 0.35,
+    collisionWidth: 0.35,
+    collisionHeight: 0.25,
+    collisionOffsetX: 0.45,
+    collisionOffsetY: 0.1,
     // Transform controls: variation for natural dead tree look
     enableFlip: true,
     enableRotation: false,
@@ -1368,10 +1361,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetY: -3, // Extends 3 tiles upward
     image: tileAssets.spruce_tree_small, // Default image (overridden by seasonalImages in TILE_LEGEND)
     // Collision at the trunk base
-    collisionWidth: 0.6,
-    collisionHeight: 0.6,
-    collisionOffsetX: 0.2,
-    collisionOffsetY: 0.2,
+    collisionWidth: 0.4,
+    collisionHeight: 0.3,
+    collisionOffsetX: 0.3,
+    collisionOffsetY: 0.25,
     // Transform controls: variation for natural small tree look
     enableFlip: true,
     enableRotation: false,
@@ -1407,10 +1400,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
   // ── Orchard fruit trees ────────────────────────────────────────────────────
   {
     tileType: TileType.APPLE_TREE,
-    spriteWidth: 6,   // 6 tiles wide — square (1:1 aspect ratio preserved)
-    spriteHeight: 6,  // 6 tiles tall
-    offsetX: -2.5,    // Center horizontally on anchor tile
-    offsetY: -5,      // Extends 5 tiles upward from anchor (trunk base)
+    spriteWidth: 6, // 6 tiles wide — square (1:1 aspect ratio preserved)
+    spriteHeight: 6, // 6 tiles tall
+    offsetX: -2.5, // Center horizontally on anchor tile
+    offsetY: -5, // Extends 5 tiles upward from anchor (trunk base)
     image: orchardAssets.apple_tree_summer, // Fallback; getImage() in TileData overrides this
     // Small collision box centered on the anchor tile (trunk base)
     collisionWidth: 0.5,
@@ -1545,10 +1538,10 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     offsetX: -1, // Center horizontally on anchor tile
     offsetY: -2, // Position so base is at anchor
     image: tileAssets.bee_hive,
-    collisionWidth: 2, // Collision box for the hive structure
-    collisionHeight: 1, // Thin collision at base
-    collisionOffsetX: -0.5, // Center collision box
-    collisionOffsetY: 0, // At anchor level
+    collisionWidth: 1.5,
+    collisionHeight: 0.5,
+    collisionOffsetX: -0.25,
+    collisionOffsetY: 0.3,
     // No transforms - unique structure
     enableFlip: false,
     enableRotation: false,
@@ -1625,7 +1618,7 @@ export const SPRITE_METADATA: SpriteMetadata[] = [
     tileType: TileType.GARDEN_LAMP,
     spriteWidth: 3,
     spriteHeight: 3,
-    offsetX: -1,     // Centre horizontally on anchor tile
+    offsetX: -1, // Centre horizontally on anchor tile
     offsetY: -2.625, // Extend upward — base aligns with ground at anchor
     image: tileAssets.garden_lamp_day, // Fallback only; timeOfDayImages takes priority
     enableFlip: false,
