@@ -54,6 +54,7 @@ describe('forage source table', () => {
       'heather',
       'spruce tree',
       'dead spruce',
+      'tree stump',
       'giant mushroom',
       'cave mushroom',
       'cherry tree',

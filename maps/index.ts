@@ -42,6 +42,7 @@ import {
 import { gameState } from '../GameState';
 import { debugLog } from '../utils/debugLog';
 import { applyLavaProgress } from '../utils/lavaProgress';
+import { applyForestProgress } from '../utils/forestProgress';
 import { applyMineProgress } from '../utils/mineProgress';
 import type { MapDefinition, Position } from '../types';
 
@@ -187,7 +188,9 @@ function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number
     switch (type) {
       case 'forest': {
         const depth = gameState.getForestDepth();
-        newMap = generateRandomForest(dailyProceduralSeed('forest', depth), depth);
+        newMap = applyForestProgress(
+          generateRandomForest(dailyProceduralSeed('forest', depth), depth)
+        );
         break;
       }
       case 'cave': {

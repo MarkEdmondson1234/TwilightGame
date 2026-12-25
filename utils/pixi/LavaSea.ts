@@ -12,8 +12,8 @@ import { TileType, type MapDefinition } from '../../types';
 import { Z_MINE_WALLS } from '../../zIndex';
 import { textureManager } from '../TextureManager';
 import { LIGHT } from '../lavaLight';
-import { traceRock, type RockShape } from '../mineWallOutline';
-import { rockMesh, stoneMesh } from './MineWalls';
+import { traceRock } from '../mineWallOutline';
+import { beyond, rockMesh, stoneMesh } from './MineWalls';
 
 /** Stones along the shore, warmed by the lava. */
 const SHORE_TINT = 0xb98a7c;
@@ -31,20 +31,6 @@ const isBridge = (tile: TileType | undefined): boolean =>
 
 export const isUnderLava = (tile: TileType | undefined): boolean =>
   tile === TileType.LAVA_SEA || isBridge(tile);
-
-/** Tucked under the edge of the level's own lava, whose texture it carries on. */
-const OVERLAP = 0.5;
-
-/** More lava, all the way round the outside of the level. */
-function beyond({ width, height }: MapDefinition): RockShape {
-  const box = (by: number) => [
-    { x: -by, y: -by },
-    { x: width + by, y: -by },
-    { x: width + by, y: height + by },
-    { x: -by, y: height + by },
-  ];
-  return { outline: box(LIGHT.margin), holes: [box(-OVERLAP)] };
-}
 
 export class LavaSea {
   private readonly container = new PIXI.Container();
@@ -107,7 +93,7 @@ export class LavaSea {
     const edges = shapes.flatMap((shape) => [shape.outline, ...shape.holes]);
 
     seaTexture.source.addressMode = 'repeat';
-    this.sea = [beyond(map), ...shapes].map((shape) => rockMesh(shape, seaTexture));
+    this.sea = [beyond(map, LIGHT.margin), ...shapes].map((shape) => rockMesh(shape, seaTexture));
     this.stones = stoneMesh(edges, map, stoneTexture);
     this.stones.tint = SHORE_TINT;
 

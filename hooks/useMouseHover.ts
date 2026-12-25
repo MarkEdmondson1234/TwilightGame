@@ -10,7 +10,9 @@
  * classification (farm, forage, transition, NPC, cooking, etc.).
  */
 
-import { isLiftAt } from '../utils/mineLift';
+import { bramblesAt } from '../utils/brambles';
+import { mineLift } from '../utils/mineLift';
+import { waystone } from '../utils/waystone';
 import { rockAt } from '../utils/mining';
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type { ViewFrame } from '../utils/viewFrame';
@@ -125,10 +127,11 @@ function classifyTile(tileX: number, tileY: number, mapId: string): HighlightCat
   );
   if (hasPlacedItem) return 'pickup';
 
-  if (isLiftAt({ x: tileX + 0.5, y: tileY + 0.5 }, mapId)) return 'transition';
+  const middle = { x: tileX + 0.5, y: tileY + 0.5 };
+  if (mineLift.isAt(middle, mapId) || waystone.isAt(middle, mapId)) return 'transition';
 
-  // Rocks and ore in the mines
-  if (rockAt({ x: tileX + 0.5, y: tileY + 0.5 }, mapId)) return 'forage';
+  // Rocks and ore in the mines, brambles in the forest
+  if (rockAt(middle, mapId) || bramblesAt(middle, mapId)) return 'forage';
 
   // Check forageable tiles
   if (FORAGEABLE_TILES.has(tileType)) return 'forage';

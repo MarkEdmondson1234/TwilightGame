@@ -4,7 +4,9 @@
  */
 
 import { enterLeapCaveNearby } from '../utils/lavaProgress';
-import { openLiftNearby } from '../utils/mineLift';
+import { tugNearby } from '../utils/brambles';
+import { mineLift } from '../utils/mineLift';
+import { waystone } from '../utils/waystone';
 import { mineNearby } from '../utils/mineNearby';
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import { type Position, TileType } from '../types';
@@ -349,11 +351,18 @@ export function useKeyboardControls(config: KeyboardControlsConfig) {
           `Using tool: ${currentTool} (selected slot: ${selectedItemSlotRef.current})`
         );
 
-        if (openLiftNearby(playerPosRef.current, currentMapId)) return;
+        if (mineLift.openNearby(playerPosRef.current, currentMapId)) return;
+        if (waystone.openNearby(playerPosRef.current, currentMapId)) return;
         if (enterLeapCaveNearby(playerPosRef.current, currentMapId)) return;
 
-        // A rock within reach of the pickaxe. Null when there is a door or somebody to talk to.
+        // A rock within reach of the pickaxe, or brambles. Null when there is a door or somebody to talk to.
         const swing = mineNearby(playerPosRef.current, currentMapId);
+        const tug = swing ? null : tugNearby(playerPosRef.current, currentMapId);
+        if (tug) {
+          if (tug.tugged) onFarmActionAnimation('till', tug.at);
+          if (tug.message) onShowToast?.(tug.message, tug.messageType);
+          return;
+        }
         if (swing) {
           if (swing.swung) onFarmActionAnimation('till', swing.at);
           if (swing.message) onShowToast?.(swing.message, swing.messageType);

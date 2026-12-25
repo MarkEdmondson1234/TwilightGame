@@ -17,7 +17,16 @@ const TEXTURE_TILES = 4;
 /** Soft shadow the rock throws on the floor: a few wide, faint lines. */
 const SHADOW = { color: 0x07060c, alpha: 0.24, widths: [64, 50, 36], drop: 6 };
 /** Loose stones along the edges, from a 3x3 sheet. Sizes in tiles. */
-const STONES = { sheet: 3, perTile: 2, smallest: 0.5, largest: 0.95, tuckedIn: 0.2, lean: 0.35 };
+const STONES = { sheet: 3, perTile: 2, lean: 0.35 };
+interface StoneStyle {
+  smallest: number;
+  largest: number;
+  /** How far in from the edge their middles are. */
+  tuckedIn: number;
+  /** Stand up, whichever way the edge runs. For plants. */
+  upright?: boolean;
+}
+const LOOSE_STONES: StoneStyle = { smallest: 0.5, largest: 0.95, tuckedIn: 0.2 };
 
 export function isMineRock(tile: TileType | undefined): boolean {
   return tile === TileType.MINE_WALL || tile === TileType.CRACKED_WALL;
@@ -124,7 +133,8 @@ function toPixels(points: Position[]): number[] {
 export function stoneMesh(
   edges: Position[][],
   { width, height }: MapDefinition,
-  texture: PIXI.Texture
+  texture: PIXI.Texture,
+  style: StoneStyle = LOOSE_STONES
 ): PIXI.Mesh {
   const step = POINTS_PER_TILE / STONES.perTile;
   const stones = edges.flatMap((edge) =>
@@ -137,13 +147,15 @@ export function stoneMesh(
       const along = Math.atan2(after.y - before.y, after.x - before.x);
       const chance = (salt: number) =>
         rockHash(Math.round(p.x * 64), Math.round(p.y * 64), salt) / 2 + 0.5;
-      const size = STONES.smallest + (STONES.largest - STONES.smallest) * chance(21);
+      const size = style.smallest + (style.largest - style.smallest) * chance(21);
       return {
         // The rock is always on the right of the way its edge runs.
-        x: p.x - Math.sin(along) * STONES.tuckedIn,
-        y: p.y + Math.cos(along) * STONES.tuckedIn,
+        x: p.x - Math.sin(along) * style.tuckedIn,
+        y: p.y + Math.cos(along) * style.tuckedIn,
         half: size / 2,
-        angle: along + (chance(22) * 2 - 1) * STONES.lean + (chance(23) < 0.5 ? Math.PI : 0),
+        angle:
+          (chance(22) * 2 - 1) * STONES.lean +
+          (style.upright ? 0 : along + (chance(23) < 0.5 ? Math.PI : 0)),
         picture: Math.min(Math.floor(chance(24) * STONES.sheet ** 2), STONES.sheet ** 2 - 1),
       };
     })
@@ -197,4 +209,18 @@ export function rockMesh({ outline, holes }: RockShape, texture: PIXI.Texture): 
   );
   const indices = new Uint32Array(PIXI.earcut(positions, holeStarts, 2));
   return new PIXI.Mesh({ geometry: new PIXI.MeshGeometry({ positions, uvs, indices }), texture });
+}
+
+/** Tucked under the edge of the map's own shape, whose texture it carries on. */
+const OVERLAP = 0.5;
+
+/** More of the same, all the way round the outside of the map. */
+export function beyond({ width, height }: MapDefinition, margin: number): RockShape {
+  const box = (by: number) => [
+    { x: -by, y: -by },
+    { x: width + by, y: -by },
+    { x: width + by, y: height + by },
+    { x: -by, y: height + by },
+  ];
+  return { outline: box(margin), holes: [box(-OVERLAP)] };
 }
