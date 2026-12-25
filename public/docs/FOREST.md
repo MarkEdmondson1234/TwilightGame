@@ -4,7 +4,7 @@ The forest changes every day. Everybody who walks in on the same day finds the s
 
 ## Finding your way
 
-Trails wind between thickets too dense to push through. **Stepping stones** mark the way onwards. They are easy to follow near the village and get fainter further in.
+The wood is open enough to wander where you like, with thickets here and there to walk round. **Stepping stones** mark the way onwards. They are easy to follow near the village and get fainter further in.
 
 There are many kinds of wood. You might walk through a birch wood, a blossom glade, a willow brook or a bramble tangle. In the darkest ones there is little to see by except fireflies and glowing toadstools.
 
