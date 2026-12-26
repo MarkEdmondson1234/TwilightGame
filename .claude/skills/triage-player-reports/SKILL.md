@@ -15,6 +15,7 @@ words, usually a picture of the world, and what they were doing.
 - Never put a player's words, screenshot, name, account id, Sentry link or event id in a GitHub
   issue, pull request, commit, branch name or file here. Not quoted, not shortened, not translated.
 - Write your own plain description of the fault instead.
+- Sentry may add a rough location (town) worked out from the internet address. Never repeat it.
 - The game removes the player's own name and email addresses, but it cannot recognise a friend's
   name. A child's painting in the picture may have a name on it too. Assume both can be there.
 - Keep downloaded pictures in the scratch folder and delete them afterwards.
@@ -32,8 +33,12 @@ If a report suggests a child is upset or unsafe, stop and tell the owner about i
    ```
    search_issues(organizationSlug='twilightgame', projectSlugOrId='javascript-react',
                  regionUrl='https://de.sentry.io', period='30d', sort='new',
-                 query='issue.category:feedback is:unresolved')
+                 query='issue.category:feedback')
    ```
+
+   Do not add `is:unresolved`. Sentry's spam filter files short reports ("it broke") as spam, which
+   shows as `status: ignored`, `archived_forever`, and that search hides them. Read those too; only
+   `resolved` ones have been dealt with.
 
    No Sentry tools? See `setup-sentry-mcp`.
 2. **Open each one** with `get_issue_details`. The useful sections:
