@@ -137,12 +137,16 @@ export const groveEdge: Fill = (plot, at) => {
 
 const MUSHROOM_GATE_CHANCE = 0.3;
 const WELL_CHANCE = 0.12;
-const SHOP = { first: 0.01, perStretch: 0.02, most: 0.25 };
+/** The magic shop is a find for those who have come a long way: never before this stretch. */
+export const SHOP_FROM = 8;
+const SHOP = { first: 0.03, perStretch: 0.01, most: 0.1 };
+export const shopChance = (depth: number) =>
+  depth < SHOP_FROM ? 0 : Math.min(SHOP.first + (depth - SHOP_FROM) * SHOP.perStretch, SHOP.most);
 
 /** Which clearings to have, in order of preference, without repeating one. */
 export function clearingFills(rng: () => number, kind: WoodKind, depth: number): Fill[] {
   const fills: Fill[] = [];
-  if (rng() < Math.min(SHOP.first + (depth - 1) * SHOP.perStretch, SHOP.most)) fills.push(shop);
+  if (rng() < shopChance(depth)) fills.push(shop);
   if (rng() < MUSHROOM_GATE_CHANCE) fills.push(mushroomGate);
   if (rng() < WELL_CHANCE) fills.push(well);
   const usual = [brook, pond, fairyRing, camp, meadow];
