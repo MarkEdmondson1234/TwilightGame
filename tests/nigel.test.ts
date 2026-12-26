@@ -12,6 +12,7 @@ import { npcManager } from '../NPCManager';
 import { TileType, type MapDefinition } from '../types';
 import { handleDialogueAction } from '../utils/dialogueHandlers';
 import { eventBus, GameEvent } from '../utils/EventBus';
+import { friendshipManager } from '../utils/FriendshipManager';
 import { shopManager } from '../utils/ShopManager';
 import { TimeManager, TimeOfDay } from '../utils/TimeManager';
 
@@ -61,6 +62,28 @@ describe('Nigel the bat', () => {
       expect(Math.hypot(x - cave.spawnPoint.x, y - cave.spawnPoint.y)).toBeLessThan(4);
     }
     expect(nigelIn(generateRandomCave(1, 2))).toBeUndefined();
+  });
+
+  it('introduces himself until the player answers, then knows them in both places', () => {
+    const met = new Set<string>();
+    vi.spyOn(friendshipManager, 'hasNpcMilestone').mockImplementation((id, m) => met.has(id + m));
+    vi.spyOn(friendshipManager, 'markNpcMilestone').mockImplementation((id, m) => {
+      met.add(id + m);
+    });
+    const [inCave, inVillage] = [nigelIn(generateRandomCave(1, 1))!, nigelIn(village)!];
+
+    // The dialogue box asks about the greeting more than once as it opens.
+    expect(handleDialogueAction(inCave.id, 'greeting')).toBeUndefined();
+    expect(handleDialogueAction(inCave.id, 'greeting')).toBeUndefined();
+    handleDialogueAction(inCave.id, 'wings');
+
+    for (const nigel of [inCave, inVillage]) {
+      const again = nigel.dialogue.find(
+        ({ id }) => id === handleDialogueAction(nigel.id, 'greeting')
+      );
+      expect(again?.text).not.toBe(nigel.dialogue[0].text);
+      expect(again?.responses).toEqual(nigel.dialogue[0].responses);
+    }
   });
 
   it('opens his tool shop from a reply in both places', () => {
