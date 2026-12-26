@@ -56,10 +56,6 @@ export function createVillageElderNPC(
         },
         responses: [
           {
-            text: 'The tree is beautiful.',
-            nextId: 'tree_admiration',
-          },
-          {
             text: 'Tell me about the village.',
             nextId: 'village_tales',
           },
@@ -118,33 +114,6 @@ export function createVillageElderNPC(
         responses: [{ text: 'Thank you, elder.' }],
       },
       {
-        id: 'tree_admiration',
-        text: 'Aye, my Althea and I planted this cherry tree together when we were young and newly wed. A symbol of our love, it was. Still is.',
-        seasonalText: {
-          spring:
-            "Indeed! Each spring I am blessed to witness the blossoms anew. Althea and I planted this tree together, you know. Fifty years of springs we've watched it bloom.",
-          summer:
-            'Aye! The fruit is sweetest when shared with friends. Althea makes the most wonderful cherry preserves from this very tree.',
-          autumn:
-            "Thou hast a keen eye, young one. These autumn leaves fall like nature's own farewell. My Althea says I spend too much time here, but she understands.",
-          winter:
-            'True, true. Bare branches against the snow... there is a stark beauty in it. Althea knits me warm scarves so I may sit here even in winter.',
-        },
-        responses: [
-          {
-            text: 'How long have you lived here?',
-            nextId: 'elder_history',
-          },
-          {
-            text: 'Tell me about Althea.',
-            nextId: 'wife_althea',
-          },
-          {
-            text: 'I should be going.',
-          },
-        ],
-      },
-      {
         id: 'village_tales',
         text: 'This village hath been my home for seventy winters. I have seen much change, yet some things remain constant.',
         responses: [
@@ -171,57 +140,12 @@ export function createVillageElderNPC(
         responses: [], // No responses - cutscene will trigger automatically
       },
       {
-        id: 'elder_history',
-        text: 'I was but a lad when I first came here. This cherry tree was already ancient then. Now I am ancient too, yet the tree still blooms each spring.',
-        responses: [
-          {
-            text: 'A beautiful thought.',
-          },
-        ],
-      },
-      {
         id: 'village_changes',
         text: 'Many faces have come and gone. Some seek adventure beyond our borders, whilst others settle to raise families. The cycle continues.',
       },
       {
         id: 'village_constants',
         text: 'The cherry tree blooms. The seasons turn. Neighbours help neighbours. These truths endure, young one.',
-      },
-      {
-        id: 'wife_althea',
-        text: '*His eyes soften.* My Althea... we have been married for over fifty years now. I courted her for the longest time before she agreed, you know. She gave up much to be with me. *He smiles warmly.* She makes the most wonderful things with her knitting. You should visit her sometime.',
-        responses: [
-          {
-            text: 'Fifty years is remarkable.',
-            nextId: 'long_marriage',
-          },
-          {
-            text: "I'll be sure to visit her.",
-          },
-        ],
-      },
-      {
-        id: 'long_marriage',
-        text: "Aye, we've weathered many storms together, she and I. I used to be a gardener, you know - still tend the communal kitchen gardens when these old bones allow. Althea teases that I spend more time with the vegetables than with her!",
-        responses: [
-          {
-            text: 'You tend the village gardens?',
-            nextId: 'gardening_tips',
-          },
-          {
-            text: "That's sweet.",
-          },
-        ],
-      },
-      {
-        id: 'gardening_tips',
-        text: "Indeed! Though I could use some help these days. If thou art interested in growing things, I have some advice: spring is best for most crops, and onion sets will take any time the ground is not frozen. And if thou needest seeds, the forest sometimes hides them, but mind the wild creatures!",
-        seasonalText: {
-          autumn:
-            "Autumn is a fine time for onion sets, young one! Get them in before the snow, and thou'lt have fine bulbs. The shop should have some in stock.",
-          spring:
-            'Spring! The perfect time to plant most things. Visit the shop for seeds, or search the forest - nature provides for those who look carefully.',
-        },
       },
       // ===== GARDENING QUEST =====
       // Initial offer - appears when player asks if they can help
