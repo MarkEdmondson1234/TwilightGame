@@ -48,6 +48,11 @@ class HarvestFeastService {
           onChange(decodeContributions(snapshot.data()));
         },
         (error) => {
+          // Signing out ends every listener this way. Let go, so the next sign-in listens again.
+          if (!this.isAvailable()) {
+            this.destroy();
+            return;
+          }
           console.warn('[HarvestFeast] Listener failed:', error);
           reportError(error, 'shared_world', { feature: 'harvest_feast', action: 'listen' });
         }

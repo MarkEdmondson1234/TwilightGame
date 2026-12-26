@@ -48,6 +48,11 @@ class YuleCelebrationService {
           onChange(decodeClaims(snapshot.data()));
         },
         (error) => {
+          // Signing out ends every listener this way. Let go, so the next sign-in listens again.
+          if (!this.isAvailable()) {
+            this.destroy();
+            return;
+          }
           console.warn('[YuleCelebration] Listener failed:', error);
           reportError(error, 'shared_world', { feature: 'yule_celebration', action: 'listen' });
         }

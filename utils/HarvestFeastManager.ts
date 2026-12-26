@@ -288,11 +288,13 @@ class HarvestFeastManagerClass {
   }
 
   private syncContributionSubscription(year: number): void {
-    if (this.listeningYear === year) return;
+    const service = getHarvestFeastService();
+    // Asked on every check: the game is often running before the player is signed in.
+    if (service.getListeningYear() === year || !service.isAvailable()) return;
     this.contributionUnsubscribe?.();
+    if (this.listeningYear !== year) this.remoteContributions = [];
     this.listeningYear = year;
-    this.remoteContributions = [];
-    this.contributionUnsubscribe = getHarvestFeastService().subscribe(year, (mealIds) => {
+    this.contributionUnsubscribe = service.subscribe(year, (mealIds) => {
       this.remoteContributions = mealIds;
     });
   }
