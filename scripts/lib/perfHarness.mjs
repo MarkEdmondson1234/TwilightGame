@@ -507,7 +507,39 @@ export async function waitForClearSky(page, maxMs = 30000) {
     if (clearLooks >= 8) return;
     await new Promise((r) => setTimeout(r, 500));
   }
-  log('  Warning: weather was still falling when the scene was counted', 'yellow');
+  log('  Weather was still falling; it is left out of the count', 'yellow');
+}
+
+/**
+ * The scene's cost without any rain, snow or petals still falling. A slow
+ * runner cannot always finish the fade in time, and one leftover raindrop
+ * failed a change that only altered some wording. Read in one go with the
+ * monitor's own count, so both see the same frame.
+ */
+export async function getSceneWithoutWeather(page) {
+  return await page.evaluate(() => {
+    const monitor = window.__PERF_MONITOR__;
+    if (!monitor) return null;
+    const scene = { ...monitor.getMetrics().scene };
+    const sources = new Map();
+    const walk = (node, visible) => {
+      const drawn =
+        visible && node.visible !== false && node.renderable !== false && (node.alpha === undefined || node.alpha > 0);
+      const source = node.texture?.source;
+      if (source && String(source.resource?.src || source.label || '').includes('particles/')) {
+        scene.nodes--;
+        if (drawn) {
+          scene.visibleSprites--;
+          sources.set(source.uid, (source.width * source.height * 4) / 1024 / 1024);
+        }
+      }
+      for (const child of node.children || []) walk(child, drawn);
+    };
+    if (monitor._stage) walk(monitor._stage, true);
+    scene.textures -= sources.size;
+    for (const mb of sources.values()) scene.textureMB -= mb;
+    return scene;
+  });
 }
 
 /**

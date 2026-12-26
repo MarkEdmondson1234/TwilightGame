@@ -48,6 +48,7 @@ import {
   waitForClearSky,
   getMetrics,
   describeScene,
+  getSceneWithoutWeather,
   startWalker,
   stopWalker,
 } from './lib/perfHarness.mjs';
@@ -149,7 +150,8 @@ async function measureMap(page, mapId, spec, isFirst) {
   await resetMonitor(page);
   const settled = await waitForFrames(page, SETTLE_FRAMES, SETTLE_MAX_MS);
   if (!settled) throw new Error(`${mapId}: the performance monitor returned nothing`);
-  const scene = settled.scene;
+  const dry = (spec.weather ?? 'clear') === 'clear';
+  const scene = dry ? await getSceneWithoutWeather(page) : settled.scene;
   log(`  settled after ${settled.frameCount} frames`, 'dim');
   // Printed for every map, not only on a breach: the runner is the only place
   // some overruns happen, and a passing run is the baseline to diff against.
