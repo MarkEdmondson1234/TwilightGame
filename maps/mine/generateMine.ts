@@ -28,6 +28,7 @@ import { createNigelNPC } from '../../utils/npcs/mine/nigel';
 import { createMineCreature } from '../../utils/npcs/mine/creatures';
 import { debugLog } from '../../utils/debugLog';
 import { MAGIC_SHOP_SPAWN } from '../definitions/magicShop';
+import { magicShopChance } from '../magicShopId';
 import { isLiftLevel, LIFT_POSITION } from './lift';
 import { CAVERN_TILES, cellOrigin, digMaze } from './maze';
 import { doorwayOf, MineGrid } from './mineGrid';
@@ -183,8 +184,8 @@ export function generateRandomCave(
     }
   );
 
-  // --- The magic shop: rare at first, likelier the deeper you are ---------------------
-  if (rng() < Math.min(0.01 + (depth - 1) * 0.02, 0.25)) {
+  // --- The magic shop: only deep down, and rare even there ----------------------------
+  if (rng() < magicShopChance(depth)) {
     let door: Position | null = null;
     scatter(
       1,

@@ -5,9 +5,10 @@
  * magic shop's door, which nobody could then see.
  */
 import { describe, expect, it } from 'vitest';
-import { SHOP_FROM, shopChance } from '../maps/forest/clearings';
 import { generateRandomForest } from '../maps/forest/generateForest';
 import { tilesUnder, touchesThicket } from '../maps/forest/pictures';
+import { MAGIC_SHOP_FROM, magicShopChance } from '../maps/magicShopId';
+import { generateRandomCave } from '../maps/procedural';
 import { TileType, type MapDefinition } from '../types';
 import { inThicket } from '../utils/pixi/Thicket';
 
@@ -61,14 +62,23 @@ describe('pictures in the forest', () => {
     expect(bare.map(({ seed }) => seed)).toEqual([]);
   });
 
-  it('hides the magic shop deep in the forest', () => {
+  it('hides the magic shop deep in the forest and the mines', () => {
     const hasShop = (map: MapDefinition) =>
       map.transitions.some(({ toMapId }) => toMapId === 'RANDOM_SHOP');
-    expect(forests.filter(({ depth, map }) => depth < SHOP_FROM && hasShop(map))).toEqual([]);
-    expect(forests.some(({ map }) => hasShop(map))).toBe(true);
+    const withShop = forests.filter(({ map }) => hasShop(map));
+    expect(withShop.length).toBeGreaterThan(0);
+    expect(withShop.filter(({ depth }) => depth < MAGIC_SHOP_FROM)).toEqual([]);
+
+    // Mines are slow to dig, so only a few: none near the top, and one somewhere deep.
+    const mineHasShop = (seed: number, depth: number) => hasShop(generateRandomCave(seed, depth));
+    const seeds = Array.from({ length: 100 }, (_, i) => 7919 * (i + 1));
+    for (let depth = 1; depth < MAGIC_SHOP_FROM; depth++) {
+      expect(seeds.slice(0, 5).filter((seed) => mineHasShop(seed, depth))).toEqual([]);
+    }
+    expect(seeds.some((seed) => mineHasShop(seed, 20))).toBe(true);
     for (let depth = 1; depth < 40; depth++) {
-      expect(shopChance(depth) > 0).toBe(depth >= SHOP_FROM);
-      expect(shopChance(depth)).toBeLessThanOrEqual(0.1);
+      expect(magicShopChance(depth) > 0).toBe(depth >= MAGIC_SHOP_FROM);
+      expect(magicShopChance(depth)).toBeLessThanOrEqual(0.1);
     }
   });
 });
