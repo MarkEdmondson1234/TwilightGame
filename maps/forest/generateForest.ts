@@ -22,6 +22,7 @@ import {
 } from './clearings';
 import { planGround, type DeadEnd } from './groundPlan';
 import { woodKind, type Planting } from './kinds';
+import { tilesUnder, touchesThicket } from './pictures';
 import {
   FOREST_SPAWN,
   forestSize,
@@ -175,6 +176,18 @@ export function generateRandomForest(seed: number = Date.now(), depth = 1): MapD
     }
   }
 
+  // --- What no picture may cover ---------------------------------------------------------------
+  // Doors, ways out and the waystone, with the tile in front of each.
+  const inView = new Set<number>();
+  const keepInView = ({ x, y }: Position) => {
+    inView.add(y * width + x);
+    inView.add((y + 1) * width + x);
+  };
+  transitions.forEach(({ fromPosition }) => keepInView(fromPosition));
+  if (hasWaystone(depth)) keepInView(WAYSTONE_POSITION);
+  const hidesDoor = (tile: TileType, x: number, y: number) =>
+    tilesUnder(tile, x, y).some((at) => inView.has(at.y * width + at.x));
+
   // --- Trees in the thicket ------------------------------------------------------------------
   const spaced = createSpacing(tiles);
   const species = kind.trees.flatMap(([tile, share]) => Array<TileType>(share).fill(tile));
@@ -188,13 +201,13 @@ export function generateRandomForest(seed: number = Date.now(), depth = 1): MapD
     if (trees >= MOST_TREES) break;
     if (!isDeep(isThicket, x, y) || !spaced.isClear(x, y)) continue;
     const tree = species[Math.floor(rng() * species.length)];
-    if (hiddenBy(tree, x, y, open) > MOST_HIDDEN) continue;
+    if (hidesDoor(tree, x, y) || hiddenBy(tree, x, y, open) > MOST_HIDDEN) continue;
     grid.put(x, y, tree);
     spaced.mark(x, y, TREES_APART);
     trees++;
   }
 
-  // --- Bushes along the edges, then flowers and ferns on the ground -----------------------------
+  // --- Bushes near the edges, then flowers and ferns on the ground -----------------------------
   const ground: Position[] = [];
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) if (bare(x, y)) ground.push({ x, y });
@@ -202,14 +215,22 @@ export function generateRandomForest(seed: number = Date.now(), depth = 1): MapD
   const atEdge = ground.filter(({ x, y }) =>
     [-1, 0, 1].some((dy) => [-1, 0, 1].some((dx) => isThicket(x + dx, y + dy)))
   );
-  plant(rng, kind.bushes, atEdge, (x, y, tile) => {
-    if (!spaced.isClear(x, y) || !plot.solid(x, y, tile)) return false;
+  /** Tiles that a bush's picture lies over, where nothing smaller would be seen. */
+  const underBush = new Set<number>();
+  const under = (tile: TileType, x: number, y: number) =>
+    tilesUnder(tile, x, y).map((at) => at.y * width + at.x);
+  plant(rng, kind.bushes, ground, (x, y, tile) => {
+    if (!spaced.isClear(x, y) || touchesThicket(isThicket, tile, x, y)) return false;
+    if (hidesDoor(tile, x, y) || under(tile, x, y).some((at) => underBush.has(at))) return false;
+    if (!plot.solid(x, y, tile)) return false;
     spaced.mark(x, y);
+    under(tile, x, y).forEach((at) => underBush.add(at));
     return true;
   });
   // Trees that something can be gathered from, where they can be got at.
   plant(rng, WITHIN_REACH, atEdge, (x, y, tile) => {
-    if (!spaced.isClear(x, y) || hiddenBy(tile, x, y, open) > MOST_HIDDEN_BY_ONE) return false;
+    if (!spaced.isClear(x, y) || hidesDoor(tile, x, y)) return false;
+    if (hiddenBy(tile, x, y, open) > MOST_HIDDEN_BY_ONE) return false;
     if (!plot.solid(x, y, tile)) return false;
     spaced.mark(x, y);
     return true;
@@ -219,7 +240,8 @@ export function generateRandomForest(seed: number = Date.now(), depth = 1): MapD
     if (trees + standingAlone >= MOST_TREES) break;
     const { x, y } = ground[Math.floor(rng() * ground.length)];
     const tree = species[Math.floor(rng() * species.length)];
-    if (!spaced.isClear(x, y) || hiddenBy(tree, x, y, open) > MOST_HIDDEN_IN_OPEN) continue;
+    if (!spaced.isClear(x, y) || hidesDoor(tree, x, y)) continue;
+    if (hiddenBy(tree, x, y, open) > MOST_HIDDEN_IN_OPEN) continue;
     if (!plot.solid(x, y, tree)) continue;
     spaced.mark(x, y, OPEN_TREES_APART);
     standingAlone++;
@@ -227,7 +249,10 @@ export function generateRandomForest(seed: number = Date.now(), depth = 1): MapD
   if (kind.fireflies) {
     plant(rng, [[TileType.FIREFLIES, kind.fireflies]], ground, plot.soft);
   }
-  plant(rng, kind.ground, ground, plot.soft);
+  plant(rng, kind.ground, ground, (x, y, tile) => {
+    if (touchesThicket(isThicket, tile, x, y)) return false;
+    return !under(tile, x, y).some((at) => underBush.has(at)) && plot.soft(x, y, tile);
+  });
 
   // --- Animals ----------------------------------------------------------------------------------
   const steps = grid.distancesFrom(FOREST_SPAWN);
