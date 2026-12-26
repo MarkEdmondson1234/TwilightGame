@@ -3,10 +3,11 @@
  *
  * Displays the current stage's narrative text and choice buttons,
  * styled to match DialogueBox. Appears when the player triggers a
- * chain stage that requires a decision.
+ * chain stage that requires a decision, supporting both touch/click
+ * and keyboard navigation (1-9, Up/Down arrows, Enter/Space, Esc).
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Z_DIALOGUE, zClass } from '../zIndex';
 
 interface EventChainPopupProps {
@@ -18,6 +19,7 @@ interface EventChainPopupProps {
 }
 
 export const EventChainPopup: React.FC<EventChainPopupProps> = ({
+  chainId,
   stageText,
   choices,
   onChoice,
@@ -27,9 +29,65 @@ export const EventChainPopup: React.FC<EventChainPopupProps> = ({
   // there is nothing to decide later, and dismissing it would leave the chain
   // stuck one click short of its ending.
   const canDismiss = choices.length > 1;
+  const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      buttonRefs.current[0]?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [chainId, stageText]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        if (canDismiss) {
+          e.preventDefault();
+          onDismiss();
+        }
+        return;
+      }
+
+      if (e.key >= '1' && e.key <= '9') {
+        const idx = Number(e.key) - 1;
+        if (idx >= 0 && idx < choices.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          onChoice(idx);
+        }
+        return;
+      }
+
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && choices.length > 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        const currentIndex = buttonRefs.current.findIndex((btn) => btn === document.activeElement);
+        const delta = e.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex =
+          currentIndex < 0 ? 0 : (currentIndex + delta + choices.length) % choices.length;
+        buttonRefs.current[nextIndex]?.focus();
+        return;
+      }
+
+      // Prevent gameplay keys from firing world transitions or spawn resets behind the popup
+      if (e.key === 'e' || e.key === 'E' || e.key === 'r' || e.key === 'R') {
+        e.stopPropagation();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown, true);
+    return () => window.removeEventListener('keydown', handleKeyDown, true);
+  }, [canDismiss, choices.length, onChoice, onDismiss]);
 
   return (
-    <div className={`fixed inset-0 ${zClass(Z_DIALOGUE)} overflow-hidden pointer-events-none`}>
+    <div
+      data-game-ui="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quest choice"
+      className={`fixed inset-0 ${zClass(Z_DIALOGUE)} overflow-hidden pointer-events-none`}
+    >
       {/* Backdrop */}
       <div
         className="absolute inset-0 pointer-events-auto"
@@ -73,8 +131,12 @@ export const EventChainPopup: React.FC<EventChainPopupProps> = ({
             {choices.map((choice, index) => (
               <button
                 key={index}
+                ref={(el) => {
+                  buttonRefs.current[index] = el;
+                }}
+                type="button"
                 onClick={() => onChoice(index)}
-                className="bg-slate-700 bg-opacity-90 hover:bg-slate-600 active:bg-slate-500 text-gray-100 px-4 py-3 text-sm transition-all rounded-lg border border-slate-500 hover:border-amber-400 text-left w-full"
+                className="min-h-[44px] bg-slate-700 bg-opacity-90 hover:bg-slate-600 active:bg-slate-500 text-gray-100 px-4 py-3 text-sm transition-all rounded-lg border border-slate-500 hover:border-amber-400 focus:border-amber-400 focus:outline-none text-left w-full"
                 style={{
                   fontFamily: 'Georgia, "Times New Roman", serif',
                 }}
@@ -87,10 +149,10 @@ export const EventChainPopup: React.FC<EventChainPopupProps> = ({
           {/* Dismiss hint */}
           {canDismiss && (
             <div
-              className="px-6 pb-3 text-xs text-slate-500 text-center"
+              className="px-6 pb-3 text-xs text-slate-400 text-center"
               style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
             >
-              Click outside to decide later
+              Tap or click outside, or press Esc, to decide later
             </div>
           )}
         </div>

@@ -283,7 +283,6 @@ export function createQueenAvericiaaNPC(): NPC {
         id: 'greeting',
         text: '"Ah. You again. Pull up a — well. I suppose there are no chairs. I never did get around to furnishing this place."',
         expression: 'default',
-        requiredQuestStage: 3,
         responses: [
           { text: 'Tell me about Nevarre.', nextId: 'queen_lore_nevarre' },
           { text: 'How did you end up here?', nextId: 'queen_lore_wizard' },
