@@ -10,6 +10,7 @@ import { rememberActivityLead } from './activityLeadStorage';
 import { cookingManager } from './CookingManager';
 import { debugLog } from './debugLog';
 import { eventBus, GameEvent } from './EventBus';
+import { handleNigelGreeting } from './npcs/mine/nigel';
 import { handleNigelUpgrade, NIGEL_SHOP_NODE } from './npcs/mine/nigelPickaxes';
 import { MR_BERNARDS_SHOP_NODE } from './npcs/mrBernards';
 import { MR_BERNARDS_SHOP_ID, NIGELS_SHOP_ID } from '../data/shopIds';
@@ -121,7 +122,7 @@ export function handleDialogueAction(npcId: string, nodeId: string): string | vo
   if (nodeId === MR_BERNARDS_SHOP_NODE) {
     eventBus.emit(GameEvent.NPC_SHOP_OPENED, { shopId: MR_BERNARDS_SHOP_ID });
   }
-  const nigelReply = handleNigelUpgrade(nodeId);
+  const nigelReply = handleNigelGreeting(npcId, nodeId) ?? handleNigelUpgrade(nodeId);
   if (nigelReply) return nigelReply;
 
   // Handle seed pickup from seed shed NPCs

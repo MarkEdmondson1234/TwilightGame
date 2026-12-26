@@ -407,13 +407,17 @@ class YuleCelebrationManagerClass {
   }
 
   private syncClaimSubscription(year: number): void {
-    if (this.listeningYear === year) return;
+    const service = getYuleCelebrationService();
+    // Asked on every check: the game is often running before the player is signed in.
+    if (service.getListeningYear() === year || !service.isAvailable()) return;
     this.claimUnsubscribe?.();
+    if (this.listeningYear !== year) this.remoteClaims = [];
     this.listeningYear = year;
-    this.remoteClaims = [];
-    this.claimUnsubscribe = getYuleCelebrationService().subscribe(year, (npcIds) => {
+    this.claimUnsubscribe = service.subscribe(year, (npcIds) => {
       this.remoteClaims = npcIds;
-      eventBus.emit(GameEvent.YULE_CLAIMS_SYNCED, { claimedNpcIds: this.getEffectiveClaimedNpcIds() });
+      eventBus.emit(GameEvent.YULE_CLAIMS_SYNCED, {
+        claimedNpcIds: this.getEffectiveClaimedNpcIds(),
+      });
     });
   }
 

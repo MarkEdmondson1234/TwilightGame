@@ -1,5 +1,5 @@
 /**
- * The magic shop's map id — one place for the pattern.
+ * The magic shop's map id and how rare its door is — one place for each.
  *
  * There is one shop for each forest or cave it is entered from (its exit leads back
  * there), so its id is `shop_<seed>` rather than a fixed name.
@@ -25,4 +25,13 @@ export function magicShopMapId(seed: number): string {
 
 export function isMagicShopMapId(mapId: string): boolean {
   return MAGIC_SHOP_MAP_ID.test(mapId);
+}
+
+/** A find for those who have come a long way: never before this stretch of forest or mine level. */
+export const MAGIC_SHOP_FROM = 8;
+const CHANCE = { first: 0.03, perLevel: 0.01, most: 0.1 };
+
+export function magicShopChance(depth: number): number {
+  if (depth < MAGIC_SHOP_FROM) return 0;
+  return Math.min(CHANCE.first + (depth - MAGIC_SHOP_FROM) * CHANCE.perLevel, CHANCE.most);
 }
