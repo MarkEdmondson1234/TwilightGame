@@ -525,7 +525,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
       'Weather and seasonal changes',
       'The art of relaxation',
       'Simple philosophy about life',
-      'Truffle mushrooms (you collect and sell them to the travelling salesman Mr Bernards)',
+      'Truffle mushrooms (you collect and sell them to the travelling salesman Mr Acorn)',
       'The village shop (you have shameful history there - you raided it when desperate)',
       'Hibernation and the autumn tiredness',
     ],
@@ -535,7 +535,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
       the simple things: good tea, nice weather, tasty berries, and pleasant company.
       Unlike other bears, has no interest in being fearsome. Grandmother taught the family
       tea traditions. Normally collects truffle mushrooms in autumn and sells them to the
-      travelling salesman Mr Bernards. One year, when the truffles were mysteriously rotten,
+      travelling salesman Mr Acorn. One year, when the truffles were mysteriously rotten,
       the bear got desperate and raided the village shop for food. The bear is deeply ashamed
       of this incident and feels terrible about it. If autumn, gets very sleepy and may doze
       off mid-conversation.`,

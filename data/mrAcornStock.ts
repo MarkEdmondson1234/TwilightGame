@@ -1,5 +1,5 @@
 /**
- * What Mr Bernards sells, and what he pays.
+ * What Mr Acorn sells, and what he pays.
  *
  * "Stocks goods that are otherwise hard to come by in the village, and gives you an
  * extra good price for your wares" (design_docs/planned/game_design_story_sanne.md).
@@ -45,14 +45,14 @@ const GOODS: { take: number; from: string[] }[] = [
   { take: 3, from: ['crop_lavender', 'spruce_sprig', 'red_berries', 'maple_leaf', 'quartz'] },
 ];
 
-export const ALL_MR_BERNARDS_GOODS: ShopItem[] = GOODS.flatMap(({ from }) => from).map((itemId) => {
+export const ALL_MR_ACORN_GOODS: ShopItem[] = GOODS.flatMap(({ from }) => from).map((itemId) => {
   const sellPrice = getItem(itemId)?.sellPrice ?? 0;
   return { itemId, sellPrice, buyPrice: sellPrice * PRICE_FACTOR, stock: 'unlimited' };
 });
 
 /** The same for everyone, all through one visit. */
-export function getMrBernardsInventory(visit: number): ShopItem[] {
-  const random = createDecisionRandom('mr_bernards_stock', visit);
+export function getMrAcornInventory(visit: number): ShopItem[] {
+  const random = createDecisionRandom('mr_acorn_stock', visit);
   const packed = GOODS.flatMap(({ take, from }) => {
     const left = [...from];
     return Array.from(
@@ -60,7 +60,7 @@ export function getMrBernardsInventory(visit: number): ShopItem[] {
       () => left.splice(Math.floor(random() * left.length), 1)[0]
     );
   });
-  return packed.map((id) => ALL_MR_BERNARDS_GOODS.find(({ itemId }) => itemId === id)!);
+  return packed.map((id) => ALL_MR_ACORN_GOODS.find(({ itemId }) => itemId === id)!);
 }
 
 /** The least anybody asks for each thing that is for sale. */
@@ -70,7 +70,7 @@ for (const { itemId, buyPrice } of [
   ...MUSHRAS_SHOP_INVENTORY,
   ...SHELLA_SHOP_INVENTORY,
   ...MAGIC_SHOP_INVENTORY,
-  ...ALL_MR_BERNARDS_GOODS,
+  ...ALL_MR_ACORN_GOODS,
 ]) {
   cheapest.set(itemId, Math.min(buyPrice, cheapest.get(itemId) ?? Infinity));
 }
@@ -79,7 +79,7 @@ for (const { itemId, buyPrice } of [
  * What he pays for one. Never as much as a shop asks for the same thing, or you
  * could carry goods from its counter to his for unlimited gold.
  */
-export function getMrBernardsSellPrice(itemId: string, masteryLevel?: number): number | undefined {
+export function getMrAcornSellPrice(itemId: string, masteryLevel?: number): number | undefined {
   const usual = getSellPrice(itemId, masteryLevel);
   if (usual === undefined) return undefined;
   const limit = (cheapest.get(itemId) ?? Infinity) - 1;
