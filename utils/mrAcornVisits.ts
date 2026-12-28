@@ -1,5 +1,5 @@
 /**
- * When Mr Bernards, the travelling salesman, is in the village.
+ * When Mr Acorn, the travelling salesman, is in the village.
  *
  * Two days, then three away. A game day lasts two real hours, so there are twelve
  * in a real one. A cycle that divided into twelve would bring him at the same hours
@@ -17,5 +17,5 @@ export const DAYS_BETWEEN_VISITS = 5;
 export const visitNumber = (totalDays = TimeManager.getCurrentTime().totalDays): number =>
   Math.floor(totalDays / DAYS_BETWEEN_VISITS);
 
-export const isMrBernardsHere = (totalDays = TimeManager.getCurrentTime().totalDays): boolean =>
+export const isMrAcornHere = (totalDays = TimeManager.getCurrentTime().totalDays): boolean =>
   totalDays % DAYS_BETWEEN_VISITS < DAYS_HERE;

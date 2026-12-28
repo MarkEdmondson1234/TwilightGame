@@ -30,7 +30,7 @@ import { stageQuest } from '../maps/lava/levels';
 import { createCowNPC } from '../utils/npcs/farmNPCs';
 import { createGoddessOfEyesNPC, GODDESS_OF_EYES_ID } from '../utils/npcs/goddessOfEyes';
 import { createMumNPC } from '../utils/npcs/homeNPCs';
-import { createMrBernardsNPC } from '../utils/npcs/mrBernards';
+import { createMrAcornNPC } from '../utils/npcs/mrAcorn';
 import { createShellaNPC, createShellaAsleepNPC } from '../utils/npcs/seaSideNPCs';
 import { createBunnyflyNPC } from '../utils/npcs/forest/bunnyfly';
 import { createChillBearNPC, createChillBearAtHomeNPC } from '../utils/npcs/forest/chillBear';
@@ -267,9 +267,9 @@ function buildAllRegisteredNPCs(): ExercisedNPC[] {
       npc: createVillageElderNPC('village_elder', POS),
     },
     {
-      factoryName: 'createMrBernardsNPC',
-      label: 'mr_bernards',
-      npc: createMrBernardsNPC(POS),
+      factoryName: 'createMrAcornNPC',
+      label: 'mr_acorn',
+      npc: createMrAcornNPC(POS),
     },
   ];
 }

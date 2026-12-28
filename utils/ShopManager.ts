@@ -3,9 +3,9 @@
  * Handles buying, selling, and inventory filtering for the shop system
  */
 
-import { MR_BERNARDS_SHOP_ID, NIGELS_SHOP_ID } from '../data/shopIds';
-import { getMrBernardsInventory, getMrBernardsSellPrice } from '../data/mrBernardsStock';
-import { visitNumber } from './mrBernardsVisits';
+import { MR_ACORN_SHOP_ID, NIGELS_SHOP_ID } from '../data/shopIds';
+import { getMrAcornInventory, getMrAcornSellPrice } from '../data/mrAcornStock';
+import { visitNumber } from './mrAcornVisits';
 import { type ItemDefinition, getItem } from '../data/items';
 import {
   type ShopItem,
@@ -108,8 +108,8 @@ export class ShopManager {
     if (shopId === NIGELS_SHOP_ID) {
       return this.filterUnlockedItems(getNigelsShopInventory());
     }
-    if (shopId === MR_BERNARDS_SHOP_ID) {
-      return getMrBernardsInventory(visitNumber());
+    if (shopId === MR_ACORN_SHOP_ID) {
+      return getMrAcornInventory(visitNumber());
     }
     if (shopId === 'seaSide') {
       return this.filterUnlockedItems(getShellaShopInventory(season));
@@ -210,7 +210,7 @@ export class ShopManager {
    * @param itemId Item to sell
    * @param quantity Quantity to sell
    * @param playerInventory Player's inventory
-   * @param shopId Who is buying: Mr Bernards pays more
+   * @param shopId Who is buying: Mr Acorn pays more
    * @returns Validation result
    */
   public validateSellTransaction(
@@ -336,7 +336,7 @@ export class ShopManager {
    * @param quantity Quantity to sell
    * @param playerGold Current gold
    * @param playerInventory Current inventory (for validation only)
-   * @param shopId Who is buying: Mr Bernards pays more
+   * @param shopId Who is buying: Mr Acorn pays more
    * @returns Updated gold and inventory, or null if transaction failed
    */
   public executeSellTransaction(
@@ -404,7 +404,7 @@ export class ShopManager {
    * Get sell price for an item from player inventory (includes mastery bonus)
    * @param itemId Item to sell
    * @param playerInventory Player's inventory
-   * @param shopId Who is buying: Mr Bernards pays more
+   * @param shopId Who is buying: Mr Acorn pays more
    * @returns Sell price with mastery bonus, or undefined if not sellable
    */
   public getItemSellPrice(
@@ -419,7 +419,7 @@ export class ShopManager {
   }
 
   private priceFor(itemId: string, masteryLevel?: number, shopId?: string): number | undefined {
-    const price = shopId === MR_BERNARDS_SHOP_ID ? getMrBernardsSellPrice : getSellPrice;
+    const price = shopId === MR_ACORN_SHOP_ID ? getMrAcornSellPrice : getSellPrice;
     return price(itemId, masteryLevel);
   }
 }

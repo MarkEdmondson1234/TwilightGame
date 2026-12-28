@@ -15,17 +15,17 @@ The changing of the seasons. Each season has a special event:
 
 ## The Travelling Salesman
 
-**Character**: Mr Bernards
+**Character**: Mr Acorn
 
-Mr Bernards visits the village periodically with his travelling shop.
+Mr Acorn visits the village periodically with his travelling shop.
 
 **Benefits**:
 - Stocks goods that are otherwise hard to come by in the village
 - Gives you an extra good price for your wares
 
 **Built** (a stand-in picture until he is drawn):
-- Here two game days in every five (`utils/mrBernardsVisits.ts`)
-- Eight goods a visit, from things no other shop sells (`data/mrBernardsStock.ts`)
+- Here two game days in every five (`utils/mrAcornVisits.ts`)
+- Eight goods a visit, from things no other shop sells (`data/mrAcornStock.ts`)
 - Pays half as much again as the shops, but never as much as a shop asks for the same thing
 - Still to come: the bear and his rotten truffles
 

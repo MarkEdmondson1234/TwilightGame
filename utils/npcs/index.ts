@@ -54,7 +54,7 @@ export {
 } from './farmNPCs';
 
 // Travelling salesman
-export { createMrBernardsNPC } from './mrBernards';
+export { createMrAcornNPC } from './mrAcorn';
 
 // Mine NPCs
 export {

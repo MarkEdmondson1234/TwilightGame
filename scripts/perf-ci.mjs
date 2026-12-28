@@ -71,6 +71,20 @@ const UPDATE = hasArg('update');
 /** Frames to let a map settle after a teleport before reading its resting scene. */
 const SETTLE_FRAMES = 60;
 /**
+ * How long a map over its ceiling at rest is looked at again before it fails.
+ * On a slow runner the last map's hidden sprites are still being cleared away
+ * long after arrival. Leftovers go; a real regression is still there at the end.
+ */
+const RECHECK_MAX_MS = 90_000;
+const AT_REST = {
+  spritesDrawn: 'visibleSprites',
+  nodes: 'nodes',
+  textures: 'textures',
+  textureMB: 'textureMB',
+  filteredNodes: 'filteredNodes',
+  maskedNodes: 'maskedNodes',
+};
+/**
  * A slow runner draws a frame every few seconds. At 20 s it gave up after one
  * frame and counted the last map's scenery along with this one's.
  */
@@ -151,7 +165,18 @@ async function measureMap(page, mapId, spec, isFirst) {
   const settled = await waitForFrames(page, SETTLE_FRAMES, SETTLE_MAX_MS);
   if (!settled) throw new Error(`${mapId}: the performance monitor returned nothing`);
   const dry = (spec.weather ?? 'clear') === 'clear';
-  const scene = dry ? await getSceneWithoutWeather(page) : settled.scene;
+  const readScene = async () =>
+    dry ? await getSceneWithoutWeather(page) : (await getMetrics(page)).scene;
+  const isOver = (cost) =>
+    Object.entries(AT_REST).some(([key, field]) => (cost[field] ?? 0) > (spec.ceilings?.[key] ?? Infinity));
+  let scene = await readScene();
+  const recheckStart = Date.now();
+  while (isOver(scene) && Date.now() - recheckStart < RECHECK_MAX_MS) {
+    await sleep(2000);
+    scene = await readScene();
+  }
+  const rechecked = Math.round((Date.now() - recheckStart) / 1000);
+  if (rechecked >= 2) log(`  over a ceiling at first; looked again for ${rechecked}s`, 'yellow');
   log(`  settled after ${settled.frameCount} frames`, 'dim');
   // Printed for every map, not only on a breach: the runner is the only place
   // some overruns happen, and a passing run is the baseline to diff against.

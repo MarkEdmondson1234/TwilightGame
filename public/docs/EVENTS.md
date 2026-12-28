@@ -4,9 +4,9 @@
 
 Clover Village is a living, breathing world where things happen — not just to you, but to everyone playing. **World events** are shared happenings that all players can see and react to. **Event chains** are branching stories that unfold over time based on your choices.
 
-## Mr Bernards, the Travelling Salesman
+## Mr Acorn, the Travelling Salesman
 
-**Mr Bernards** walks into Clover Village with a heavy pack, stays for **two days**, then goes away for three. Look for him on the grass between the shop and the cottage.
+**Mr Acorn**, a red squirrel with a bell in his hand, walks into Clover Village with a heavy pack, stays for **two days**, then goes away for three. Look for him on the grass between the shop and the cottage.
 
 - He sells things no other shop has, and brings something different each time.
 - He pays **more than any other shop** for almost everything, so save up your best crops and cooking for his visit.

@@ -17,7 +17,7 @@ Autumn > The Harvest Festival
 Midwinter > Solstice Festival
 
 
-Visits from the travelling salesman, Mr Bernards. He stocks goods that are otherwise hard to come by in the village, and gives you an extra good price for your wares.
+Visits from the travelling salesman, Mr Acorn. He stocks goods that are otherwise hard to come by in the village, and gives you an extra good price for your wares.
 
 
 The book club: The Old Woman hosts a book club every season, when some very bookish people drop by. You can befriend them, and have them come live in the village
