@@ -38,7 +38,6 @@ const GOODS: { take: number; from: string[] }[] = [
       'crop_melon',
       'crop_corn',
       'crop_sunflower',
-      'crop_hazelnut',
       'crop_chili',
     ],
   },

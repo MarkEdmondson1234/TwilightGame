@@ -640,6 +640,10 @@ export const MAGIC_SHOP_INVENTORY: ShopItem[] = [
   magicShopItem('thyme', 8), // the dried herb potions use, same as the General Store
   magicShopItem('honey', 20), // otherwise only foraged from bee hives
   magicShopItem('crop_blueberry', 75), // otherwise only foraged from forest bushes
+  magicShopItem('crop_mint', 12),
+  magicShopItem('crop_strawberry', 45), // same as the General Store, but all year
+  magicShopItem('crop_hazelnut', 100),
+  magicShopItem('morning_dew', 12),
 
   // ===== RARE =====
   magicShopItem('golden_apple', 3000), // 3× its 1000g sell price
