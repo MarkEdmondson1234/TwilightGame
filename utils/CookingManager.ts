@@ -23,6 +23,7 @@ import {
   canUnlockRecipe,
   NPC_FOOD_PREFERENCES,
   type CookingDomain,
+  isCookingDomain,
   COOKING_DOMAINS,
   getRecipesByDomain,
 } from '../data/recipes';
@@ -212,6 +213,12 @@ class CookingManagerClass {
       if (this.unlockedRecipes.has(recipe.id)) return false;
       return canUnlockRecipe(recipe.id, masteredIds);
     });
+  }
+
+  /** Mum offers every ready lesson, even while another domain is in progress. */
+  getAvailableLessons(): RecipeDefinition[] {
+    if (!this.isFireplaceTutorialComplete()) return [];
+    return this.getUnlockableRecipes().filter((recipe) => isCookingDomain(recipe.category));
   }
 
   /**

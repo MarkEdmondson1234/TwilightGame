@@ -26,6 +26,7 @@ export function readCookingNextStep(): QuestNextStep | undefined {
   if (!cookingManager.isRecipeBookUnlocked() || cookingManager.isCookingCourseComplete()) return;
   return cookingNextStep({
     teaComplete: cookingManager.isFireplaceTutorialComplete(),
+    lessons: cookingManager.getAvailableLessons().map((r) => `${r.category}: ${r.displayName}`),
     recipes: cookingManager
       .getUnlockedRecipes()
       .filter((r) => isCookingDomain(r.category))

@@ -13,6 +13,7 @@ export interface QuestNextStep {
 }
 export interface CookingGuideState {
   teaComplete: boolean;
+  lessons?: string[];
   recipes: Array<{ name: string; timesCooked: number; mastered: boolean; missing: string[] }>;
 }
 export function cookingNextStep(state: CookingGuideState): QuestNextStep {
@@ -25,6 +26,9 @@ export function cookingNextStep(state: CookingGuideState): QuestNextStep {
         'Mum supplies missing ingredients for one practice cup after you ask her to teach you. The tea goes into your bag.',
       ],
     };
+  const lessons = state.lessons?.length
+    ? [`Ask Mum now for ${state.lessons.join(', ')}. You keep your progress if you switch.`]
+    : [];
   const recipe = state.recipes.find((r) => !r.mastered);
   if (!recipe)
     return {
@@ -37,8 +41,8 @@ export function cookingNextStep(state: CookingGuideState): QuestNextStep {
       },
       where: 'Mum’s kitchen',
       details: [
-        'Ask Mum to teach you to cook. Choose a cooking path, or continue your current one.',
-        'You keep your cooking progress while helping other neighbours.',
+        'Try a first recipe in any subject. Make it three times to unlock the next lesson in that subject.',
+        ...lessons,
       ],
     };
   return {
@@ -50,7 +54,7 @@ export function cookingNextStep(state: CookingGuideState): QuestNextStep {
       ...(recipe.missing.length
         ? [`Still needed for one cook: ${recipe.missing.join(', ')}.`]
         : ['You have the ingredients for one cook.']),
-      'Return to Mum for the next recipe after mastering this one. Other learned recipes are still available in your book.',
+      ...lessons,
     ],
   };
 }
@@ -216,7 +220,7 @@ export function altheaNextStep(s: ChoresGuideState): QuestNextStep {
           kind: 'talk',
           label: 'Ask about learning cookies',
           topic:
-            'Ask Mum to teach you to cook, then ask about baking. Your current path may need finishing first.',
+            'After your first cup of tea, ask Mum about baking. You can learn chocolate cookies straight away.',
         },
     action: s.cookiesUnlocked ? 'Bake cookies for Althea' : 'Ask Mum about learning cookies',
     where: s.cookiesUnlocked ? 'By a fire → Recipe book → Baking' : 'Mum’s kitchen',
@@ -224,7 +228,7 @@ export function altheaNextStep(s: ChoresGuideState): QuestNextStep {
       ...details,
       s.cookiesUnlocked
         ? 'Choose Chocolate Cookies, gather the listed ingredients and cook. Bring one back to Althea.'
-        : 'Cookies are on Mum’s baking path. If you have another cooking path in progress, finish that path before switching to baking. You can keep other quests active meanwhile.',
+        : 'Ask Mum about baking and choose Chocolate cookies. You can leave another lesson unfinished and come back to it later.',
     ],
   };
 }
