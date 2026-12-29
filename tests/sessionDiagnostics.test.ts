@@ -132,6 +132,17 @@ describe('bounded foreground session diagnostics', () => {
     startSessionDiagnostics();
     expect(sdk.info.mock.lastCall?.[1]['game.session_id']).not.toBe(first);
   });
+  it('records one duration and upload count for a GPU warm-up', () => {
+    startSessionDiagnostics();
+    const finish = startDiagnosticOperation('texture_warmup');
+    vi.advanceTimersByTime(75);
+    finish(true, 12);
+    expect(sdk.info.mock.lastCall?.[1]).toMatchObject({
+      'operation.name': 'texture_warmup',
+      'operation.duration_ms': 75,
+      'texture.uploaded': 12,
+    });
+  });
   it('rate limits repeats but preserves the first slow operation and failure', () => {
     startSessionDiagnostics();
     const end = startDiagnosticOperation('local_save');

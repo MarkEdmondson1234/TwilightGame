@@ -15,6 +15,7 @@ type Operation =
   | 'map_transition'
   | 'map_load'
   | 'texture_batch'
+  | 'texture_warmup'
   | 'local_save'
   | 'cloud_upload'
   | 'cloud_download';
@@ -407,7 +408,9 @@ export function setSlowMinuteContext(getter: () => Fields): void {
   slowMinuteContext = getter;
 }
 
-export function startDiagnosticOperation(operation: Operation): (success?: boolean) => void {
+export function startDiagnosticOperation(
+  operation: Operation
+): (success?: boolean, uploadedTextures?: number) => void {
   if (!active) return () => {};
   const start = performance.now();
   const startMap = mapId;
@@ -420,7 +423,7 @@ export function startDiagnosticOperation(operation: Operation): (success?: boole
     inFlight = { name: operation, at: start };
     heartbeat?.beat();
   }
-  return (success = true) => {
+  return (success = true, uploadedTextures) => {
     if (finished || !active) return;
     finished = true;
     if (inFlight?.name === operation && inFlight.at === start) inFlight = null;
@@ -434,6 +437,7 @@ export function startDiagnosticOperation(operation: Operation): (success?: boole
       'operation.name': operation,
       'operation.duration_ms': Math.round(now - start),
       'operation.success': success,
+      ...(uploadedTextures === undefined ? {} : { 'texture.uploaded': uploadedTextures }),
       'operation.slow': slow,
       'operation.background_interrupted':
         !startedVisible || epoch !== visibilityEpoch || document.visibilityState !== 'visible',

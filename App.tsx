@@ -19,6 +19,7 @@ import {
 } from './constants';
 import { type Position, Direction, type NPC } from './types';
 import { usePixiRenderer } from './hooks/usePixiRenderer';
+import { useNeighbourDownloads } from './hooks/useDownloadAhead';
 import HUD from './components/HUD';
 import DebugOverlay from './components/DebugOverlay';
 import CharacterCreator from './components/CharacterCreator';
@@ -583,8 +584,10 @@ const App: React.FC = () => {
   // an overlay: the world is live and rendering underneath it the whole time it's
   // up (that's the point — it loads in the background), so without this a stray
   // click-to-move path or keypress would drive the player around behind the splash.
+  const [loadedMapId, setLoadedMapId] = useState<string | null>(null);
+  const changingMap = USE_PIXI_RENDERER && loadedMapId !== null && loadedMapId !== currentMapId;
   const isUIActive =
-    isAnyOverlayOpen || showSplashScreen || needsLandscape || isMobileCommunicationOpen;
+    isAnyOverlayOpen || showSplashScreen || needsLandscape || isMobileCommunicationOpen || changingMap;
   useEffect(() => {
     const release = () => {
       for (const key of Object.keys(keysPressed)) keysPressed[key] = false;
@@ -2285,6 +2288,7 @@ const App: React.FC = () => {
     updateAnimations,
     canvasKey,
   } = usePixiRenderer({
+    onMapReady: setLoadedMapId,
     // Mobile keeps the title/account screen free of the world GPU allocation.
     // Desktop retains background warming for a fast Play transition.
     enabled: USE_PIXI_RENDERER && (!getCachedPerformanceSettings().isMobile || !showSplashScreen),
@@ -2396,6 +2400,8 @@ const App: React.FC = () => {
     effectiveTileSize,
     thoughtBubbleLayerRef,
   ]);
+
+  useNeighbourDownloads(loadedMapId === currentMapId ? currentMapId : null, seasonKey);
 
   // Game is fully ready when: loading mode active + cutscene animation done + PixiJS textures loaded
   const isGameReady = isLoadingCutscene && !isCutscenePlaying && isPixiInitialized;
@@ -3657,6 +3663,11 @@ const App: React.FC = () => {
               style={{ width: `${loadingProgress * 100}%` }}
             />
           </div>
+        </div>
+      )}
+      {changingMap && !isLoadingCutscene && !isCutscenePlaying && (
+        <div className={`fixed inset-0 bg-black text-white grid place-items-center ${zClass(Z_LOADING)}`}>
+          <span role="status">Loading…</span>
         </div>
       )}
       {/* Normal gameplay cutscenes (not loading screen) */}
