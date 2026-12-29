@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { isStandalone } from '../utils/homeScreen';
 
 const SHOWN_KEY = 'twilight.tip.homeScreen';
 
@@ -30,14 +31,12 @@ export function useHomeScreenTip(isInWorld: boolean, showToast: (message: string
     if (!isInWorld) return;
     try {
       if (window.localStorage.getItem(SHOWN_KEY)) return;
-      const nav = navigator as Navigator & { standalone?: boolean };
+      const nav = navigator;
       const suggest = shouldSuggestHomeScreen({
         userAgent: nav.userAgent,
         platform: nav.platform,
         maxTouchPoints: nav.maxTouchPoints ?? 0,
-        standalone:
-          nav.standalone === true ||
-          window.matchMedia?.('(display-mode: standalone)').matches === true,
+        standalone: isStandalone(),
         viewportHeight: window.innerHeight,
       });
       if (!suggest) return;

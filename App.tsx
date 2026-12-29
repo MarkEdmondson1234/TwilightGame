@@ -87,6 +87,7 @@ import { useSaveReminder } from './hooks/useSaveReminder';
 import SaveReminder from './components/SaveReminder';
 import SaveConflict from './components/SaveConflict';
 import { startPlayTracking } from './utils/playActivity';
+import { shouldAutoResume } from './utils/homeScreen';
 import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
 import { getPortraitSprite } from './utils/portraitSprites';
@@ -149,7 +150,7 @@ import { snowmanManager } from './utils/SnowmanManager';
 import FarmActionAnimation from './components/FarmActionAnimation';
 import SplashEffect from './components/SplashEffect';
 import { ALL_CUTSCENES, getCutsceneById } from './data/cutscenes';
-import { markTitleExit, recordSessionFrame } from './utils/sessionDiagnostics';
+import { markTitleExit, recordSessionFrame, setDiagnosticView } from './utils/sessionDiagnostics';
 import { performanceMonitor } from './utils/PerformanceMonitor';
 import AmbientClouds from './components/AmbientClouds';
 import BrewingInterface from './components/BrewingInterface';
@@ -283,7 +284,10 @@ const App: React.FC = () => {
   // so by the time the player clicks Play a returning session may already be
   // ready to go straight into gameplay.
   const [helpInitialTab, setHelpInitialTab] = useState('getting-started');
-  const [showSplashScreen, setShowSplashScreen] = useState(true);
+  const [autoResume] = useState(() =>
+    shouldAutoResume(getSplashResume(gameState.getSelectedCharacter(), TimeManager.getCurrentTime()))
+  );
+  const [showSplashScreen, setShowSplashScreen] = useState(!autoResume);
 
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [mapErrors, setMapErrors] = useState<MapValidationError[]>([]); // Map validation errors to display
@@ -1219,7 +1223,7 @@ const App: React.FC = () => {
   const handlePlay = useCallback(() => {
     setShowSplashScreen(false);
 
-    markTitleExit(gameState.hasSelectedCharacter() ? 'continue' : 'new');
+    markTitleExit(gameState.hasSelectedCharacter() ? 'continue' : 'new', autoResume);
     startPlayTracking();
 
     // Continue goes straight back in, except the first time in each new season (#205).
@@ -1248,7 +1252,7 @@ const App: React.FC = () => {
     if (lastSeason) {
       gameState.setLastSeasonTriggered(lastSeason);
     }
-  }, []);
+  }, [autoResume]);
 
   // Subscribe to cutscene state changes (registration moved to init effect)
   useEffect(() => {
@@ -1838,14 +1842,8 @@ const App: React.FC = () => {
     const lastSeasonTriggered = gameState.getLastSeasonTriggered();
     cutsceneManager.loadState(completedCutscenes, lastSeasonTriggered);
 
-    // The season cutscene is NOT started here. It used to be, back when it
-    // doubled as the loading screen, but the title screen now covers loading —
-    // so starting it on mount meant it played out behind the splash, unseen,
-    // and marked itself completed. handlePlay starts it instead, once the
-    // player has actually asked to begin. isLoadingCutscene stays true (its
-    // default) until then, so the black overlay covers the world from the very
-    // first paint: without it, NPC/transition prompts near the spawn point can
-    // render and be clickable for a frame or two (issue #17).
+    // handlePlay starts any due scene after this state has been restored.
+    // isLoadingCutscene covers the world and blocks prompts until then.
 
     // Phase 2: Slow async asset loading (runs in parallel with cutscene)
     const initAssets = async () => {
@@ -1888,6 +1886,19 @@ const App: React.FC = () => {
     initAssets();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only by design: initAssets reads currentMapId once to load/regenerate the saved map; the effect must not re-run when the player changes maps
   }, []); // Only run once on mount
+
+  // Use the ordinary Continue path after cutscene registration. Cancel the
+  // first scheduled start when StrictMode replays the mount effects.
+  useEffect(() => {
+    if (!autoResume) return;
+    let cancelled = false;
+    queueMicrotask(() => {
+      if (!cancelled) handlePlay();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [autoResume, handlePlay]);
 
   // Debug logging for DevTools state
   useEffect(() => {
@@ -1948,6 +1959,10 @@ const App: React.FC = () => {
     () => getTouchLayout(viewportSize.height, dpadHidden),
     [viewportSize.height, dpadHidden]
   );
+
+  useEffect(() => {
+    setDiagnosticView({ touchTier: isTouchDevice ? touchLayout.tier : 'none', dpadHidden });
+  }, [isTouchDevice, touchLayout.tier, dpadHidden]);
 
   // One pre-zoom transform for artwork, entities, labels, and pointer inversion,
   // computed at two rates: the loop writes viewFrameRef every frame from the

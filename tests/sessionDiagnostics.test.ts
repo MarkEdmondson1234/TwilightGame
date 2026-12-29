@@ -36,6 +36,7 @@ import {
   setDiagnosticMap,
   setDiagnosticRenderer,
   setSlowMinuteContext,
+  markTitleExit,
   setDiagnosticView,
   reportDiagnosticContextLoss,
   reportDiagnosticWorldReady,
@@ -299,6 +300,42 @@ describe('zoom and graphics failure context', () => {
 });
 
 describe('first-minute world diagnostics', () => {
+  it('keeps touch preference and camera updates together across resizes', () => {
+    startSessionDiagnostics();
+    setDiagnosticView({ touchTier: 'none', dpadHidden: false });
+    expect(sdk.setContext).toHaveBeenLastCalledWith('game_view', {
+      'view.touch_tier': 'none',
+      'touch.dpad_hidden': false,
+    });
+    setDiagnosticView({ touchTier: 'compact', dpadHidden: false });
+    setDiagnosticView({
+      zoom: 1,
+      viewportWidth: 568,
+      viewportHeight: 260,
+      canvasWidth: 568,
+      canvasHeight: 260,
+      resolution: 1,
+    });
+    expect(sdk.setContext).toHaveBeenLastCalledWith(
+      'game_view',
+      expect.objectContaining({ 'view.touch_tier': 'compact' })
+    );
+    setDiagnosticView({ touchTier: 'tiny', dpadHidden: true });
+    markTitleExit('continue', true);
+    vi.advanceTimersByTime(750);
+    reportDiagnosticWorldReady();
+    expect(sdk.info).toHaveBeenCalledWith(
+      'game.world_ready',
+      expect.objectContaining({
+        'view.viewport_height': 260,
+        'view.touch_tier': 'tiny',
+        'touch.dpad_hidden': true,
+        'resume.title_skipped': true,
+        'resume.boot_to_world_ms': 750,
+      })
+    );
+  });
+
   it('captures loaded texture memory immediately and reports before a minute-long crash', () => {
     startSessionDiagnostics();
     setDiagnosticRenderer(undefined, () => 304);
@@ -316,6 +353,7 @@ describe('first-minute world diagnostics', () => {
     expect(ready).toHaveLength(1);
     expect(ready[0][1]).toMatchObject({
       'performance.resident_texture_mb': 304,
+      'resume.title_skipped': false,
       'view.camera_zoom': 0.75,
     });
     framesFor(15000);

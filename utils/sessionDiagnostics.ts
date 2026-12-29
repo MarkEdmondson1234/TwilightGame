@@ -1,4 +1,5 @@
 /** Bounded, metadata-only diagnostics. No gameplay payloads or console forwarding. */
+import type { TouchLayoutTier } from './touchLayout';
 import * as Sentry from '@sentry/react';
 import { performanceMonitor } from './PerformanceMonitor';
 import { getCachedPerformanceSettings } from './performanceTier';
@@ -42,7 +43,7 @@ let timer: ReturnType<typeof setInterval> | undefined;
 let startupTimer: ReturnType<typeof setInterval> | undefined;
 let worldReady = false;
 // How the player left the title screen, and when (performance.now()).
-let titleExit: { kind: 'continue' | 'new'; at: number } | null = null;
+let titleExit: { kind: 'continue' | 'new'; at: number; skipped: boolean } | null = null;
 let residentMemory: (() => number) | undefined;
 const lastOperation = new Map<string, number>();
 let device: Fields = {};
@@ -267,32 +268,48 @@ export function setDiagnosticRenderer(
   });
 }
 
-/** Camera and actual framebuffer dimensions, refreshed when the view changes. */
-export function setDiagnosticView(next: {
+interface CameraView {
   zoom: number;
   viewportWidth: number;
   viewportHeight: number;
   canvasWidth: number;
   canvasHeight: number;
   resolution: number;
-}): void {
+}
+
+interface TouchView {
+  touchTier: TouchLayoutTier | 'none';
+  dpadHidden: boolean;
+}
+
+/** Pixi and the touch controls update independently, including while the camera is still. */
+export function setDiagnosticView(next: CameraView | TouchView): void {
   if (!active) return;
-  view = {
-    'view.camera_zoom': next.zoom,
-    'view.viewport_width': next.viewportWidth,
-    'view.viewport_height': next.viewportHeight,
-    'view.canvas_width': next.canvasWidth,
-    'view.canvas_height': next.canvasHeight,
-    'view.resolution': next.resolution,
-    'view.pixel_ratio': window.devicePixelRatio || 1,
-    'view.visual_scale': window.visualViewport?.scale ?? 1,
-  };
+  if ('touchTier' in next) {
+    view = {
+      ...view,
+      'view.touch_tier': next.touchTier,
+      'touch.dpad_hidden': next.dpadHidden,
+    };
+  } else {
+    view = {
+      ...view,
+      'view.camera_zoom': next.zoom,
+      'view.viewport_width': next.viewportWidth,
+      'view.viewport_height': next.viewportHeight,
+      'view.canvas_width': next.canvasWidth,
+      'view.canvas_height': next.canvasHeight,
+      'view.resolution': next.resolution,
+      'view.pixel_ratio': window.devicePixelRatio || 1,
+      'view.visual_scale': window.visualViewport?.scale ?? 1,
+    };
+  }
   safely(() => Sentry.setContext('game_view', view));
 }
 
-/** The player pressed Continue (a saved game) or Play (a new one). */
-export function markTitleExit(kind: 'continue' | 'new'): void {
-  titleExit = { kind, at: performance.now() };
+/** Entered via Continue (manual or automatic) or Play. */
+export function markTitleExit(kind: 'continue' | 'new', skipped = false): void {
+  titleExit = { kind, skipped, at: performance.now() };
 }
 
 /** Snapshot the loaded world before a short session can disappear without an exception. */
@@ -303,10 +320,14 @@ export function reportDiagnosticWorldReady(): void {
     const details: Fields = { ...view };
     if (residentMemory) details['performance.resident_texture_mb'] = Math.round(residentMemory());
     details['startup.boot_to_world_ms'] = Math.round(performance.now());
+    details['resume.boot_to_world_ms'] = details['startup.boot_to_world_ms'];
+    details['resume.title_skipped'] = titleExit?.skipped ?? false;
     // Absent on desktop when the world was already warm behind the title.
     if (titleExit) {
       details['startup.entry'] = titleExit.kind;
-      details['startup.tap_to_world_ms'] = Math.round(performance.now() - titleExit.at);
+      if (!titleExit.skipped) {
+        details['startup.tap_to_world_ms'] = Math.round(performance.now() - titleExit.at);
+      }
     }
     log('game.world_ready', details);
   });
