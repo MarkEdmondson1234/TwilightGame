@@ -126,7 +126,6 @@ export interface DialogueResponse {
   requiredAllDomainRecipesUnlocked?: string; // Only show if all recipes in this domain are unlocked
   hiddenIfDomainStarted?: RecipeCategory; // Hide if any recipe in this category is unlocked
   hiddenIfDomainMastered?: CookingDomain; // Hide if this domain is fully mastered
-  hiddenIfAnyDomainStarted?: boolean; // Hide if player has started any domain (not mastered yet)
   requiredCookingCourseComplete?: boolean; // Only show once all 3 cooking domains are mastered
   hiddenIfCookingCourseComplete?: boolean; // Hide once all 3 cooking domains are mastered
   requiredSeason?: 'spring' | 'summer' | 'autumn' | 'winter'; // Only show during this in-game season

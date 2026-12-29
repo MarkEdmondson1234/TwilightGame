@@ -4,9 +4,30 @@
  * NPCs that appear in home/family settings.
  */
 
-import { type NPC, type Position } from '../../types';
+import { type DialogueResponse, type NPC, type Position } from '../../types';
 import { npcAssets, dialogueSpriteAssets } from '../../assets';
+import { RECIPES } from '../../data/recipes';
 import { createStaticNPC } from './createNPC';
+
+// Use the same prerequisites as CookingManager. Older saves can have learnt
+// recipes out of order, so always offer practice for anything already known.
+function lesson(recipeId: string, text: string, nextId: string): DialogueResponse[] {
+  const recipe = RECIPES[recipeId];
+  return [
+    {
+      text,
+      nextId,
+      requiredRecipeMastered: recipe.unlockRequirement,
+      hiddenIfRecipeUnlocked: recipeId,
+    },
+    {
+      text: `How do I master ${recipe.displayName}?`,
+      nextId: 'domain_mastery_needed',
+      requiredRecipeUnlocked: recipeId,
+      hiddenIfRecipeMastered: recipeId,
+    },
+  ];
+}
 
 /**
  * Create a Mum NPC with gentle animation
@@ -297,24 +318,24 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
             hiddenIfFireplaceTutorialComplete: true,
           },
 
-          // After fireplace tutorial — choose a domain (only shown if no domain started yet)
+          // Each taster stays available until its own first lesson.
           {
             text: 'Can you teach me some savoury dishes?',
             nextId: 'choose_savoury',
             requiredFireplaceTutorialComplete: true,
-            hiddenIfAnyDomainStarted: true,
+            hiddenIfDomainStarted: 'savoury',
           },
           {
             text: 'I want to learn about desserts.',
             nextId: 'choose_dessert',
             requiredFireplaceTutorialComplete: true,
-            hiddenIfAnyDomainStarted: true,
+            hiddenIfDomainStarted: 'dessert',
           },
           {
             text: 'Tell me about baking.',
             nextId: 'choose_baking',
             requiredFireplaceTutorialComplete: true,
-            hiddenIfAnyDomainStarted: true,
+            hiddenIfDomainStarted: 'baking',
           },
 
           // Continue with current domain (shown if domain started but not mastered)
@@ -337,44 +358,6 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
             hiddenIfDomainMastered: 'baking',
           },
 
-          // Start new domain (shown if a different domain is mastered, allowing player to start another)
-          {
-            text: 'Teach me about savoury dishes.',
-            nextId: 'choose_savoury',
-            hiddenIfDomainStarted: 'savoury',
-            requiredDomainMastered: 'dessert',
-          },
-          {
-            text: 'Teach me about savoury dishes.',
-            nextId: 'choose_savoury',
-            hiddenIfDomainStarted: 'savoury',
-            requiredDomainMastered: 'baking',
-          },
-          {
-            text: 'Teach me about desserts.',
-            nextId: 'choose_dessert',
-            hiddenIfDomainStarted: 'dessert',
-            requiredDomainMastered: 'savoury',
-          },
-          {
-            text: 'Teach me about desserts.',
-            nextId: 'choose_dessert',
-            hiddenIfDomainStarted: 'dessert',
-            requiredDomainMastered: 'baking',
-          },
-          {
-            text: 'Teach me about baking.',
-            nextId: 'choose_baking',
-            hiddenIfDomainStarted: 'baking',
-            requiredDomainMastered: 'savoury',
-          },
-          {
-            text: 'Teach me about baking.',
-            nextId: 'choose_baking',
-            hiddenIfDomainStarted: 'baking',
-            requiredDomainMastered: 'dessert',
-          },
-
           { text: 'Maybe later.' },
         ],
       },
@@ -386,7 +369,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
       },
       {
         id: 'choose_savoury',
-        text: 'Savoury cooking is a wonderful path! Hearty meals that fill the belly and warm the soul. But listen carefully, dear - once you commit to learning savoury cooking, I need you to master all three recipes before we move on to other areas. Cooking requires focus and dedication. Are you sure you want to start with savoury dishes?',
+        text: 'Shall we try spaghetti with meat sauce? You can pop back for a sweet treat or a baking lesson whenever you fancy.',
         expression: 'default',
         responses: [
           { text: 'Yes, teach me savoury cooking!', nextId: 'learn_savoury' },
@@ -395,7 +378,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
       },
       {
         id: 'choose_dessert',
-        text: "Desserts are my favourite! Sweet treats that bring joy to everyone. But remember, love - once you choose desserts, you must master all three recipes before moving to other areas. It's important to finish what you start. Are you ready to commit to learning desserts?",
+        text: 'Let’s start with crêpes and strawberry jam! You can try baking or a savoury dish any time you like.',
         expression: 'happy',
         responses: [
           { text: 'Yes, I want to learn desserts!', nextId: 'learn_desserts' },
@@ -404,7 +387,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
       },
       {
         id: 'choose_baking',
-        text: 'Baking is an art! Fresh bread, lovely biscuits, decadent cakes. But I must warn you - once you begin baking, you need to master all three recipes before we explore other cooking paths. Baking demands patience and practice. Are you certain you want to start with baking?',
+        text: 'Let’s bake chocolate cookies! Once you’ve made them three times, I’ll show you how to bake bread. Fancy a go?',
         expression: 'smile',
         responses: [
           { text: 'Absolutely! Teach me baking.', nextId: 'learn_baking' },
@@ -415,34 +398,10 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
         id: 'learn_savoury',
         text: 'Savoury dishes are hearty and satisfying. What would you like to learn?',
         responses: [
-          {
-            text: 'Spaghetti with meat sauce.',
-            nextId: 'learn_spaghetti',
-            hiddenIfRecipeUnlocked: 'spaghetti_meat_sauce',
-          },
-          {
-            text: 'Pizza with potatoes.',
-            nextId: 'learn_potato_pizza',
-            hiddenIfRecipeUnlocked: 'potato_pizza',
-          },
-          {
-            text: 'Roast dinner.',
-            nextId: 'learn_roast_dinner',
-            requiredRecipeMastered: 'spaghetti_meat_sauce',
-            hiddenIfRecipeUnlocked: 'roast_dinner',
-          },
-          {
-            text: 'Roast dinner.',
-            nextId: 'not_ready_roast_dinner',
-            hiddenIfRecipeMastered: 'spaghetti_meat_sauce',
-          },
-          {
-            text: "I've already learned all your recipes...",
-            nextId: 'domain_mastery_needed',
-            requiredAllDomainRecipesUnlocked: 'savoury',
-            hiddenIfDomainMastered: 'savoury',
-          },
-          { text: 'Not right now.' },
+          ...lesson('spaghetti_meat_sauce', 'Spaghetti with meat sauce.', 'learn_spaghetti'),
+          ...lesson('potato_pizza', 'Pizza with potatoes.', 'learn_potato_pizza'),
+          ...lesson('roast_dinner', 'Roast dinner.', 'learn_roast_dinner'),
+          { text: 'What else can I try?', nextId: 'teach_cooking' },
         ],
       },
       {
@@ -464,60 +423,20 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
         id: 'learn_desserts',
         text: 'Desserts are my speciality! Let me show you something sweet.',
         responses: [
-          { text: 'Teach me crêpes!', nextId: 'learn_crepes', hiddenIfRecipeUnlocked: 'crepes' },
-          {
-            text: 'What about marzipan chocolates?',
-            nextId: 'learn_marzipan',
-            hiddenIfRecipeUnlocked: 'marzipan_chocolates',
-          },
-          {
-            text: 'Ice cream sounds lovely!',
-            nextId: 'learn_ice_cream',
-            requiredRecipeMastered: 'crepes',
-            hiddenIfRecipeUnlocked: 'vanilla_ice_cream',
-          },
-          {
-            text: 'Ice cream sounds lovely!',
-            nextId: 'not_ready_ice_cream',
-            hiddenIfRecipeMastered: 'crepes',
-          },
-          {
-            text: "I've already learned all your recipes...",
-            nextId: 'domain_mastery_needed',
-            requiredAllDomainRecipesUnlocked: 'dessert',
-            hiddenIfDomainMastered: 'dessert',
-          },
-          { text: 'Never mind.' },
+          ...lesson('crepes', 'Teach me crêpes!', 'learn_crepes'),
+          ...lesson('marzipan_chocolates', 'What about marzipan chocolates?', 'learn_marzipan'),
+          ...lesson('vanilla_ice_cream', 'Ice cream sounds lovely!', 'learn_ice_cream'),
+          { text: 'What else can I try?', nextId: 'teach_cooking' },
         ],
       },
       {
         id: 'learn_baking',
         text: 'Baking is wonderful! The smell of fresh bread fills the whole house. What would you like to learn?',
         responses: [
-          { text: 'How to make bread.', nextId: 'learn_bread', hiddenIfRecipeUnlocked: 'bread' },
-          {
-            text: 'Chocolate cookies, please!',
-            nextId: 'learn_biscuits',
-            hiddenIfRecipeUnlocked: 'cookies',
-          },
-          {
-            text: 'Chocolate cake!',
-            nextId: 'learn_chocolate_cake',
-            requiredRecipeMastered: 'cookies',
-            hiddenIfRecipeUnlocked: 'chocolate_cake',
-          },
-          {
-            text: 'Chocolate cake!',
-            nextId: 'not_ready_chocolate_cake',
-            hiddenIfRecipeMastered: 'cookies',
-          },
-          {
-            text: "I've already learned all your recipes...",
-            nextId: 'domain_mastery_needed',
-            requiredAllDomainRecipesUnlocked: 'baking',
-            hiddenIfDomainMastered: 'baking',
-          },
-          { text: 'Not right now.' },
+          ...lesson('cookies', 'Chocolate cookies, please!', 'learn_biscuits'),
+          ...lesson('bread', 'How to make bread.', 'learn_bread'),
+          ...lesson('chocolate_cake', 'Chocolate cake!', 'learn_chocolate_cake'),
+          { text: 'What else can I try?', nextId: 'teach_cooking' },
         ],
       },
       {
@@ -552,29 +471,9 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
         responses: [],
       },
 
-      // Not ready dialogues for recipes with prerequisites
-      {
-        id: 'not_ready_chocolate_cake',
-        text: "Chocolate cake is quite advanced, dear. Master the chocolate cookies recipe first - once you've got the hang of basic baking, then we can tackle the cake. Practice makes perfect!",
-        expression: 'default',
-        responses: [],
-      },
-      {
-        id: 'not_ready_ice_cream',
-        text: "Ice cream is tricky, love. Show me you've mastered crêpes first, then I'll teach you the secrets of making perfect ice cream.",
-        expression: 'default',
-        responses: [],
-      },
-      {
-        id: 'not_ready_roast_dinner',
-        text: "A roast dinner is quite a challenge! Master the spaghetti recipe first, dear, then we'll work our way up to a proper Sunday roast.",
-        expression: 'default',
-        responses: [],
-      },
-
       {
         id: 'domain_mastery_needed',
-        text: "You've learned all the recipes I have for you at the moment, love! But knowing a recipe and truly mastering it are two different things. Cook each dish until it feels like second nature — at least a few times each. Once you've really got the hang of all of them, come and find me and we'll move on to something new.",
+        text: 'Make the dish successfully three times, love. Your recipe book keeps count. You can try a different lesson in between without losing any practice.',
         expression: 'default',
         responses: [],
       },

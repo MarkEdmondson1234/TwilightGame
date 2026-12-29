@@ -6,6 +6,7 @@ vi.mock('../utils/CookingManager', () => ({
     isRecipeBookUnlocked: () => state.cooking,
     isCookingCourseComplete: () => false,
     isFireplaceTutorialComplete: () => true,
+    getAvailableLessons: () => [],
     getUnlockedRecipes: () => [],
     isRecipeUnlocked: () => false,
   },

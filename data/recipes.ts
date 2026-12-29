@@ -183,6 +183,7 @@ export const RECIPES: Record<string, RecipeDefinition> = {
 
   potato_pizza: {
     id: 'potato_pizza',
+    unlockRequirement: 'spaghetti_meat_sauce',
     name: 'potato_pizza',
     displayName: 'Potato Pizza',
     category: 'savoury',
@@ -222,7 +223,7 @@ export const RECIPES: Record<string, RecipeDefinition> = {
     resultItemId: 'food_roast_dinner',
     resultQuantity: 2,
     friendshipValue: 50,
-    unlockRequirement: 'spaghetti_meat_sauce',
+    unlockRequirement: 'potato_pizza',
   },
 
   // ===== DESSERT RECIPES =====
@@ -258,6 +259,7 @@ export const RECIPES: Record<string, RecipeDefinition> = {
 
   marzipan_chocolates: {
     id: 'marzipan_chocolates',
+    unlockRequirement: 'crepes',
     name: 'marzipan_chocolates',
     displayName: 'Marzipan Chocolates',
     category: 'dessert',
@@ -302,13 +304,14 @@ export const RECIPES: Record<string, RecipeDefinition> = {
     resultItemId: 'food_ice_cream',
     resultQuantity: 2,
     friendshipValue: 40,
-    unlockRequirement: 'crepes',
+    unlockRequirement: 'marzipan_chocolates',
   },
 
   // ===== BAKING RECIPES =====
 
   bread: {
     id: 'bread',
+    unlockRequirement: 'cookies',
     name: 'bread',
     displayName: 'Bread',
     category: 'baking',
@@ -390,7 +393,7 @@ export const RECIPES: Record<string, RecipeDefinition> = {
     resultItemId: 'food_chocolate_cake',
     resultQuantity: 1,
     friendshipValue: 50,
-    unlockRequirement: 'cookies',
+    unlockRequirement: 'bread',
     image: cookingAssets.chocolate_cake,
     instructions: [
       'Make sure all the ingredients are room temperature before beginning.',
@@ -683,8 +686,8 @@ export function isCookingDomain(category: RecipeCategory): category is CookingDo
 }
 
 /**
- * Get all recipes in a specific cooking domain
+ * Only lessons count towards graduation. Post-course rewards unlock afterwards.
  */
 export function getRecipesByDomain(domain: CookingDomain): RecipeDefinition[] {
-  return Object.values(RECIPES).filter((recipe) => recipe.category === domain);
+  return Object.values(RECIPES).filter((recipe) => recipe.category === domain && !recipe.courseRequired);
 }

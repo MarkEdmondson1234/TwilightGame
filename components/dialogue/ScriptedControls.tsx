@@ -64,14 +64,6 @@ function filterResponses(responses: DialogueResponse[] | undefined): DialogueRes
       if (TimeManager.getCurrentTime().season.toLowerCase() !== response.requiredSeason)
         return false;
     }
-    if (response.hiddenIfAnyDomainStarted) {
-      const masteredCount = cookingManager.getMasteredDomainCount();
-      const unlockedRecipes = cookingManager.getUnlockedRecipes();
-      const hasStarted = unlockedRecipes.some(
-        (r) => r.category === 'savoury' || r.category === 'dessert' || r.category === 'baking'
-      );
-      if (hasStarted && masteredCount < 3) return false;
-    }
     if (response.hiddenIfHasEasel) {
       if (decorationManager.getHasEasel()) return false;
     }
