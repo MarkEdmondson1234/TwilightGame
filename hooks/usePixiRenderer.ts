@@ -52,7 +52,7 @@ import { HighlightLayer } from '../utils/pixi/HighlightLayer';
 import { ThoughtBubbleLayer } from '../utils/pixi/ThoughtBubbleLayer';
 import { WeatherManager } from '../utils/WeatherManager';
 import { shouldShowWeather } from '../data/weatherConfig';
-import { useDownloadAhead, useNeighbourDownloads } from './useDownloadAhead';
+import { useDownloadAhead } from './useDownloadAhead';
 import { getCoreTextureUrls, getResidentTextureUrls, toSeasonKey } from '../utils/mapTextureSet';
 import { mapManager } from '../maps/MapManager';
 import { gameState } from '../GameState';
@@ -156,6 +156,9 @@ export interface UsePixiRendererProps {
     npcUpdateTrigger: number;
   };
 
+  /** The current map's resident textures are ready to display. */
+  onMapReady: (mapId: string) => void;
+
   /** Optional callback for texture loading progress (used by loading screen) */
   onTextureProgress?: (loaded: number, total: number) => void;
 
@@ -238,6 +241,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
     player,
     timing,
     triggers,
+    onMapReady,
     onTextureProgress,
     onWindowSizeChanged,
   } = props;
@@ -747,8 +751,6 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
 
   // Not started yet (a phone on the title page): fetch the first map's files.
   useDownloadAhead(!enabled && isMapInitialized, currentMapId, seasonKey);
-  const [loadedMapId, setLoadedMapId] = useState<string | null>(null);
-  useNeighbourDownloads(loadedMapId === currentMapId ? currentMapId : null, seasonKey);
 
   // =========================================================================
   // EFFECT: PixiJS Initialization
@@ -826,10 +828,16 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
         const characterId = character?.characterId ?? 'character1';
         textureManager.pin(getCoreTextureUrls(characterId, character?.outfit));
         debugLog('usePixiRenderer', 'Preloading core + map textures...');
-        await textureManager.loadUrls(
-          getResidentTextureUrls(currentMapId, toSeasonKey(seasonKey), characterId, character?.outfit),
-          onTextureProgress
+        const keep = getResidentTextureUrls(
+          currentMapId,
+          toSeasonKey(seasonKey),
+          characterId,
+          character?.outfit
         );
+        await textureManager.loadUrls(keep, onTextureProgress);
+        if (pixiAppRef.current !== app) return;
+        await textureManager.warmTextures(keep, app.renderer, () => pixiAppRef.current !== app);
+        if (pixiAppRef.current !== app) return;
 
         // Create background image layer
         const backgroundImageLayer = new BackgroundImageLayer();
@@ -1034,6 +1042,7 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
 
         const endTime = performance.now();
         debugLog('usePixiRenderer', `Initialized in ${(endTime - startTime).toFixed(0)}ms`);
+        onMapReady(currentMapId);
         setIsPixiInitialized(true);
       } catch (error) {
         console.error('[usePixiRenderer] Failed to initialize:', error);
@@ -1445,16 +1454,20 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
     void (async () => {
       await textureManager.loadUrls(keep);
       if (cancelled) return;
-      setLoadedMapId(currentMapId);
+      // Release unused sources before allocating the destination's GPU textures.
+      const app = pixiAppRef.current;
+      textureManager.evictExcept(keep, app?.stage);
+      await textureManager.warmTextures(keep, app?.renderer, () => cancelled);
+      if (cancelled) return;
+      onMapReady(currentMapId);
       // Re-render so anything that was missing while the map drew now appears.
       setTextureVersion((v) => v + 1);
-      textureManager.evictExcept(keep, pixiAppRef.current?.stage);
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [enabled, isPixiInitialized, currentMapId, seasonKey]);
+  }, [enabled, isPixiInitialized, currentMapId, seasonKey, onMapReady]);
 
   // =========================================================================
   // EFFECT: Re-render when an on-demand texture arrives

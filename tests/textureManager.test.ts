@@ -27,9 +27,10 @@ const failing = new Set<string>();
 /** URLs that hang until released, like a request lost to a network change. */
 const hanging = new Map<string, Promise<void>>();
 
+let nextUid = 1;
 function fakeTexture(width = 512, height = 512) {
   return {
-    source: { width, height, scaleMode: 'nearest', autoGenerateMipmaps: false },
+    source: { uid: nextUid++, width, height, scaleMode: 'nearest', autoGenerateMipmaps: false },
     destroy: vi.fn(),
   };
 }
@@ -82,6 +83,70 @@ beforeEach(() => {
       maxConcurrentTextureLoads: MAX_CONCURRENT,
     }),
   }));
+});
+
+describe('GPU warm-up', () => {
+  function webGL() {
+    const resident: Record<number, object> = {};
+    const initSource = vi.fn((source: { uid: number }) => {
+      resident[source.uid] = {};
+    });
+    return {
+      gl: { isContextLost: () => false, texImage2D: vi.fn() },
+      texture: { _glTextures: resident, initSource },
+    };
+  }
+
+  it('only uploads cached keep sources missing from this renderer, including after unload', async () => {
+    const manager = await freshManager();
+    const renderer = webGL();
+    await manager.loadUrls(['old', 'new', 'other']);
+    const old = manager.getTexture('old')!.source;
+    const fresh = manager.getTexture('new')!.source;
+    renderer.texture._glTextures[old.uid] = {}; // Already drawn by Pixi
+    await manager.warmTextures(['old', 'new', 'missing'], renderer);
+    await manager.warmTextures(['new', 'old'], renderer);
+    expect(renderer.texture.initSource.mock.calls).toEqual([[fresh]]);
+    expect(loadCalls).toEqual(['old', 'new', 'other']);
+
+    delete renderer.texture._glTextures[fresh.uid];
+    await manager.warmTextures(['new'], renderer);
+    expect(renderer.texture.initSource).toHaveBeenCalledTimes(2);
+  });
+
+  it('allows headless, lost and failing contexts to continue loading', async () => {
+    const manager = await freshManager();
+    await manager.loadUrls(['a']);
+    const renderer = webGL();
+    await manager.warmTextures(['a'], undefined);
+    await manager.warmTextures(['a'], {});
+    await manager.warmTextures(['a'], { texture: renderer.texture });
+    await manager.warmTextures(['a'], { gl: renderer.gl });
+    renderer.gl.isContextLost = () => true;
+    await manager.warmTextures(['a'], renderer);
+    expect(renderer.texture.initSource).not.toHaveBeenCalled();
+    renderer.gl.isContextLost = () => false;
+    renderer.texture.initSource.mockImplementation(() => {
+      throw new Error('Context lost during upload');
+    });
+    await manager.warmTextures(['a'], renderer);
+    expect(renderer.texture.initSource).toHaveBeenCalledOnce();
+  });
+
+  it('yields between batches and abandons a superseded map', async () => {
+    const manager = await freshManager();
+    const renderer = webGL();
+    const urls = Array.from({ length: 20 }, (_, i) => String(i));
+    await manager.loadUrls(urls);
+    let cancelled = false;
+    const pending = manager.warmTextures(urls, renderer, () => cancelled);
+    const firstBatch = renderer.texture.initSource.mock.calls.length;
+    expect(firstBatch).toBeGreaterThan(0);
+    expect(firstBatch).toBeLessThan(urls.length);
+    cancelled = true;
+    await pending;
+    expect(renderer.texture.initSource).toHaveBeenCalledTimes(firstBatch);
+  });
 });
 
 describe('TextureManager concurrency', () => {

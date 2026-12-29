@@ -284,6 +284,64 @@ class TextureManager {
   }
 
   /**
+   * Upload only decoded sources for this map. Pixi 8.14's getGlSource creates
+   * on a miss, so peek at its per-context table to skip sources already drawn
+   * and count actual uploads. If that internal layout changes, fall back to
+   * normal first-draw uploads. Never retain a second cache across unloads.
+   */
+  async warmTextures(
+    urls: readonly string[],
+    renderer?: { gl?: Pick<WebGLRenderingContext, 'isContextLost' | 'texImage2D'>; texture?: unknown },
+    cancelled: () => boolean = () => false
+  ): Promise<void> {
+    const gl = renderer?.gl;
+    const system = renderer?.texture as
+      | { _glTextures?: Record<number, unknown>; initSource?: (source: Texture['source']) => void }
+      | undefined;
+    if (
+      typeof gl?.texImage2D !== 'function' ||
+      typeof gl.isContextLost !== 'function' ||
+      typeof system?.initSource !== 'function' ||
+      !system._glTextures ||
+      typeof requestAnimationFrame !== 'function'
+    ) {
+      return;
+    }
+
+    let finish: ReturnType<typeof startDiagnosticOperation> | undefined;
+    let uploaded = 0;
+    let batch = 0;
+    let started = performance.now();
+    try {
+      for (const url of urls) {
+        const source = this.cached(url)?.source;
+        if (!source || system._glTextures[source.uid]) continue;
+
+        // Bound both cheap batches and expensive uploads on slower devices.
+        if (batch >= 8 || (batch > 0 && performance.now() - started >= 6)) {
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+          batch = 0;
+          started = performance.now();
+        }
+        if (cancelled() || gl.isContextLost()) {
+          finish?.(false, uploaded);
+          return;
+        }
+        // Pixi may have drawn or released the source during the yield.
+        if (source.destroyed || system._glTextures[source.uid]) continue;
+        finish ??= startDiagnosticOperation('texture_warmup');
+        system.initSource(source);
+        uploaded++;
+        batch++;
+      }
+      finish?.(true, uploaded);
+    } catch {
+      // A lost context or partial renderer must never strand the loading screen.
+      finish?.(false, uploaded);
+    }
+  }
+
+  /**
    * Ask for a texture without waiting for it.
    *
    * This is the safety net for per-map prefetching: layers resolve textures
