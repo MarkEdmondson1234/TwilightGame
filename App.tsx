@@ -2931,6 +2931,7 @@ const App: React.FC = () => {
         <>
           <HUD
             compact={isTouchDevice}
+            touchTier={touchLayout.tier}
             mapName={currentMap?.name ?? 'Loading...'}
             selectedItemId={selectedItemSlot !== null ? inventoryItems[selectedItemSlot]?.id : null}
             selectedItemQuantity={
@@ -2969,6 +2970,7 @@ const App: React.FC = () => {
         <GameUIControls
           onOpenBooks={uiControlActions.openBooks}
           onOpenEmotes={toggleEmoteWheel}
+          onOpenChat={isInWorld && isChatActive ? startComposingChat : undefined}
           showHelpBrowser={ui.helpBrowser}
           onToggleHelpBrowser={uiControlActions.toggleHelpBrowser}
           onOpenAccount={uiControlActions.openAccount}
@@ -2976,6 +2978,7 @@ const App: React.FC = () => {
           onToggleCollisionBoxes={uiControlActions.toggleCollisionBoxes}
           onToggleInventory={uiControlActions.toggleInventory}
           isTouchDevice={isTouchDevice}
+          touchTier={touchLayout.tier}
         />
       )}
 
@@ -2987,6 +2990,8 @@ const App: React.FC = () => {
           count={remotePlayerCount}
           names={remotePlayerNames}
           compact={isTouchDevice || isCompactMode}
+          isTouchDevice={isTouchDevice}
+          touchTier={touchLayout.tier}
         />
       )}
       {isInWorld && isChatActive && !isAnyOverlayOpen && (
@@ -2996,6 +3001,7 @@ const App: React.FC = () => {
           onStartComposing={startComposingChat}
           onStopComposing={stopComposingChat}
           compact={isCompactMode}
+          touchTier={touchLayout.tier}
         />
       )}
       {isInWorld && showEmoteWheel && (

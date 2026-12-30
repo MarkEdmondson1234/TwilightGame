@@ -228,6 +228,9 @@ export const Z_CHAT_PANEL = 1055;
 /** Emote picker — above the touch controls it is opened from */
 export const Z_EMOTE_WHEEL = 1060;
 
+/** Aggregated top-HUD menu sheet and expanded clock popover on compact/tiny touch screens */
+export const Z_HUD_MENU_SHEET = 1062;
+
 /**
  * Spectator panel for another player's fight — with the HUD, not with the
  * combat mini-game. A spectator is still walking around, so this must sit at

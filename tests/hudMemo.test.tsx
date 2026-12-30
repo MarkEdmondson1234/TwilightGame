@@ -14,6 +14,10 @@ import React, { useState } from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { act, render, renderHook } from '@testing-library/react';
 import HUD from '../components/HUD';
+import GameUIControls from '../components/GameUIControls';
+import TouchControls from '../components/TouchControls';
+import PresenceIndicator from '../components/PresenceIndicator';
+import ChatPanel from '../components/ChatPanel';
 import { areAnalogClockPropsEqual } from '../components/AnalogClock';
 import SundialClock, { areSundialClockPropsEqual } from '../components/SundialClock';
 import { useGameState } from '../hooks/useGameState';
@@ -82,6 +86,21 @@ describe('HUD memoisation (§5 M10)', () => {
 
     act(() => gameState.addGold(1));
     expect(clockRenders.mock.calls.length).toBe(mounted + 1);
+  });
+
+  it('keeps always-mounted HUD, GameUIControls, TouchControls, PresenceIndicator and ChatPanel wrapped in React.memo', () => {
+    const memoSym = Symbol.for('react.memo');
+    for (const [name, comp] of [
+      ['HUD', HUD],
+      ['GameUIControls', GameUIControls],
+      ['TouchControls', TouchControls],
+      ['PresenceIndicator', PresenceIndicator],
+      ['ChatPanel', ChatPanel],
+    ] as const) {
+      expect((comp as unknown as { $$typeof?: symbol }).$$typeof, `${name} must stay React.memo`).toBe(
+        memoSym
+      );
+    }
   });
 });
 

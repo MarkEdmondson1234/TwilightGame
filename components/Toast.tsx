@@ -104,7 +104,7 @@ const Toast: React.FC<ToastProps> = ({
           ? {
               bottom: `calc(${TOUCH_BOTTOM_GAP_PX + QUICK_BAR_HEIGHT_PX + GAP_ABOVE_BAR_PX}px + env(safe-area-inset-bottom, 0px))`,
               left: `calc(${quickBarLeft(touchLayout)}px + env(safe-area-inset-left, 0px))`,
-              right: `calc(${rightClusterFootprint().width}px + env(safe-area-inset-right, 0px))`,
+              right: `calc(${rightClusterFootprint(touchLayout).width}px + env(safe-area-inset-right, 0px))`,
             }
           : { bottom: DESKTOP_BAR_TOP_PX + GAP_ABOVE_BAR_PX, left: 16, right: 16 }
       }

@@ -9,13 +9,19 @@ import { TILE_SIZE } from '../constants';
 import {
   DPAD_TOGGLE_SIZE_PX,
   QUICK_BAR_RIGHT_PX,
+  SATCHEL_RIGHT_PX,
+  SATCHEL_SIZE_PX,
   TOUCH_ABSOLUTE_MIN_ZOOM,
+  TOUCH_BOTTOM_GAP_PX,
   TOUCH_MIN_VISIBLE_WORLD_HEIGHT_PX,
   dpadFootprint,
+  getRenderedTouchHudRects,
   getTouchLayout,
   getTouchLayoutTier,
   getWorldMinZoom,
+  presenceIndicatorTopPx,
   quickBarLeft,
+  rightClusterFootprint,
 } from '../utils/touchLayout';
 import { QUICK_SLOT_COUNT } from '../components/QuickSlotBar';
 import { isDpadHidden, setDpadHidden } from '../utils/dpadPreference';
@@ -23,6 +29,7 @@ import { shouldSuggestHomeScreen } from '../hooks/useHomeScreenTip';
 
 const SANNE = { width: 568, height: 260 };
 const PHONE = { width: 844, height: 390 };
+const IPAD = { width: 1024, height: 768 };
 
 describe('camera zoom floor on touch screens', () => {
   it('stays at 50% on desktop and ordinary phones', () => {
@@ -82,6 +89,69 @@ describe('touch control layout tiers', () => {
         `slot width with the D-pad ${dpadHidden ? 'hidden' : 'shown'}`
       ).toBeGreaterThanOrEqual(32);
     }
+  });
+
+  it('slims the right-hand column to the satchel on compact and tiny touch screens', () => {
+    const satchelOnly = {
+      width: SATCHEL_RIGHT_PX + SATCHEL_SIZE_PX,
+      height: TOUCH_BOTTOM_GAP_PX + SATCHEL_SIZE_PX,
+    };
+    expect(satchelOnly).toEqual({ width: 68, height: 68 });
+    expect(rightClusterFootprint(getTouchLayout(SANNE.height))).toEqual(satchelOnly);
+    expect(rightClusterFootprint(getTouchLayout(PHONE.height))).toEqual(satchelOnly);
+    // Regular screens (iPad) keep the floating Chat button but drop the dead 144px emote reservation.
+    const regular = rightClusterFootprint(getTouchLayout(IPAD.height));
+    expect(regular.height).toBe(140);
+    expect(rightClusterFootprint(getTouchLayout(IPAD.height), { emoteButton: true }).height).toBe(
+      144
+    );
+  });
+
+  it('anchors the presence pill below the status chip, never mid-screen at 260px tall', () => {
+    expect(presenceIndicatorTopPx(false, 'regular')).toBe(14);
+    for (const viewport of [SANNE, PHONE, IPAD]) {
+      const top = presenceIndicatorTopPx(true, getTouchLayoutTier(viewport.height));
+      expect(top).toBeLessThan(60);
+      expect(top + 24).toBeLessThan(viewport.height / 3);
+    }
+  });
+
+  it('keeps every top HUD and bottom touch control non-overlapping at 568x260, 844x390 and 1024x768', () => {
+    const overlaps = (
+      a: { left: number; right: number; top: number; bottom: number },
+      b: { left: number; right: number; top: number; bottom: number }
+    ) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+
+    const violations: string[] = [];
+    for (const [label, viewport] of [
+      ['568x260', SANNE],
+      ['844x390', PHONE],
+      ['1024x768', IPAD],
+    ] as const) {
+      for (const dpadHidden of [false, true]) {
+        const rects = Object.entries(
+          getRenderedTouchHudRects(viewport, getTouchLayout(viewport.height, dpadHidden), {
+            hasPresence: true,
+            hasChat: true,
+          })
+        );
+        for (const [name, r] of rects) {
+          if (r.left < 0 || r.top < 0 || r.right > viewport.width || r.bottom > viewport.height) {
+            violations.push(`${label} (dpadHidden=${dpadHidden}): ${name} escapes viewport`);
+          }
+        }
+        for (let i = 0; i < rects.length; i++) {
+          for (let j = i + 1; j < rects.length; j++) {
+            const [nameA, rectA] = rects[i];
+            const [nameB, rectB] = rects[j];
+            if (overlaps(rectA, rectB)) {
+              violations.push(`${label} (dpadHidden=${dpadHidden}): ${nameA} overlaps ${nameB}`);
+            }
+          }
+        }
+      }
+    }
+    expect(violations, 'HUD or touch controls overlapped on a target screen').toEqual([]);
   });
 });
 

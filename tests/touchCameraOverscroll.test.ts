@@ -23,9 +23,10 @@ import {
 } from '../utils/touchLayout';
 import type { Rect } from '../utils/touchMenuPlacement';
 
-// An iPhone in landscape (the #157 screenshots) and an iPad in landscape.
+// Small iPhone in Chrome (568x260), ordinary iPhone (844x390) and iPad (1024x768 / 1180x820).
+const SANNE = { width: 568, height: 260 };
 const PHONE = { width: 844, height: 390 };
-const IPAD = { width: 1180, height: 820 };
+const IPAD = { width: 1024, height: 768 };
 
 const MAP_W = 40;
 const MAP_H = 30;
@@ -77,11 +78,12 @@ function edgeExits(): { exit: Position; player: Position }[] {
 }
 
 describe('touch camera overscroll', () => {
-  for (const [name, viewport] of [
-    ['phone', PHONE],
-    ['iPad', IPAD],
+  for (const [name, viewport, zooms] of [
+    ['tiny phone 568x260', SANNE, [1]],
+    ['phone 844x390', PHONE, [1, 1.5]],
+    ['iPad 1024x768', IPAD, [1, 1.5]],
   ] as const) {
-    for (const zoom of [1, 1.5]) {
+    for (const zoom of zooms) {
       it(`keeps every edge exit clear of the touch controls (${name}, zoom ${zoom})`, () => {
         const controls = getTouchControlRects(viewport, getTouchLayout(viewport.height));
         const hidden: string[] = [];

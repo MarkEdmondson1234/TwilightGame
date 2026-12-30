@@ -17,6 +17,7 @@ import {
   Z_DIALOGUE,
   Z_EMOTE_WHEEL,
   Z_HUD,
+  Z_HUD_MENU_SHEET,
   Z_INVENTORY,
   Z_INVENTORY_RADIAL_MENU,
   Z_MODAL,
@@ -37,8 +38,10 @@ import { placeTouchMenu, type Rect } from '../utils/touchMenuPlacement';
 
 vi.mock('../hooks/useTouchDevice', () => ({ useTouchDevice: () => true }));
 
-// An iPhone in landscape, in CSS pixels (the 2532x1170 screenshots in #157).
+// Small iPhone in Chrome (568x260), ordinary iPhone (844x390) and iPad (1024x768).
+const SANNE = { width: 568, height: 260 };
 const PHONE = { width: 844, height: 390 };
+const IPAD = { width: 1024, height: 768 };
 
 afterEach(() => {
   cleanup();
@@ -56,6 +59,7 @@ describe('touch action menu z-order', () => {
       Z_CHAT_PANEL,
       Z_BATTLE_SPECTATOR,
       Z_EMOTE_WHEEL,
+      Z_HUD_MENU_SHEET,
     };
     const hiddenBehind = Object.entries(covered).filter(
       ([, z]) => z >= Z_TOUCH_ACTION_MENU_BACKDROP
@@ -110,14 +114,25 @@ describe('touch action menu stays clear of the controls', () => {
   });
 
   it('never opens over the D-pad, quick bar, chat or satchel, wherever the tap', () => {
-    const controls = getTouchControlRects(PHONE, getTouchLayout(PHONE.height));
     const menu = { width: 250, height: 70 };
     const bad: string[] = [];
-    for (let x = 0; x <= PHONE.width; x += 20) {
-      for (let y = 0; y <= PHONE.height; y += 15) {
-        const { left, top } = placeTouchMenu({ x, y }, menu, { left: 0, top: 0, ...PHONE }, controls);
-        const box = { left, top, right: left + menu.width, bottom: top + menu.height };
-        if (controls.some((c) => overlaps(box, c))) bad.push(`tap (${x}, ${y})`);
+    for (const [label, viewport] of [
+      ['568x260', SANNE],
+      ['844x390', PHONE],
+      ['1024x768', IPAD],
+    ] as const) {
+      const controls = getTouchControlRects(viewport, getTouchLayout(viewport.height));
+      for (let x = 0; x <= viewport.width; x += 20) {
+        for (let y = 0; y <= viewport.height; y += 15) {
+          const { left, top } = placeTouchMenu(
+            { x, y },
+            menu,
+            { left: 0, top: 0, ...viewport },
+            controls
+          );
+          const box = { left, top, right: left + menu.width, bottom: top + menu.height };
+          if (controls.some((c) => overlaps(box, c))) bad.push(`${label} tap (${x}, ${y})`);
+        }
       }
     }
     expect(bad, 'menu opened on top of a touch control').toEqual([]);
