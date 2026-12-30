@@ -55,6 +55,14 @@
   touch-action: manipulation;
 }
 
+.cooking-here-button[data-tiny] {
+  min-height: 44px;
+  min-width: 0;
+  gap: 5px;
+  padding: 4px 10px;
+  font-size: 15px;
+}
+
 .cooking-here-button:focus-visible {
   outline: 3px solid #4a6741;
   outline-offset: 3px;

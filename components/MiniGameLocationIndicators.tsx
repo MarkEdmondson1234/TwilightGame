@@ -12,6 +12,7 @@ import { mapManager } from '../maps/MapManager';
 import { roomPropTopAt } from '../utils/roomProps';
 
 interface MiniGameLocationIndicatorsProps {
+  tiny?: boolean;
   currentMapId: string;
   playerPos: Position;
   gridOffset?: Position; // Offset for background-image rooms with centered layers
@@ -67,13 +68,14 @@ const ParchmentTooltip: React.FC<{
   label: string;
   screenX: number;
   screenY: number;
+  tiny: boolean;
   showKeyHint: boolean;
-}> = ({ icon, label, screenX, screenY, showKeyHint }) => (
+}> = ({ icon, label, screenX, screenY, tiny, showKeyHint }) => (
   <div
     className="world-ui absolute pointer-events-none animate-tooltip-appear"
     style={{
       left: screenX,
-      top: screenY - 65,
+      top: screenY - (tiny ? 8 : 65),
       transform: 'translate(-50%, -100%)',
       zIndex: Z_ACTION_PROMPTS + 1,
     }}
@@ -83,7 +85,7 @@ const ParchmentTooltip: React.FC<{
         background: `linear-gradient(135deg, ${COTTAGE_COLOURS.parchmentLight} 0%, ${COTTAGE_COLOURS.parchmentDark} 100%)`,
         border: `3px solid ${COTTAGE_COLOURS.warmBrownBorder}`,
         borderRadius: 12,
-        padding: '10px 16px',
+        padding: tiny ? '4px 8px' : '10px 16px',
         fontFamily: COTTAGE_FONTS.body,
         fontSize: 14,
         fontWeight: 500,
@@ -145,6 +147,7 @@ const MiniGameLocationIndicators: React.FC<MiniGameLocationIndicatorsProps> = ({
   currentMapId,
   playerPos,
   gridOffset,
+  tiny = false,
   tileSize = TILE_SIZE,
 }) => {
   const offsetX = gridOffset?.x ?? 0;
@@ -181,19 +184,22 @@ const MiniGameLocationIndicators: React.FC<MiniGameLocationIndicatorsProps> = ({
 
         return (
           <React.Fragment key={`minigame-location-${def.id}-${x}-${y}`}>
-            <FloatingIcon
-              icon={def.icon}
-              colour={def.colour}
-              screenX={screenX}
-              screenY={screenY}
-              isClose={isVeryClose}
-            />
+            {(!tiny || !isVeryClose) && (
+              <FloatingIcon
+                icon={def.icon}
+                colour={def.colour}
+                screenX={screenX}
+                screenY={screenY}
+                isClose={isVeryClose}
+              />
+            )}
             {isVeryClose && (
               <ParchmentTooltip
                 icon={def.icon}
                 label={def.displayName}
                 screenX={screenX}
                 screenY={screenY}
+                tiny={tiny}
                 showKeyHint={!isTouchDevice}
               />
             )}
@@ -210,6 +216,7 @@ const POS_THRESHOLD = 0.5;
 
 export default React.memo(MiniGameLocationIndicators, (prev, next) => {
   if (prev.currentMapId !== next.currentMapId) return false;
+  if (prev.tiny !== next.tiny) return false;
   if (prev.tileSize !== next.tileSize) return false;
   if (prev.gridOffset !== next.gridOffset) return false;
   if (

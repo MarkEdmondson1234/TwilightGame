@@ -83,6 +83,21 @@ describe('transition icon taps', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Back to village' }));
     expect(onActivate).toHaveBeenCalledExactlyOnceWith(transition);
   });
+  it('combines the nearby icon and destination into one tiny-screen tap target', () => {
+    const onActivate = vi.fn();
+    render(
+      <TransitionIndicators
+        tiny
+        currentMap={map}
+        playerPos={{ x: 5, y: 5 }}
+        lastTransitionTime={0}
+        onActivate={onActivate}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Back to village' }));
+    expect(onActivate).toHaveBeenCalledExactlyOnceWith(transition);
+  });
+
   it('makes the nearby destination label actionable too', () => {
     const onActivate = vi.fn();
     render(
@@ -159,6 +174,21 @@ describe('expanded history dismissal', () => {
 });
 
 describe('who you are talking to on a phone', () => {
+  it('moves the portrait beside the words only in tiny landscape dialogue', () => {
+    vi.stubGlobal('innerHeight', 260);
+    vi.stubGlobal('innerWidth', 568);
+    try {
+      render(<World onWorldClick={vi.fn()} onClose={vi.fn()} />);
+      const content = document.querySelector('[data-dialogue-content]')!;
+      expect(content.querySelector('[data-dialogue-portrait]')).toBeTruthy();
+      vi.stubGlobal('innerHeight', 340);
+      fireEvent.resize(window);
+      expect(content.querySelector('[data-dialogue-portrait]')).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('shows the NPC name and a small portrait inside the full-screen panel', () => {
     // Issue #157: on touch the panel covers the whole screen, so the large portrait
     // behind it was hidden and the conversation had no face.
