@@ -29,6 +29,8 @@ Sharing a tablet? Choose **Sign Out** when you have finished, so the next player
 
 Once you have signed in, **Look after your children's logins** appears under Account. There you can make a login for a child, give them a new password, pause a login or delete it.
 
+Each login has its own **sign-in link** there. Send it to the device your child plays on: their username is filled in, and they only type their password.
+
 Please use a nickname rather than a child's full name.
 
 ### Play as Guest

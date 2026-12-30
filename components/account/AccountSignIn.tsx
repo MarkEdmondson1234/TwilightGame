@@ -9,10 +9,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { getAuthService, getSyncManager } from '../../firebase/safe';
 import {
+  askedToSignInAs,
   clearSignInRequest,
   isAskedToSignIn,
   isReturningFromSignIn,
   startSignIn,
+  type SignInOptions,
   sunholoAuthUrl,
 } from '../../firebase/sunholoAuth';
 import { gameState } from '../../GameState';
@@ -37,11 +39,11 @@ interface SignInButtonProps {
 
 export const SunholoSignInButton: React.FC<SignInButtonProps> = ({ colours, onError }) => {
   const [leaving, setLeaving] = useState(false);
-  const signIn = async (justSignedIn = false) => {
+  const signIn = async (options: SignInOptions = {}) => {
     setLeaving(true);
     onError('');
     try {
-      const address = await startSignIn(justSignedIn);
+      const address = await startSignIn(options);
       // The page is about to go: a guest's last minute must not go with it.
       gameState.flushSave();
       await getSyncManager().syncBeforeSignOut();
@@ -54,15 +56,19 @@ export const SunholoSignInButton: React.FC<SignInButtonProps> = ({ colours, onEr
   };
 
   // Someone who followed a mailed link has signed in to the service, but not to
-  // the game. Go on for them, unless this browser has a player already.
+  // the game; a personal link is there to sign in with. Go on for them, unless this browser has a player already.
   const signInRef = useRef(signIn);
   signInRef.current = signIn;
   useEffect(() => {
     if (!isAskedToSignIn()) return;
     return getAuthService().onAuthStateChange(({ user, isLoading, mustSignInAgain }) => {
       if (isLoading || !isAskedToSignIn()) return;
+      const name = askedToSignInAs();
       clearSignInRequest();
-      if (!user || user.isAnonymous || mustSignInAgain) void signInRef.current(true);
+      if (!user || user.isAnonymous || mustSignInAgain) {
+        // A personal link always asks: someone else may have used this browser.
+        void signInRef.current(name ? { name } : { justSignedIn: true });
+      }
     });
   }, []);
 

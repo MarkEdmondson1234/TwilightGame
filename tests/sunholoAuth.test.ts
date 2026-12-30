@@ -46,6 +46,12 @@ describe('sign-in through Sunholo', () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   });
 
+  it('passes on whose link it is', async () => {
+    const address = new URL(await startSignIn({ name: 'mossy-otter' }));
+    expect(address.searchParams.get('name')).toBe('mossy-otter');
+    expect(address.searchParams.has('justSignedIn')).toBe(false);
+  });
+
   it('ignores a ticket this browser never asked for', async () => {
     window.history.replaceState(null, '', '/TwilightGame/#ticket=planted');
     const fetch = answer(PLAYER);
