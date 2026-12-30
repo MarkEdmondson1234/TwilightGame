@@ -613,28 +613,34 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
                           </button>
                         </>
                       )}
-                      {[0.5, 0.75, 1].map((value) => (
-                        <button
-                          key={value}
-                          onClick={() => cameraZoom.onChange(value)}
-                          disabled={
-                            cameraZoom.fittedRoom ||
-                            value < cameraZoom.min ||
-                            value > (cameraZoom.max ?? Infinity)
-                          }
-                          aria-pressed={Math.abs(cameraZoom.value - value) < 0.01}
-                          className="min-h-12 min-w-16 px-3 rounded border-2 disabled:opacity-40"
-                          style={{
-                            borderColor: colours.wood,
-                            background:
-                              Math.abs(cameraZoom.value - value) < 0.01
-                                ? colours.brass
-                                : colours.parchment,
-                          }}
-                        >
-                          {Math.round(value * 100)}%
-                        </button>
-                      ))}
+                      {[
+                        { value: cameraZoom.min, label: 'See more' },
+                        { value: 0.75, label: 'A little closer' },
+                        { value: 1, label: 'Close up' },
+                      ]
+                        .filter(({ value }, index) => index === 0 || value > cameraZoom.min)
+                        .map(({ value, label }) => (
+                          <button
+                            key={value}
+                            onClick={() => cameraZoom.onChange(value)}
+                            disabled={
+                              cameraZoom.fittedRoom ||
+                              value < cameraZoom.min ||
+                              value > (cameraZoom.max ?? Infinity)
+                            }
+                            aria-pressed={Math.abs(cameraZoom.value - value) < 0.01}
+                            className="min-h-12 min-w-16 px-3 rounded border-2 disabled:opacity-40"
+                            style={{
+                              borderColor: colours.wood,
+                              background:
+                                Math.abs(cameraZoom.value - value) < 0.01
+                                  ? colours.brass
+                                  : colours.parchment,
+                            }}
+                          >
+                            {label} ({Math.round(value * 100)}%)
+                          </button>
+                        ))}
                     </div>
                     <p className="mt-3 text-sm">
                       {cameraZoom.fittedRoom
@@ -730,9 +736,10 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
                           and what you make.
                         </p>
                       )}
-                      {(authState.user.isAnonymous || authState.mustSignInAgain) && sunholoAuthUrl() && (
-                        <SunholoSignInButton colours={colours} onError={setAuthError} />
-                      )}
+                      {(authState.user.isAnonymous || authState.mustSignInAgain) &&
+                        sunholoAuthUrl() && (
+                          <SunholoSignInButton colours={colours} onError={setAuthError} />
+                        )}
                       <GrownUpTools colours={colours} roles={authState.roles} />
 
                       {/* Cloud Sync Status */}

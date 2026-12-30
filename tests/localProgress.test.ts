@@ -24,6 +24,7 @@ const DIRECT_WRITES: Record<string, string> = {
   'utils/AudioManager.ts': 'per device',
   'utils/debugLog.ts': 'per device',
   'utils/dpadPreference.ts': 'per device',
+  'utils/zoomPreference.ts': 'per device',
 };
 
 describe('progress kept outside GameState', () => {

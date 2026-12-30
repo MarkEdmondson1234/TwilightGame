@@ -1,3 +1,4 @@
+import { readZoomPreferences, saveZoomPreferences } from '../utils/zoomPreference';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 /** Default zoom limits */
@@ -108,17 +109,38 @@ export function usePinchZoom({
   defaultZoom: configuredDefault,
 }: UsePinchZoomConfig = {}): UsePinchZoomResult {
   const defaultZoom = configuredDefault ?? (preferenceKey === 'interior' ? 0.75 : DEFAULT_ZOOM);
-  const [preferences, setPreferences] = useState<Partial<Record<'world' | 'interior', number>>>({});
+  const [preferences, setPreferences] = useState(readZoomPreferences);
   const preferredZoom = preferences[preferenceKey] ?? defaultZoom;
+  const latest = useRef(preferences);
+  const dirty = useRef(false);
+  const flush = useCallback(() => {
+    if (dirty.current) saveZoomPreferences(latest.current);
+    dirty.current = false;
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('pagehide', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      flush();
+    };
+  }, [flush]);
+
+  useEffect(() => {
+    if (!dirty.current) return;
+    const timer = window.setTimeout(flush, 250);
+    return () => window.clearTimeout(timer);
+  }, [preferences, flush]);
+
   const setZoom = useCallback(
-    (value: number | ((previous: number) => number)) => {
-      setPreferences((previous) => ({
-        ...previous,
-        [preferenceKey]:
-          typeof value === 'function' ? value(previous[preferenceKey] ?? defaultZoom) : value,
-      }));
+    (value: number, immediate = false) => {
+      const next = { ...latest.current, [preferenceKey]: value };
+      latest.current = next;
+      dirty.current = true;
+      setPreferences(next);
+      if (immediate) flush();
     },
-    [preferenceKey, defaultZoom]
+    [preferenceKey, flush]
   );
   const zoom = Math.min(maxZoom, Math.max(minZoom, preferredZoom));
 
@@ -138,7 +160,7 @@ export function usePinchZoom({
   maxZoomRef.current = maxZoom;
 
   const resetZoom = useCallback(() => {
-    setZoom(defaultZoom);
+    setZoom(defaultZoom, true);
   }, [defaultZoom, setZoom]);
 
   const clampZoom = useCallback((value: number) => {
@@ -147,7 +169,7 @@ export function usePinchZoom({
 
   const setZoomLevel = useCallback(
     (value: number) => {
-      if (Number.isFinite(value)) setZoom(clampZoom(value));
+      if (Number.isFinite(value)) setZoom(clampZoom(value), true);
     },
     [clampZoom, setZoom]
   );
@@ -183,7 +205,7 @@ export function usePinchZoom({
       } else if (e.touches.length === 1) {
         const now = Date.now();
         if (now - lastTapTime.current < DOUBLE_TAP_MS) {
-          setZoom(defaultZoom);
+          setZoom(defaultZoom, true);
           lastTapTime.current = 0;
         } else {
           lastTapTime.current = now;
@@ -234,7 +256,8 @@ export function usePinchZoom({
         return;
       e.preventDefault();
       const delta = -e.deltaY * WHEEL_ZOOM_SPEED;
-      setZoom((prev) => clampZoom(prev + delta));
+      zoomRef.current = clampZoom(zoomRef.current + delta);
+      setZoom(zoomRef.current);
     };
 
     window.addEventListener('wheel', handleWheel, { passive: false });
