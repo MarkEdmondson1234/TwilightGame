@@ -10,6 +10,7 @@
 
 import React, { useState } from 'react';
 import { useTouchDevice } from '../../hooks/useTouchDevice';
+import { getTouchLayoutTier } from '../../utils/touchLayout';
 import { useMenuViewport } from '../../hooks/useMenuViewport';
 import '../../src/styles/dialogue.css';
 import PaintedPanel, { WoodenSign } from '../PaintedPanel';
@@ -36,6 +37,8 @@ const DialogueFrame: React.FC<DialogueFrameProps> = ({
 }) => {
   const isTouchDevice = useTouchDevice();
   const viewport = useMenuViewport();
+  const tinyLandscape =
+    isTouchDevice && viewport.width > viewport.height && getTouchLayoutTier(viewport.height) === 'tiny';
   const [headerSlot, setHeaderSlot] = useState<HTMLElement | null>(null);
 
   return (
@@ -65,7 +68,7 @@ const DialogueFrame: React.FC<DialogueFrameProps> = ({
             </span>
           </WoodenSign>
           {/* Shown when the screen is too short for the characters above (issue #157) */}
-          <FacePortrait src={npcSprite} />
+          {!tinyLandscape && <FacePortrait src={npcSprite} />}
           <div ref={setHeaderSlot} className="dialogue-header-actions" />
           <button
             className="dialogue-header-button"
@@ -78,7 +81,8 @@ const DialogueFrame: React.FC<DialogueFrameProps> = ({
           </button>
         </header>
         <DialogueHeaderSlot.Provider value={headerSlot}>
-          <div data-dialogue-content className="dialogue-content">
+          <div data-dialogue-content className="dialogue-content" data-tiny={tinyLandscape || undefined}>
+            {tinyLandscape && <FacePortrait src={npcSprite} />}
             {children}
           </div>
         </DialogueHeaderSlot.Provider>

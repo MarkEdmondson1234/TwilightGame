@@ -85,7 +85,7 @@ import {
 } from './utils/touchLayout';
 import { useTouchIdle } from './hooks/useTouchIdle';
 import { takeMovementHint, useDpadHidden } from './utils/dpadPreference';
-import { useHomeScreenTip } from './hooks/useHomeScreenTip';
+import HomeScreenTip from './components/HomeScreenTip';
 import { useSaveReminder } from './hooks/useSaveReminder';
 import SaveReminder from './components/SaveReminder';
 import SaveConflict from './components/SaveConflict';
@@ -2504,7 +2504,7 @@ const App: React.FC = () => {
     !showSplashScreen && !isLoadingCutscene && !isCutscenePlaying && isMapInitialized;
 
   const villageNews = useVillageNews(isInWorld);
-  useHomeScreenTip(isInWorld, showToast);
+  const tinyPrompts = isTouchDevice && touchLayout.tier === 'tiny';
   const controlsActive = isInWorld && isTouchDevice && !isUIActive;
   const touchIdle = useTouchIdle(controlsActive && touchLayout.tier !== 'regular');
   useEffect(() => {
@@ -2800,6 +2800,7 @@ const App: React.FC = () => {
         {/* Transition indicators (rendered after foreground sprites so they're always visible) */}
         {/* For background-image rooms, pass gridOffset and effectiveTileSize for viewport scaling */}
         <TransitionIndicators
+          tiny={tinyPrompts}
           onActivate={(transition) => {
             if (isCutscenePlaying || isUIActive) return;
             activateTransitionIndicator(
@@ -2828,6 +2829,7 @@ const App: React.FC = () => {
             bobbing icon + tooltip affordance as real transitions, since these
             aren't in currentMap.transitions */}
         <MiniGameLocationIndicators
+          tiny={tinyPrompts}
           currentMapId={currentMap.id}
           playerPos={playerPos}
           gridOffset={effectiveGridOffset}
@@ -2836,6 +2838,7 @@ const App: React.FC = () => {
 
         {/* Cooking stations glow; beside one, a big "Cook here" button (#151/#157) */}
         <CookingStationIndicators
+          tiny={tinyPrompts}
           currentMapId={currentMap.id}
           playerPos={playerPos}
           gridOffset={effectiveGridOffset}
@@ -3030,6 +3033,7 @@ const App: React.FC = () => {
           tier={touchLayout.tier}
         />
       )}
+      {!worldPromptsBlocked && <HomeScreenTip />}
       <VillageNews
         key={villageNews.uid ?? 'offline'}
         news={villageNews}

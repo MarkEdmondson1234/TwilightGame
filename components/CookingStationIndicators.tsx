@@ -15,6 +15,7 @@ import GameIcon from './GameIcon';
 import './CookingStationIndicators.css';
 
 interface CookingStationIndicatorsProps {
+  tiny?: boolean;
   currentMapId: string;
   playerPos: Position;
   gridOffset?: Position; // Offset for background-image rooms with centred layers
@@ -76,6 +77,7 @@ const CookingStationIndicators: React.FC<CookingStationIndicatorsProps> = ({
   currentMapId,
   playerPos,
   gridOffset,
+  tiny = false,
   tileSize = TILE_SIZE,
   blocked = false,
   onCook,
@@ -150,6 +152,7 @@ const CookingStationIndicators: React.FC<CookingStationIndicatorsProps> = ({
                 <button
                   type="button"
                   className="cooking-here-button"
+                  data-tiny={tiny || undefined}
                   aria-label={isTeaFire ? 'Cook here: make your tea' : 'Cook here'}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -160,7 +163,7 @@ const CookingStationIndicators: React.FC<CookingStationIndicatorsProps> = ({
                   onMouseUp={(event) => event.stopPropagation()}
                   onTouchStart={(event) => event.stopPropagation()}
                 >
-                  <GameIcon icon={icon} size={26} />
+                  <GameIcon icon={icon} size={tiny ? 20 : 26} />
                   <span>
                     Cook here
                     {isTeaFire && <span className="cooking-here-hint">Make your tea here</span>}
