@@ -73,9 +73,9 @@ describe('mobile account access', () => {
 
   describe('after a mailed link opened in this browser', () => {
     const go = vi.fn();
-    const open = async (state: object) => {
+    const open = async (state: object, hash = '#signIn') => {
       vi.stubEnv('VITE_SUNHOLO_AUTH_URL', 'https://sign-in.example');
-      window.history.replaceState(null, '', '/TwilightGame/#signIn');
+      window.history.replaceState(null, '', '/TwilightGame/' + hash);
       vi.spyOn(sunholo, 'startSignIn').mockImplementation(go);
       cloud.subscribe.mockImplementation((cb) => {
         cb({ user: null, isLoading: false, ...state });
@@ -93,8 +93,14 @@ describe('mobile account access', () => {
 
     it('goes on signing in to the game by itself, once', async () => {
       await open({});
-      await waitFor(() => expect(go).toHaveBeenCalledWith(true));
+      await waitFor(() => expect(go).toHaveBeenCalledWith({ justSignedIn: true }));
       expect(go).toHaveBeenCalledTimes(1);
+      expect(window.location.hash).toBe('');
+    });
+
+    it('fills in the username from a personal link, and asks for the password', async () => {
+      await open({}, '#signIn=mossy-otter');
+      await waitFor(() => expect(go).toHaveBeenCalledWith({ name: 'mossy-otter' }));
       expect(window.location.hash).toBe('');
     });
 

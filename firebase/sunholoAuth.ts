@@ -41,19 +41,29 @@ function base64Url(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
-/** Where the service sends someone who followed a mailed link in this browser. */
-const SIGN_IN_HASH = '#signIn';
+/**
+ * `#signIn` is where the service sends someone who followed a mailed link in this
+ * browser. `#signIn=mossy-otter` is a player's personal link, with their username.
+ */
+const SIGN_IN_HASH = /^#signIn(?:=(.*))?$/;
 export const isAskedToSignIn = (): boolean =>
-  !!sunholoAuthUrl() && window.location.hash === SIGN_IN_HASH;
+  !!sunholoAuthUrl() && SIGN_IN_HASH.test(window.location.hash);
+/** Whose personal link this is, or null. */
+export const askedToSignInAs = (): string | null =>
+  new URLSearchParams(window.location.hash.slice(1)).get('signIn') || null;
 export function clearSignInRequest(): void {
   window.history.replaceState(null, '', window.location.pathname + window.location.search);
 }
 
-/**
- * Remembers this sign-in and returns the address to go to. `justSignedIn` lets
- * the service use a sign-in from the last few minutes instead of asking again.
- */
-export async function startSignIn(justSignedIn = false): Promise<string> {
+export interface SignInOptions {
+  /** Lets the service use a sign-in from the last few minutes instead of asking again. */
+  justSignedIn?: boolean;
+  /** Filled in on the sign-in page. */
+  name?: string;
+}
+
+/** Remembers this sign-in and returns the address to go to. */
+export async function startSignIn({ justSignedIn, name }: SignInOptions = {}): Promise<string> {
   const service = sunholoAuthUrl();
   if (!service) throw new Error('Sign-in is not set up');
   returnError = null;
@@ -67,6 +77,7 @@ export async function startSignIn(justSignedIn = false): Promise<string> {
     challenge: base64Url(new Uint8Array(hash)),
     lang: 'en',
     ...(justSignedIn && { justSignedIn: '1' }),
+    ...(name && { name }),
   });
   return `${service}/login?${query}`;
 }
