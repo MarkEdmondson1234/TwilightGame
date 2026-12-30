@@ -1,15 +1,17 @@
 import React from 'react';
 import { Z_HUD, zClass } from '../zIndex';
+import { idleControlStyle } from '../hooks/useTouchIdle';
 import { useLongPress } from '../hooks/useLongPress';
 import {
   QUICK_BAR_RIGHT_PX,
   TOUCH_BOTTOM_GAP_PX,
   getTouchLayout,
   quickBarLeft,
+  tinyQuickBar,
   type TouchLayout,
 } from '../utils/touchLayout';
 
-/** The bar always shows the first nine inventory slots. */
+/** The bar draws from the first nine inventory slots. */
 export const QUICK_SLOT_COUNT = 9;
 /** Largest slot, in CSS px. On narrow touch screens slots shrink below this to fit. */
 export const QUICK_SLOT_MAX_PX = 48;
@@ -25,6 +27,7 @@ export interface InventoryItem {
 
 interface QuickSlotBarProps {
   isTouchDevice?: boolean;
+  idle?: boolean;
   /** Touch: where the D-pad is, so the bar starts just clear of it. */
   touchLayout?: TouchLayout;
   items: InventoryItem[]; // First 9 items from inventory
@@ -41,12 +44,13 @@ interface QuickSlotBarProps {
 }
 
 /**
- * QuickSlotBar - Always-visible HUD bar showing the 9 quick slots
+ * QuickSlotBar - HUD bar for the first nine inventory slots
  * Positioned at bottom center of screen (like MMO action bars)
  * Display-only (no drag-drop) - organization happens in Inventory modal
  */
 const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
   isTouchDevice = false,
+  idle = false,
   touchLayout = getTouchLayout(Infinity),
   items,
   selectedSlot,
@@ -64,13 +68,14 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
     if (slotIndex === null) return;
     onSlotContextMenuRef.current?.(slotIndex, { clientX, clientY });
   });
-  // Create array of 9 slots (empty or with items)
-  const slots: (InventoryItem | null)[] = Array(QUICK_SLOT_COUNT).fill(null);
-  items.forEach((item, index) => {
-    if (index < QUICK_SLOT_COUNT) {
-      slots[index] = item;
-    }
-  });
+  const tiny = isTouchDevice && touchLayout.tier === 'tiny';
+  const [expanded, setExpanded] = React.useState(false);
+  const count = tiny && !expanded ? tinyQuickBar.collapsedSlots : QUICK_SLOT_COUNT;
+  const indices = Array.from({ length: count }, (_, index) => index);
+  // Keep the first four shortcuts stable and use the fifth for a later selection.
+  if (selectedSlot !== null && selectedSlot >= count && selectedSlot < QUICK_SLOT_COUNT) {
+    indices[count - 1] = selectedSlot;
+  }
 
   return (
     <div
@@ -81,7 +86,8 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
         bottom-5 md:bottom-5 sm:bottom-[90px] ${isTouchDevice ? 'px-1.5 py-1.5' : 'px-2 py-2'} rounded-lg`}
       onClick={(e) => e.stopPropagation()} // Prevent clicks from passing through to game world
       style={{
-        background: 'rgba(0, 0, 0, 0.3)',
+        background: idle ? 'rgba(0, 0, 0, 0.12)' : 'rgba(0, 0, 0, 0.3)',
+        paddingInline: tiny ? tinyQuickBar.padding : undefined,
         ...(isTouchDevice
           ? {
               bottom: `calc(${TOUCH_BOTTOM_GAP_PX}px + env(safe-area-inset-bottom, 0px))`,
@@ -93,7 +99,7 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
       }} // Subtle backdrop for click area
     >
       {/*
-       * Touch: the nine slots share the space between the D-pad and the satchel.
+       * Touch: the visible slots share the space between the D-pad and the satchel.
        * Each column shrinks below QUICK_SLOT_MAX_PX rather than the bar scrolling
        * sideways, so every slot is always on screen (issue #157).
        */}
@@ -102,14 +108,15 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
         style={
           isTouchDevice
             ? {
-                gridTemplateColumns: `repeat(${QUICK_SLOT_COUNT}, minmax(0, ${QUICK_SLOT_MAX_PX}px))`,
-                gap: QUICK_SLOT_TOUCH_GAP_PX,
+                gridTemplateColumns: `repeat(${count}, minmax(0, ${QUICK_SLOT_MAX_PX}px))${tiny ? ` ${tinyQuickBar.toggle}px` : ''}`,
+                gap: tiny ? tinyQuickBar.gap : QUICK_SLOT_TOUCH_GAP_PX,
                 justifyContent: 'center',
               }
             : undefined
         }
       >
-        {slots.map((item, index) => {
+        {indices.map((index) => {
+          const item = items[index] ?? null;
           const isEmpty = item === null;
           const isSelected = selectedSlot === index;
 
@@ -118,6 +125,7 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
               key={index}
               aria-label={`Slot ${index + 1}: ${item?.name ?? 'Empty'}`}
               aria-pressed={isSelected}
+              style={idle && !isSelected ? idleControlStyle : undefined}
               onClick={() => {
                 // The click the browser synthesises after a hold is not a selection.
                 if (longPress.consumeTap()) return;
@@ -138,7 +146,7 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
               onTouchCancel={longPress.handlers.onTouchCancel}
               className={`
                 no-touch-callout
-                relative rounded-lg transition-all
+                relative rounded-lg ${isTouchDevice && touchLayout.tier !== 'regular' ? 'transition-colors' : 'transition-all'}
                 ${isTouchDevice ? 'w-full aspect-square min-w-0' : 'w-12 h-12 shrink-0'}
                 ${
                   isSelected
@@ -187,6 +195,18 @@ const QuickSlotBar: React.FC<QuickSlotBarProps> = ({
             </button>
           );
         })}
+        {tiny && (
+          <button
+            type="button"
+            aria-expanded={expanded}
+            aria-label={expanded ? 'Show fewer quick slots' : 'Show all quick slots'}
+            className="no-touch-callout rounded-lg bg-purple-900/60 text-2xl text-white"
+            style={idle ? idleControlStyle : undefined}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {expanded ? '‹' : '›'}
+          </button>
+        )}
       </div>
     </div>
   );

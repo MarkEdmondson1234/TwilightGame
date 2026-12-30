@@ -12,31 +12,46 @@
  * `useDpadHidden()`, not state threaded through App.
  */
 import { useSyncExternalStore } from 'react';
+import type { TouchLayoutTier } from './touchLayout';
 
 export const DPAD_HIDDEN_STORAGE_KEY = 'twilight.touch.dpadHidden';
 
 const listeners = new Set<() => void>();
 
-function read(): boolean {
+function read(): boolean | null {
   try {
-    return window.localStorage.getItem(DPAD_HIDDEN_STORAGE_KEY) === '1';
+    const stored = window.localStorage.getItem(DPAD_HIDDEN_STORAGE_KEY);
+    return stored === null ? null : stored === '1';
   } catch {
-    return false;
+    return null;
   }
 }
 
-let hidden = typeof window === 'undefined' ? false : read();
+let hidden = read();
 
-export function isDpadHidden(): boolean {
-  return hidden;
+export function isDpadHidden(tier: TouchLayoutTier = 'regular'): boolean {
+  return hidden ?? tier === 'tiny';
+}
+
+const HINT_KEY = 'twilight.tip.tapToWalk';
+
+/** Called once the world is playable. An explicit choice means the player knows the controls. */
+export function takeMovementHint(tier: TouchLayoutTier): boolean {
+  if (tier !== 'tiny' || hidden !== null) return false;
+  try {
+    if (window.localStorage.getItem(HINT_KEY)) return false;
+    window.localStorage.setItem(HINT_KEY, '1');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export function setDpadHidden(next: boolean): void {
   if (next === hidden) return;
   hidden = next;
   try {
-    if (next) window.localStorage.setItem(DPAD_HIDDEN_STORAGE_KEY, '1');
-    else window.localStorage.removeItem(DPAD_HIDDEN_STORAGE_KEY);
+    window.localStorage.setItem(DPAD_HIDDEN_STORAGE_KEY, next ? '1' : '0');
   } catch {
     // Private mode or blocked storage: the choice still holds for this session.
   }
@@ -48,6 +63,6 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
-export function useDpadHidden(): boolean {
-  return useSyncExternalStore(subscribe, isDpadHidden, () => false);
+export function useDpadHidden(tier: TouchLayoutTier): boolean {
+  return useSyncExternalStore(subscribe, () => isDpadHidden(tier), () => false);
 }

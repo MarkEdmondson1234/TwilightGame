@@ -18,7 +18,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 're
 import GameIcon from './GameIcon';
 import { useMenuViewport } from '../hooks/useMenuViewport';
 import { placeTouchMenu, TOUCH_MENU_MARGIN_PX } from '../utils/touchMenuPlacement';
-import { getTouchControlRects, getTouchLayout } from '../utils/touchLayout';
+import { getTouchControlRects, getTouchLayout, getTouchLayoutTier } from '../utils/touchLayout';
 import { useDpadHidden } from '../utils/dpadPreference';
 import type { RadialMenuOption } from './RadialMenu';
 
@@ -58,7 +58,7 @@ const TouchActionMenu: React.FC<TouchActionMenuProps> = ({
   menuZIndex,
 }) => {
   const viewport = useMenuViewport();
-  const dpadHidden = useDpadHidden();
+  const dpadHidden = useDpadHidden(getTouchLayoutTier(viewport.height));
   // The D-pad, quick bar, chat, emote and satchel buttons: the menu opens clear
   // of them rather than under or over them, so neither hides the other.
   const avoid = useMemo(

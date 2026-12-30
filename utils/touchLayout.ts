@@ -51,6 +51,9 @@ export const DPAD_TOGGLE_OVERHANG_PX = 8;
 /** Quick bar: slots up to 48px plus 6px padding top and bottom. */
 export const QUICK_BAR_HEIGHT_PX = 60;
 
+/** Nine 32px slots, nine gaps and the toggle fit in 344px with the tiny D-pad out. */
+export const tinyQuickBar = { padding: 3, gap: 2, toggle: 32, collapsedSlots: 5 } as const;
+
 /** Gap between the D-pad (or its toggle) and the start of the quick bar. */
 export const QUICK_BAR_DPAD_GAP_PX = 20;
 
