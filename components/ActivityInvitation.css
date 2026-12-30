@@ -4,7 +4,7 @@
   top: max(76px, env(safe-area-inset-top));
   right: max(12px, env(safe-area-inset-right));
   width: min(370px, calc(100vw - 24px));
-  /* End above the chat, emote and satchel column in the bottom-right corner,
+  /* End above the chat and satchel column in the bottom-right corner,
      which paints over this card (issue #157: "the chat button on top obscuring
      the news"). Must stay >= rightClusterFootprint() in utils/touchLayout.ts —
      tests/guidanceCardClearance.test.ts checks it. */
@@ -59,6 +59,13 @@
   margin-top: 8px;
   font-size: 12px;
 }
+/* Phones move chat into the menu. Leave the satchel and an 8px gap. */
+@media (max-height: 599px) {
+  .activity-invitation {
+    --guidance-bottom-clearance: 76px;
+  }
+}
+
 @media (max-height: 500px) {
   /* Below the top-right buttons (8px + 44px) and above the bottom-right controls,
      rather than on top of either: the card sits over the HUD layer (issue #157). */
@@ -73,7 +80,7 @@
 }
 
 /* Tiny touch screens (under TOUCH_TINY_MAX_HEIGHT_PX, e.g. 568x260): clearing the
-   controls left 52px of card. An open card rises above them instead
+   controls leaves little room for text. An open card rises above them instead
    (Z_QUEST_GUIDANCE_RAISED, set by the component) and takes the full height. */
 @media (max-height: 339px) and (pointer: coarse) {
   .activity-invitation {

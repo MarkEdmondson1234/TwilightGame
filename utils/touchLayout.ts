@@ -1,7 +1,7 @@
 /**
  * touchLayout — where the fixed touch controls sit on a phone or tablet.
  *
- * The D-pad, the quick slot bar, the chat and emote buttons and the satchel are
+ * The D-pad, the quick slot bar, the chat button and the satchel are
  * fixed to the bottom of the screen on touch devices. Two things need to know
  * where they are without measuring the DOM every frame:
  *
@@ -60,16 +60,19 @@ export const QUICK_BAR_RIGHT_PX = 80;
 /** Satchel button in the bottom-right corner. */
 export const SATCHEL_SIZE_PX = 60;
 
+/** Diameter of the tappable map exit, centred on the tile's top edge. */
+export const EXIT_BUTTON_SIZE_PX = 48;
+
 /** Chat button, above the satchel. */
 export const CHAT_BUTTON_RIGHT_PX = 84;
 export const CHAT_BUTTON_BOTTOM_PX = 96;
 export const CHAT_BUTTON_WIDTH_PX = 64;
 export const CHAT_BUTTON_HEIGHT_PX = 44;
 
-/** Emote button, inside the touch-controls strip (which sits TOUCH_BOTTOM_GAP_PX up). */
-export const EMOTE_BUTTON_RIGHT_PX = 24;
-export const EMOTE_BUTTON_BOTTOM_PX = 88;
-export const EMOTE_BUTTON_SIZE_PX = 48;
+/** Status chip and menu share one row above the presence pill. */
+export const TOUCH_HUD_SIZE_PX = 44;
+export const TOUCH_HUD_TOP_PX = 8;
+export const TOUCH_PRESENCE_TOP_PX = TOUCH_HUD_TOP_PX + TOUCH_HUD_SIZE_PX + 4;
 
 /** Viewport heights below which the touch controls use their smaller sizes. */
 export const TOUCH_COMPACT_MAX_HEIGHT_PX = 600;
@@ -126,18 +129,13 @@ export function quickBarLeft(layout: TouchLayout): number {
   return dpadFootprint(layout).width + QUICK_BAR_DPAD_GAP_PX;
 }
 
-/** Footprint of the chat, emote and satchel buttons in the bottom-right corner. */
-export function rightClusterFootprint(): { width: number; height: number } {
+/** Phones put chat in the top menu. Tablets keep it above the satchel. */
+export function rightClusterFootprint(tier: TouchLayoutTier = 'regular') {
+  const satchel = TOUCH_BOTTOM_GAP_PX + SATCHEL_SIZE_PX;
+  if (tier !== 'regular') return { width: satchel, height: satchel };
   return {
-    width: Math.max(
-      CHAT_BUTTON_RIGHT_PX + CHAT_BUTTON_WIDTH_PX,
-      EMOTE_BUTTON_RIGHT_PX + EMOTE_BUTTON_SIZE_PX,
-      SATCHEL_SIZE_PX
-    ),
-    height: Math.max(
-      CHAT_BUTTON_BOTTOM_PX + CHAT_BUTTON_HEIGHT_PX,
-      TOUCH_BOTTOM_GAP_PX + EMOTE_BUTTON_BOTTOM_PX + EMOTE_BUTTON_SIZE_PX
-    ),
+    width: CHAT_BUTTON_RIGHT_PX + CHAT_BUTTON_WIDTH_PX,
+    height: CHAT_BUTTON_BOTTOM_PX + CHAT_BUTTON_HEIGHT_PX,
   };
 }
 
@@ -151,14 +149,14 @@ export function getTouchControlRects(
 ): Rect[] {
   const { width: vw, height: vh } = viewport;
   const dpad = dpadFootprint(layout);
-  const right = rightClusterFootprint();
+  const right = rightClusterFootprint(layout.tier);
   const barHeight = TOUCH_BOTTOM_GAP_PX + QUICK_BAR_HEIGHT_PX;
   return [
     // D-pad and its toggle, bottom-left.
     { left: 0, top: vh - dpad.height, right: dpad.width, bottom: vh },
     // Quick bar, treated as the whole bottom strip (it spans D-pad to satchel).
     { left: 0, top: vh - barHeight, right: vw, bottom: vh },
-    // Chat, emote and satchel, bottom-right.
+    // Chat and satchel, bottom-right.
     { left: vw - right.width, top: vh - right.height, right: vw, bottom: vh },
   ];
 }
@@ -168,7 +166,7 @@ export function getTouchControlRects(
  * screen pixels, so the edge rows and columns can be brought out from under the
  * controls. The bottom clears the tallest control (so an exit anywhere along the
  * bottom edge lands above the D-pad and chat button, not just the quick bar); the
- * sides clear the D-pad on the left and the chat/emote/satchel column on the
+ * sides clear the D-pad on the left and the chat/satchel column on the
  * right, for exits low down on a side edge.
  */
 export interface CameraOverscroll {
@@ -181,7 +179,7 @@ export const NO_OVERSCROLL: CameraOverscroll = { left: 0, right: 0, bottom: 0 };
 
 export function getTouchCameraOverscroll(layout: TouchLayout): CameraOverscroll {
   const dpad = dpadFootprint(layout);
-  const right = rightClusterFootprint();
+  const right = rightClusterFootprint(layout.tier);
   return {
     left: dpad.width,
     right: right.width,

@@ -18,7 +18,13 @@
 import { type MapDefinition, type Position } from '../types';
 import { TILE_SIZE } from '../constants';
 import { getRoomTransform } from './backgroundRoomLayout';
-import { NO_OVERSCROLL, type CameraOverscroll } from './touchLayout';
+import {
+  EXIT_BUTTON_SIZE_PX,
+  NO_OVERSCROLL,
+  QUICK_BAR_HEIGHT_PX,
+  TOUCH_BOTTOM_GAP_PX,
+  type CameraOverscroll,
+} from './touchLayout';
 
 export interface CameraPosition {
   cameraX: number;
@@ -82,9 +88,17 @@ export function computeCameraPosition(
   if (mapPixelHeight <= effectiveHeight) {
     cameraY = -(effectiveHeight - mapPixelHeight) / 2;
   } else {
+    // At high zoom on a short phone, even a centred player can have the
+    // exit half a tile ahead covered by the quick bar. Ease the camera down
+    // over the approach tile, reaching full clearance one row before the exit.
+    const approach = Math.min(1, Math.max(0, playerPos.y - (mapHeight - 2.5)));
+    const clearance = TOUCH_BOTTOM_GAP_PX + QUICK_BAR_HEIGHT_PX + EXIT_BUTTON_SIZE_PX / 2;
+    const lift = overscroll.bottom > 0
+      ? approach * Math.max(0, clearance / zoom + TILE_SIZE / 2 - effectiveHeight / 2)
+      : 0;
     cameraY = Math.min(
       mapPixelHeight - effectiveHeight + overscroll.bottom / zoom,
-      Math.max(0, playerPos.y * TILE_SIZE - effectiveHeight / 2)
+      Math.max(0, playerPos.y * TILE_SIZE - effectiveHeight / 2 + lift)
     );
   }
 

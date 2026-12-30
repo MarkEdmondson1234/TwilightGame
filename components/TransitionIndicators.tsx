@@ -1,3 +1,4 @@
+import { EXIT_BUTTON_SIZE_PX } from '../utils/touchLayout';
 import React from 'react';
 import { type MapDefinition, type Position, type Transition } from '../types';
 import { TILE_SIZE } from '../constants';
@@ -44,9 +45,9 @@ const FloatingIcon: React.FC<{
     style={{
       // The float animation already centers with translateX(-50%).
       left: screenX,
-      top: screenY - 24,
-      width: 48,
-      height: 48,
+      top: screenY - EXIT_BUTTON_SIZE_PX / 2,
+      width: EXIT_BUTTON_SIZE_PX,
+      height: EXIT_BUTTON_SIZE_PX,
       padding: 6,
       border: 0,
       background: 'transparent',
