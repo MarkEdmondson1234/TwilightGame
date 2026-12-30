@@ -79,10 +79,12 @@ import { getMobileInteriorFraming, getRoomHeightFitZoom } from './utils/mobileIn
 import {
   getCameraOverscroll,
   getTouchLayout,
+  getTouchLayoutTier,
   getWorldMinZoom,
   isCompactTouchLayout,
 } from './utils/touchLayout';
-import { useDpadHidden } from './utils/dpadPreference';
+import { useTouchIdle } from './hooks/useTouchIdle';
+import { takeMovementHint, useDpadHidden } from './utils/dpadPreference';
 import { useHomeScreenTip } from './hooks/useHomeScreenTip';
 import { useSaveReminder } from './hooks/useSaveReminder';
 import SaveReminder from './components/SaveReminder';
@@ -1957,7 +1959,7 @@ const App: React.FC = () => {
   const isCompactMode = useMemo(() => {
     return isCompactTouchLayout(viewportSize.height);
   }, [viewportSize.height]);
-  const dpadHidden = useDpadHidden();
+  const dpadHidden = useDpadHidden(isTouchDevice ? getTouchLayoutTier(viewportSize.height) : 'regular');
   const touchLayout = useMemo(
     () => getTouchLayout(viewportSize.height, dpadHidden),
     [viewportSize.height, dpadHidden]
@@ -2503,6 +2505,13 @@ const App: React.FC = () => {
 
   const villageNews = useVillageNews(isInWorld);
   useHomeScreenTip(isInWorld, showToast);
+  const controlsActive = isInWorld && isTouchDevice && !isUIActive;
+  const touchIdle = useTouchIdle(controlsActive && touchLayout.tier !== 'regular');
+  useEffect(() => {
+    if (controlsActive && takeMovementHint(touchLayout.tier)) {
+      showToast('Tap where you want to go');
+    }
+  }, [controlsActive, touchLayout.tier, showToast]);
   const saveReminder = useSaveReminder(isTouchDevice);
   const [activityInvitationVisible, setActivityInvitationVisible] = useState(false);
   /** In-world prompts (quest cues, "Cook here") hide while anything else wants attention. */
@@ -2941,6 +2950,7 @@ const App: React.FC = () => {
 
           {/* Quick Slot Bar - Always visible at bottom center */}
           <QuickSlotBar
+            idle={touchIdle}
             touchLayout={touchLayout}
             isTouchDevice={isTouchDevice}
             items={quickSlotItems}
@@ -3014,6 +3024,7 @@ const App: React.FC = () => {
       {/* Touch controls - hidden when any modal is open or cutscene playing */}
       {isTouchDevice && !isUIActive && !isCutscenePlaying && (
         <TouchControls
+          idle={touchIdle}
           onDirectionPress={touchControls.handleDirectionPress}
           onDirectionRelease={touchControls.handleDirectionRelease}
           tier={touchLayout.tier}

@@ -1,3 +1,4 @@
+import { idleControlStyle } from '../hooks/useTouchIdle';
 import React, { useEffect, useRef, useState } from 'react';
 import { Z_TOUCH_CONTROLS, zClass } from '../zIndex';
 import { DpadPointerTracker, type DpadDirection } from '../utils/dpadPointers';
@@ -34,6 +35,7 @@ interface TouchControlsProps {
   onDirectionRelease: (direction: Direction) => void;
   /** Control size for the screen height — see getTouchLayoutTier in utils/touchLayout.ts. */
   tier?: TouchLayoutTier;
+  idle?: boolean;
 }
 
 /** w-28 / w-36 / w-44 must stay literal for Tailwind; they are DPAD_TINY/COMPACT/_SIZE_PX. */
@@ -57,8 +59,9 @@ const TouchControls: React.FC<TouchControlsProps> = ({
   onDirectionPress,
   onDirectionRelease,
   tier = 'regular',
+  idle = false,
 }) => {
-  const hidden = useDpadHidden();
+  const hidden = useDpadHidden(tier);
   const tracker = useRef(new DpadPointerTracker()).current;
   const releaseCallback = useRef(onDirectionRelease);
   releaseCallback.current = onDirectionRelease;
@@ -110,6 +113,7 @@ const TouchControls: React.FC<TouchControlsProps> = ({
       data-game-ui
       className={`touch-controls fixed inset-x-0 pointer-events-none ${zClass(Z_TOUCH_CONTROLS)}`}
       style={{
+        ...(idle && idleControlStyle),
         bottom: `calc(${TOUCH_BOTTOM_GAP_PX}px + env(safe-area-inset-bottom, 0px))`,
         paddingLeft: `max(${TOUCH_SIDE_PADDING_PX}px, env(safe-area-inset-left))`,
         paddingRight: `max(${TOUCH_SIDE_PADDING_PX}px, env(safe-area-inset-right))`,

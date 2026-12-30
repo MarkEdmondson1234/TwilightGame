@@ -221,6 +221,7 @@ export const TIMING = {
   TOAST_MAX_MS: 5000,
   STAMINA_BAR_FLASH_MS: 3000, // How long the stamina bar stays visible after a discrete activity cost
   MODAL_TRANSITION_MS: 200, // Modal open/close animation
+  TOUCH_IDLE_MS: 4000,
   LONG_PRESS_MS: 500, // Touch hold that stands in for a right-click (item action menus)
   LONG_PRESS_SLOP_PX: 12, // How far a finger may drift mid-hold before it stops counting as a press.
   //                         A child holding still still wobbles a few pixels; cancelling on the first

@@ -9,6 +9,7 @@ import { TILE_SIZE } from '../constants';
 import {
   DPAD_TOGGLE_SIZE_PX,
   QUICK_BAR_RIGHT_PX,
+  tinyQuickBar,
   TOUCH_ABSOLUTE_MIN_ZOOM,
   TOUCH_MIN_VISIBLE_WORLD_HEIGHT_PX,
   dpadFootprint,
@@ -77,7 +78,12 @@ describe('touch control layout tiers', () => {
     for (const dpadHidden of [false, true]) {
       const width =
         SANNE.width - quickBarLeft(getTouchLayout(SANNE.height, dpadHidden)) - QUICK_BAR_RIGHT_PX;
-      const slot = (width - 12 - 4 * (QUICK_SLOT_COUNT - 1)) / QUICK_SLOT_COUNT;
+      const slot =
+        (width -
+          2 * tinyQuickBar.padding -
+          tinyQuickBar.toggle -
+          tinyQuickBar.gap * QUICK_SLOT_COUNT) /
+        QUICK_SLOT_COUNT;
       expect(
         slot,
         `slot width with the D-pad ${dpadHidden ? 'hidden' : 'shown'}`
@@ -94,13 +100,15 @@ describe('D-pad preference', () => {
 
   it('remembers the choice on this device', () => {
     vi.spyOn(window.localStorage, 'setItem');
-    vi.spyOn(window.localStorage, 'removeItem');
+    expect(isDpadHidden('tiny')).toBe(true);
+    expect(isDpadHidden('compact')).toBe(false);
     setDpadHidden(true);
     expect(isDpadHidden()).toBe(true);
     expect(window.localStorage.setItem).toHaveBeenCalledWith('twilight.touch.dpadHidden', '1');
     setDpadHidden(false);
     expect(isDpadHidden()).toBe(false);
-    expect(window.localStorage.removeItem).toHaveBeenCalledWith('twilight.touch.dpadHidden');
+    expect(isDpadHidden('tiny')).toBe(false);
+    expect(window.localStorage.setItem).toHaveBeenCalledWith('twilight.touch.dpadHidden', '0');
   });
 });
 
