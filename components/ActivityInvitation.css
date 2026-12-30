@@ -72,6 +72,15 @@
   }
 }
 
+/* Compact touch screens (under TOUCH_COMPACT_MAX_HEIGHT_PX = 600): the floating
+   Chat button moves into the top-right menu sheet, so the bottom-right column
+   drops from 144px to the satchel's 68px. */
+@media (max-height: 599px) and (pointer: coarse) {
+  .activity-invitation {
+    --guidance-bottom-clearance: 76px;
+  }
+}
+
 /* Tiny touch screens (under TOUCH_TINY_MAX_HEIGHT_PX, e.g. 568x260): clearing the
    controls left 52px of card. An open card rises above them instead
    (Z_QUEST_GUIDANCE_RAISED, set by the component) and takes the full height. */

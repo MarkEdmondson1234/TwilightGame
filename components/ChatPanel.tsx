@@ -21,6 +21,8 @@ import {
   CHAT_BUTTON_HEIGHT_PX,
   CHAT_BUTTON_RIGHT_PX,
   CHAT_BUTTON_WIDTH_PX,
+  hasFloatingChatButton,
+  type TouchLayoutTier,
 } from '../utils/touchLayout';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTouchDevice } from '../hooks/useTouchDevice';
@@ -37,6 +39,8 @@ interface ChatPanelProps {
   onStopComposing: () => void;
   /** Smaller layout for short screens */
   compact?: boolean;
+  /** Touch screen height tier — compact/tiny move the Chat trigger into the top-right menu sheet */
+  touchTier?: TouchLayoutTier;
 }
 
 const ChatPanel: React.FC<ChatPanelProps> = ({
@@ -45,6 +49,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   onStartComposing,
   onStopComposing,
   compact = false,
+  touchTier = 'regular',
 }) => {
   const isTouchDevice = useTouchDevice();
   const [sending, setSending] = useState(false);
@@ -99,7 +104,8 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   };
 
   if (isTouchDevice) {
-    if (!isComposing)
+    if (!isComposing) {
+      if (!hasFloatingChatButton(touchTier)) return null;
       return (
         <button
           data-game-ui
@@ -115,6 +121,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
           Chat
         </button>
       );
+    }
     return (
       <MobileMenuShell className={`${zClass(Z_CHAT_PANEL)} bg-black/60`}>
         <form
