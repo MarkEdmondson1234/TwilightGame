@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  picnicNextStep,
+  sistersNextStep,
+  kittenNextStep,
+  lightsNextStep,
+  beachNextStep,
   cookingNextStep,
   gardeningNextStep,
   altheaNextStep,
@@ -95,5 +100,68 @@ describe('personal quest directions', () => {
         cobwebsRemaining: 0,
       }).action
     ).toBe('Return to Althea to hear her story');
+  });
+});
+
+describe('story objectives', () => {
+  const picnic = { blanket: false, basket: false, piles: 2, meals: 1, capacity: 3 };
+  it('follows the picnic conversations and counts real piles and packed meals', () => {
+    for (const stage of ['active', 'ask_mum_blanket', 'ask_mum_food']) {
+      expect(picnicNextStep(stage, picnic)?.where).toContain('Mum');
+    }
+    expect(picnicNextStep('shed_cleaning', picnic)?.action).toContain('2');
+    expect(picnicNextStep('cooking_problem', picnic)?.conversation?.npcId).toBe('shopkeeper');
+    expect(picnicNextStep('filling_basket', picnic)?.where).toContain('kitchen');
+    expect(picnicNextStep('filling_basket', picnic)?.action).toContain('Add Food');
+    expect(picnicNextStep('filling_basket', { ...picnic, basket: true })?.action).toContain('1/3');
+    expect(picnicNextStep('completed', picnic)).toBeUndefined();
+  });
+
+  it('requires both the right stage and the actual picnic items for a delivery', () => {
+    const packed = { ...picnic, meals: 3 };
+    expect(picnicNextStep('blanket_obtained', picnic)?.conversation).toBeUndefined();
+    expect(
+      picnicNextStep('blanket_obtained', { ...picnic, blanket: true })?.conversation?.kind
+    ).toBe('delivery');
+    expect(picnicNextStep('give_basket', packed)?.conversation).toBeUndefined();
+    expect(
+      picnicNextStep('give_basket', { ...picnic, basket: true })?.conversation
+    ).toBeUndefined();
+    expect(picnicNextStep('give_basket', { ...packed, basket: true })?.conversation?.kind).toBe(
+      'delivery'
+    );
+  });
+
+  it('takes the letter and photograph to Juniper separately, then returns to Althea', () => {
+    expect(sistersNextStep('letter_given', false, true)?.conversation).toBeUndefined();
+    expect(sistersNextStep('letter_given', true, false)?.conversation?.npcId).toBe('witch');
+    expect(sistersNextStep('photo_needed', true, false)?.action).toMatch(/photograph/i);
+    expect(sistersNextStep('photo_needed', true, false)?.conversation).toBeUndefined();
+    expect(sistersNextStep('photo_needed', false, true)?.conversation?.kind).toBe('delivery');
+    expect(sistersNextStep('photo_delivered', false, false)?.conversation?.npcId).toBe(
+      'old_woman_knitting'
+    );
+    expect(sistersNextStep('complete', true, true)).toBeUndefined();
+  });
+
+  it('points to the pending kitten choice on both branches', () => {
+    for (const stage of ['found', 'search_owner', 'adopt', 'let_go']) {
+      expect(kittenNextStep(stage)?.where).toContain('Make your choice');
+      expect(kittenNextStep(stage)?.conversation).toBeUndefined();
+    }
+    for (const stage of ['home', 'farewell']) expect(kittenNextStep(stage)).toBeUndefined();
+  });
+
+  it('explains the optional witch route and counts down only on the cautious path', () => {
+    expect(lightsNextStep('rumours', false, 0)?.details.join(' ')).toContain('Garden');
+    expect(lightsNextStep('rumours', true, 0)?.details.join(' ')).not.toContain('Garden');
+    expect(lightsNextStep('cautious_path', false, 2)?.action).toContain('2 days');
+    expect(lightsNextStep('cautious_path', false, 1)?.action).toContain('1 day');
+    for (const stage of ['brave_path', 'witch_path', 'cautious_path']) {
+      expect(lightsNextStep(stage, true, 0)?.action).toBeTruthy();
+      expect(lightsNextStep(stage, true, 0)?.conversation).toBeUndefined();
+    }
+    expect(lightsNextStep('resolution', true, 0)).toBeUndefined();
+    expect(beachNextStep('complete', true, true)).toBeUndefined();
   });
 });

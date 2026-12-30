@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../GameState', () => ({ gameState: { isQuestStarted: () => false } }));
-const state = vi.hoisted(() => ({ active: [] as string[], cooking: false, crops: 1 }));
+const state = vi.hoisted(() => ({
+  active: [] as string[],
+  cooking: false,
+  crops: 1,
+  stage: 'active',
+  item: '',
+}));
 vi.mock('../utils/CookingManager', () => ({
   cookingManager: {
     isRecipeBookUnlocked: () => state.cooking,
@@ -14,13 +20,13 @@ vi.mock('../utils/CookingManager', () => ({
 vi.mock('../utils/inventoryManager', () => ({
   inventoryManager: {
     getInventoryData: () => ({ items: [{ itemId: 'crop_carrot', quantity: state.crops }] }),
-    getQuantity: () => 0,
+    getQuantity: (id: string) => Number(id === state.item),
   },
 }));
 vi.mock('../utils/EventChainManager', () => ({
   eventChainManager: {
     getActiveChains: () => state.active.map((chainId) => ({ chainId })),
-    getProgress: () => ({ currentStageId: 'active' }),
+    getProgress: () => ({ currentStageId: state.stage }),
   },
 }));
 vi.mock('../utils/TimeManager', () => ({
@@ -43,6 +49,8 @@ beforeEach(() => {
   state.active = [];
   state.cooking = false;
   state.crops = 1;
+  state.stage = 'active';
+  state.item = '';
 });
 describe('quest conversation availability', () => {
   it('never advertises unaccepted or completed chains just because an item is in the bag', () => {
@@ -59,4 +67,18 @@ describe('quest conversation availability', () => {
     expect([...cues.keys()]).toEqual(['mum_kitchen', 'village_elder']);
     expect(cues.get('village_elder')?.kind).toBe('delivery');
   });
+});
+
+it('refreshes Juniper’s delivery cue as the active stage and bag change', () => {
+  state.active = ['estranged_sisters'];
+  state.stage = 'letter_given';
+  expect(readQuestConversations().size).toBe(0);
+  state.item = 'key_letter_from_althea';
+  expect(readQuestConversations().get('witch')?.kind).toBe('delivery');
+  state.stage = 'photo_needed';
+  expect(readQuestConversations().size).toBe(0);
+  state.item = 'photo';
+  expect(readQuestConversations().get('witch')?.kind).toBe('delivery');
+  state.active = [];
+  expect(readQuestConversations().size).toBe(0);
 });

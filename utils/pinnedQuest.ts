@@ -12,6 +12,11 @@ const SUPPORTED = [
   'cooking_lessons',
   'gardening_quest',
   'althea_chores',
+  'mr_fox_picnic',
+  'estranged_sisters',
+  'lost_kitten',
+  'mysterious_lights',
+  'eugene_and_shella',
 ] as const;
 export type PinnableQuestId = (typeof SUPPORTED)[number];
 
