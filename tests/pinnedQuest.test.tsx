@@ -94,3 +94,19 @@ describe('personal quest pin', () => {
     expect(getPinnedQuestId()).toBeNull();
   });
 });
+
+it.each([
+  'mr_fox_picnic',
+  'estranged_sisters',
+  'lost_kitten',
+  'mysterious_lights',
+  'eugene_and_shella',
+] as const)('pins and unpins %s while active', (id) => {
+  state.active = [id];
+  pinQuest(id);
+  expect(readPinnedQuest()?.id).toBe(id);
+  state.active = [];
+  expect(readPinnedQuest()).toBeUndefined();
+  pinQuest(null);
+  expect(getPinnedQuestId()).toBeNull();
+});

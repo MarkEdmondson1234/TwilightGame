@@ -14,6 +14,7 @@ import { eventChainManager } from '../utils/EventChainManager';
 import { EUGENE_QUEST_ID } from '../utils/npcs/forest/eugene';
 import { shopCounterProvider } from '../utils/interactions/providers/shopCounters';
 import { Season, TimeManager } from '../utils/TimeManager';
+import { readQuestConversations } from '../utils/readQuestNextSteps';
 
 const beachNPCs = (seaSide.layers ?? []).flatMap((layer) =>
   layer.type === 'npc' ? [layer.npc] : []
@@ -77,18 +78,24 @@ describe('Eugene and Shella', () => {
     node = await reply('shella', node, "Couldn't you wake him?");
     await reply('shella', node, "I'll find out what he's like");
     expect(gameState.getQuestStage(EUGENE_QUEST_ID)).toBe(1);
+    expect(readQuestConversations().has('eugene_night')).toBe(false);
+    setClock(23, Season.WINTER);
+    expect(readQuestConversations().has('eugene_night')).toBe(false);
 
     setClock(23);
+    expect(readQuestConversations().has('eugene_night')).toBe(true);
     node = await reply('eugene_night', 'greeting', "Shella would like to know what you're like");
     node = await reply('eugene_night', node, 'Do you ever wonder about her?');
     await reply('eugene_night', node, "I'll tell her you asked");
     expect(gameState.getQuestStage(EUGENE_QUEST_ID)).toBe(2);
 
     setClock(12);
+    expect(readQuestConversations().has('shella')).toBe(true);
     node = await reply('shella', 'greeting', 'I talked to Eugene!');
     node = await reply('shella', node, "He's just a chill owl");
     await reply('shella', node, "He's curious about you too. He wonders what makes you laugh");
     expect(gameState.isQuestCompleted(EUGENE_QUEST_ID)).toBe(true);
+    expect(readQuestConversations().has('shella')).toBe(false);
     await reply('shella', 'greeting', "How's Eugene?");
     setClock(23);
     await reply('eugene_night', 'greeting', 'Shella says hello');

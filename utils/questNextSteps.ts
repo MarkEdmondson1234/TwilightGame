@@ -1,6 +1,13 @@
 /** Read-only guidance: these functions never spend items or grant quest credit. */
 export interface QuestConversation {
-  npcId: 'mum_kitchen' | 'village_elder' | 'old_woman_knitting';
+  npcId:
+    | 'mum_kitchen'
+    | 'village_elder'
+    | 'old_woman_knitting'
+    | 'shopkeeper'
+    | 'witch'
+    | 'eugene_night'
+    | 'shella';
   kind: 'talk' | 'delivery';
   label: string;
   topic: string;
@@ -231,4 +238,243 @@ export function altheaNextStep(s: ChoresGuideState): QuestNextStep {
         : 'Ask Mum about baking and choose Chocolate cookies. You can leave another lesson unfinished and come back to it later.',
     ],
   };
+}
+
+function conversationStep(
+  npcId: QuestConversation['npcId'],
+  action: string,
+  where: string,
+  topic: string,
+  kind: QuestConversation['kind'] = 'talk'
+): QuestNextStep {
+  return { action, where, details: [topic], conversation: { npcId, kind, label: action, topic } };
+}
+
+interface PicnicState {
+  blanket: boolean;
+  basket: boolean;
+  piles: number;
+  meals: number;
+  capacity: number;
+}
+
+export function picnicNextStep(stage: string, s: PicnicState): QuestNextStep | undefined {
+  const fox = 'Outside the village shop';
+  const kitchen = 'Mum’s kitchen';
+  const shed = 'Seed shed in the common kitchen garden';
+  switch (stage) {
+    case 'active':
+      return {
+        action: 'Find a picnic blanket',
+        where: kitchen,
+        details: ['Mum might know where to look.'],
+      };
+    case 'ask_mum_blanket':
+      return conversationStep(
+        'mum_kitchen',
+        'Ask Mum about a blanket',
+        kitchen,
+        'Tell Mum about Mr Fox’s picnic.'
+      );
+    case 'shed_cleaning':
+      return {
+        action: `Tidy the shed · ${s.piles} ${s.piles === 1 ? 'pile' : 'piles'} left`,
+        where: shed,
+        details: ['Clear every pile to uncover the picnic blanket.'],
+      };
+    case 'blanket_obtained':
+      return s.blanket
+        ? conversationStep(
+            'shopkeeper',
+            'Give Mr Fox the blanket',
+            fox,
+            'Talk to Mr Fox with the blanket in your bag.',
+            'delivery'
+          )
+        : {
+            action: 'Find the picnic blanket',
+            where: shed,
+            details: ['The blanket needs to be in your bag.'],
+          };
+    case 'cooking_problem':
+      return conversationStep(
+        'shopkeeper',
+        'Offer Mr Fox help with food',
+        fox,
+        'Suggest asking Mum to help with the picnic.'
+      );
+    case 'ask_mum_food':
+      return conversationStep(
+        'mum_kitchen',
+        'Ask Mum for a picnic basket',
+        kitchen,
+        'Tell Mum that Mr Fox needs help with the food.'
+      );
+    case 'filling_basket':
+    case 'give_basket':
+      // Add Food is an interaction on the placed basket, before picking it up.
+      if (stage === 'filling_basket' || s.meals < s.capacity)
+        return {
+          action: `${s.basket ? 'Place the basket, then choose ' : ''}Add Food · ${s.meals}/${s.capacity}`,
+          where: s.basket ? 'Picnic basket in your bag' : 'Picnic basket in Mum’s kitchen',
+          details: [
+            'Choose Add Food on the placed basket. Pack a different dish in each space, then pick it up.',
+          ],
+        };
+      if (!s.basket)
+        return {
+          action: 'Pick up the picnic basket',
+          where: kitchen,
+          details: ['Look for the basket Mum left in the kitchen.'],
+        };
+      return conversationStep(
+        'shopkeeper',
+        'Give Mr Fox the full basket',
+        fox,
+        'Talk to Mr Fox to send him on his picnic.',
+        'delivery'
+      );
+  }
+}
+
+export function sistersNextStep(
+  stage: string,
+  letter: boolean,
+  photo: boolean
+): QuestNextStep | undefined {
+  const grove = 'Witch’s hut in the Hidden Grove beyond the old ruins';
+  const village = 'Althea by the village farm plots';
+  switch (stage) {
+    case 'letter_given':
+      return letter
+        ? conversationStep(
+            'witch',
+            'Deliver Althea’s letter to Juniper',
+            grove,
+            'Tell Juniper you have a letter from her sister.',
+            'delivery'
+          )
+        : {
+            action: 'Find Althea’s letter',
+            where: village,
+            details: ['Check your bag for the letter before visiting Juniper.'],
+          };
+    case 'photo_needed':
+      return photo
+        ? conversationStep(
+            'witch',
+            'Show Juniper the photograph',
+            grove,
+            'Offer Juniper the photograph of Althea.',
+            'delivery'
+          )
+        : {
+            action: 'Take a photograph of Althea',
+            where: village,
+            details: ['Use your camera, then bring the photograph to Juniper.'],
+          };
+    case 'photo_delivered':
+      return conversationStep(
+        'old_woman_knitting',
+        'Tell Althea the good news',
+        village,
+        'Offer to help her reach the old ruins.'
+      );
+  }
+}
+
+// These decisions happen in the choice pop-up, which the Journal can reopen.
+function choiceStep(action: string, detail: string): QuestNextStep {
+  return { action, where: 'Journal → Active Quests → Make your choice', details: [detail] };
+}
+
+export function kittenNextStep(stage: string): QuestNextStep | undefined {
+  switch (stage) {
+    case 'found':
+      return choiceStep(
+        'Decide how to help the kitten',
+        'Take the kitten by the well home or look for its owner.'
+      );
+    case 'search_owner':
+      return choiceStep(
+        'Choose a home for the kitten',
+        'Nobody in the village has lost a cat. Adopt the kitten or let it roam free.'
+      );
+    case 'adopt':
+      return choiceStep(
+        'Welcome the kitten home',
+        'Your new friend will live upstairs in your bedroom.'
+      );
+    case 'let_go':
+      return choiceStep(
+        'Say goodbye to the kitten',
+        'Wish the kitten well as it slips into the bushes.'
+      );
+  }
+}
+
+export function lightsNextStep(
+  stage: string,
+  witchReady: boolean,
+  daysLeft: number
+): QuestNextStep | undefined {
+  switch (stage) {
+    case 'rumours':
+      return choiceStep(
+        'Choose how to investigate the lights',
+        'Choose now to explore the Deep Forest at dusk or wait and see. ' +
+          (witchReady
+            ? 'You can also ask Juniper.'
+            : 'Finish The Witch’s Garden first if you want to ask Juniper.')
+      );
+    case 'cautious_path':
+      if (daysLeft > 0)
+        return {
+          action: `Wait ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'}`,
+          where: 'Anywhere',
+          details: ['The forest lights will fade on their own. Keep exploring while you wait.'],
+        };
+      break;
+    case 'brave_path':
+    case 'witch_path':
+      break;
+    default:
+      return;
+  }
+  return {
+    action: 'Watch for the end of the mystery',
+    where: 'Journal → History',
+    details: ['The story will finish on its own.'],
+  };
+}
+
+export function beachNextStep(
+  stage: string,
+  summer: boolean,
+  night: boolean
+): QuestNextStep | undefined {
+  const owl = stage === 'meet_eugene';
+  if (!owl && stage !== 'tell_shella') return;
+  const where = 'Beach';
+  const hours = owl ? '9 pm to 6 am' : '6 am to 9 pm';
+  const who = owl ? 'Eugene' : 'Shella';
+  if (!summer || owl !== night)
+    return {
+      action: summer ? `Visit ${who} from ${hours}` : `Visit ${who} in summer`,
+      where,
+      details: [`${who} is awake from ${hours}. Both neighbours spend summer at the beach.`],
+    };
+  return owl
+    ? conversationStep(
+        'eugene_night',
+        'Talk to Eugene',
+        where,
+        'Tell the owl that Shella wants to know what he’s like.'
+      )
+    : conversationStep(
+        'shella',
+        'Tell Shella about Eugene',
+        where,
+        'Tell Shella you talked to Eugene and that he’s curious about her too.'
+      );
 }

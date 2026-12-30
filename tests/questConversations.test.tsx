@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { cookingNextStep, gardeningNextStep, altheaNextStep } from '../utils/questNextSteps';
+import {
+  beachNextStep,
+  cookingNextStep,
+  gardeningNextStep,
+  altheaNextStep,
+} from '../utils/questNextSteps';
 import type { NPC } from '../types';
 const state = vi.hoisted(() => ({
   cue: undefined as unknown,
@@ -148,4 +153,16 @@ describe('useful quest conversations', () => {
     );
     expect(screen.getByText('Shop')).toBeInTheDocument();
   });
+});
+
+it('only points to the awake beach neighbour in summer', () => {
+  for (const [stage, night, npc] of [
+    ['meet_eugene', true, 'eugene_night'],
+    ['tell_shella', false, 'shella'],
+  ] as const) {
+    expect(beachNextStep(stage, true, night)?.conversation?.npcId).toBe(npc);
+    expect(beachNextStep(stage, true, !night)?.conversation).toBeUndefined();
+    expect(beachNextStep(stage, false, night)?.action).toMatch(/summer/i);
+    expect(beachNextStep(stage, false, night)?.conversation).toBeUndefined();
+  }
 });
