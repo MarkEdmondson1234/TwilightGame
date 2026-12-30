@@ -6,9 +6,15 @@
  * email form: Firebase's email sign-in is off, so it could only ever fail.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { getAuthService, getSyncManager } from '../../firebase/safe';
-import { isReturningFromSignIn, startSignIn, sunholoAuthUrl } from '../../firebase/sunholoAuth';
+import {
+  clearSignInRequest,
+  isAskedToSignIn,
+  isReturningFromSignIn,
+  startSignIn,
+  sunholoAuthUrl,
+} from '../../firebase/sunholoAuth';
 import { gameState } from '../../GameState';
 import { reportError } from '../../utils/errorReporting';
 
@@ -31,11 +37,11 @@ interface SignInButtonProps {
 
 export const SunholoSignInButton: React.FC<SignInButtonProps> = ({ colours, onError }) => {
   const [leaving, setLeaving] = useState(false);
-  const signIn = async () => {
+  const signIn = async (justSignedIn = false) => {
     setLeaving(true);
     onError('');
     try {
-      const address = await startSignIn();
+      const address = await startSignIn(justSignedIn);
       // The page is about to go: a guest's last minute must not go with it.
       gameState.flushSave();
       await getSyncManager().syncBeforeSignOut();
@@ -46,6 +52,20 @@ export const SunholoSignInButton: React.FC<SignInButtonProps> = ({ colours, onEr
       reportError(error, 'auth', { action: 'startSunholoSignIn' });
     }
   };
+
+  // Someone who followed a mailed link has signed in to the service, but not to
+  // the game. Go on for them, unless this browser has a player already.
+  const signInRef = useRef(signIn);
+  signInRef.current = signIn;
+  useEffect(() => {
+    if (!isAskedToSignIn()) return;
+    return getAuthService().onAuthStateChange(({ user, isLoading, mustSignInAgain }) => {
+      if (isLoading || !isAskedToSignIn()) return;
+      clearSignInRequest();
+      if (!user || user.isAnonymous || mustSignInAgain) void signInRef.current(true);
+    });
+  }, []);
+
   return (
     <div className="space-y-2">
       <button
@@ -61,7 +81,10 @@ export const SunholoSignInButton: React.FC<SignInButtonProps> = ({ colours, onEr
         {leaving ? 'Opening…' : 'Sign in'}
       </button>
       <p className="text-sm" style={{ color: colours.textLight }}>
-        Use the username and password your grown-up gave you. Grown-ups sign in with their email.
+        <strong>Children:</strong> use the username and password your grown-up gave you.
+        <br />
+        <strong>Grown-ups:</strong> use your email and password. New here? You need an invitation
+        first: ask the grown-up who told you about the game.
       </p>
     </div>
   );
