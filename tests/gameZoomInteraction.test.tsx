@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { usePinchZoom } from '../hooks/usePinchZoom';
 
 function touch(target: Element, x: number) {
@@ -11,7 +11,40 @@ function gesture(type: string, touches: ReturnType<typeof touch>[]) {
   act(() => window.dispatchEvent(event));
   return event;
 }
-afterEach(() => document.querySelectorAll('[data-game-world]').forEach((node) => node.remove()));
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+  document.querySelectorAll('[data-game-world]').forEach((node) => node.remove());
+});
+
+it('restores separate views after reload and clamps to the current room', () => {
+  let saved: string | null = null;
+  vi.spyOn(localStorage, 'getItem').mockImplementation(() => saved);
+  vi.spyOn(localStorage, 'setItem').mockImplementation((_, value) => {
+    saved = value;
+  });
+  const outdoors = renderHook(() => usePinchZoom());
+  act(() => outdoors.result.current.setZoomLevel(1.2));
+  outdoors.unmount();
+  const indoors = renderHook(() => usePinchZoom({ preferenceKey: 'interior' }));
+  act(() => indoors.result.current.setZoomLevel(0.6));
+  indoors.unmount();
+  expect(renderHook(() => usePinchZoom()).result.current.zoom).toBe(1.2);
+  expect(
+    renderHook(() => usePinchZoom({ preferenceKey: 'interior', minZoom: 0.7 })).result.current.zoom
+  ).toBe(0.7);
+});
+
+it('returns to the short-screen default on double tap', () => {
+  const world = document.createElement('div');
+  world.dataset.gameWorld = '';
+  document.body.appendChild(world);
+  const { result } = renderHook(() => usePinchZoom({ minZoom: 0.4, defaultZoom: 0.4 }));
+  act(() => result.current.setZoomLevel(1));
+  gesture('touchstart', [touch(world, 0)]);
+  gesture('touchstart', [touch(world, 0)]);
+  expect(result.current.zoom).toBe(0.4);
+});
 
 describe('game camera zoom', () => {
   it('retains the chosen outdoor view through a fitted interior', () => {
@@ -119,4 +152,35 @@ it('claims only a valid two-finger world start from native browser gestures', ()
   renderHook(() => usePinchZoom());
   expect(gesture('touchstart', [touch(menu, 0), touch(world, 100)]).defaultPrevented).toBe(false);
   expect(gesture('touchstart', [touch(world, 0), touch(world, 100)]).defaultPrevented).toBe(true);
+});
+
+it('keeps zoom usable with blocked storage', () => {
+  vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+    throw new Error('blocked');
+  });
+  vi.spyOn(localStorage, 'setItem').mockImplementation(() => {
+    throw new Error('blocked');
+  });
+  const { result } = renderHook(() => usePinchZoom());
+  expect(result.current.zoom).toBe(1);
+  act(() => result.current.setZoomLevel(0.7));
+  expect(result.current.zoom).toBe(0.7);
+});
+
+it('writes only once after the wheel settles', () => {
+  vi.useFakeTimers();
+  const write = vi.spyOn(localStorage, 'setItem');
+  const world = document.createElement('div');
+  world.dataset.gameWorld = '';
+  document.body.appendChild(world);
+  renderHook(() => usePinchZoom());
+  for (let step = 0; step < 3; step++) {
+    act(() => {
+      world.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY: 10 }));
+    });
+    act(() => vi.advanceTimersByTime(100));
+  }
+  expect(write).not.toHaveBeenCalled();
+  act(() => vi.advanceTimersByTime(300));
+  expect(write).toHaveBeenCalledTimes(1);
 });
