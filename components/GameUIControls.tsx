@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { uiAssets } from '../assets';
 import { EMOTES } from '../multiplayer/emotes';
-import { Z_HUD, zClass } from '../zIndex';
-import { SATCHEL_SIZE_PX, TOUCH_BOTTOM_GAP_PX } from '../utils/touchLayout';
+import { Z_HUD, Z_TOUCH_ACTION_MENU, zClass } from '../zIndex';
+import { SATCHEL_SIZE_PX, TOUCH_BOTTOM_GAP_PX, TOUCH_HUD_SIZE_PX, TOUCH_HUD_TOP_PX } from '../utils/touchLayout';
 
 interface GameUIControlsProps {
+  compact?: boolean;
+  onOpenChat?: () => void;
   showHelpBrowser: boolean;
   onToggleHelpBrowser: () => void;
   onOpenAccount?: () => void;
@@ -26,6 +28,8 @@ interface GameUIControlsProps {
  * - Dev buttons hidden (desktop only)
  */
 const GameUIControls: React.FC<GameUIControlsProps> = ({
+  compact = false,
+  onOpenChat,
   showHelpBrowser,
   onToggleHelpBrowser,
   onOpenAccount,
@@ -38,18 +42,69 @@ const GameUIControls: React.FC<GameUIControlsProps> = ({
 }) => {
   const [satchelExpanded, setSatchelExpanded] = useState(false);
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const grouped = isTouchDevice && compact;
+  const actions = [
+    ['Books', onOpenBooks],
+    ['Emotes', onOpenEmotes],
+    ['Chat', onOpenChat],
+    ['Help and settings', onToggleHelpBrowser],
+    ['Account', onOpenAccount],
+  ] as const;
+
   return (
     <>
+      {grouped && menuOpen && (
+        <div
+          data-game-ui
+          className="fixed inset-0 bg-black/20"
+          style={{ zIndex: Z_TOUCH_ACTION_MENU }}
+          onClick={() => setMenuOpen(false)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') setMenuOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-label="Game menu"
+            className="absolute grid grid-cols-2 gap-1 overflow-y-auto rounded-xl border-2 border-[#8b7355] bg-[#f5f0e1] p-2 font-serif text-sm font-bold text-[#5a4636] shadow-lg"
+            style={{
+              right: 'max(8px, env(safe-area-inset-right))',
+              top: 'max(8px, env(safe-area-inset-top))',
+              maxHeight: 'calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))',
+            }}
+          >
+            {actions.map(([label, action]) =>
+              action ? (
+                <button
+                  key={label}
+                  className="rounded-lg bg-[#e8dcc8] px-3"
+                  style={{ minHeight: TOUCH_HUD_SIZE_PX }}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    action();
+                  }}
+                >
+                  {label}
+                </button>
+              ) : null
+            )}
+            <button autoFocus style={{ minHeight: TOUCH_HUD_SIZE_PX }} onClick={() => setMenuOpen(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
       {/* Help Button - Top Right (cottagecore styled) */}
       <div
         data-game-ui
         className={`absolute right-2 flex items-center gap-2 ${zClass(Z_HUD)}`}
         style={{
-          top: 'calc(8px + env(safe-area-inset-top, 0px))',
+          top: `calc(${TOUCH_HUD_TOP_PX}px + env(safe-area-inset-top, 0px))`,
           right: 'max(8px, env(safe-area-inset-right))',
         }}
       >
-        {isTouchDevice && onOpenBooks && (
+        {isTouchDevice && !grouped && onOpenBooks && (
           <button
             onClick={onOpenBooks}
             aria-label="Books"
@@ -59,7 +114,7 @@ const GameUIControls: React.FC<GameUIControlsProps> = ({
             <img src={uiAssets.book_journal} alt="" className="w-8 h-9 object-contain" />
           </button>
         )}
-        {isTouchDevice && onOpenEmotes && (
+        {isTouchDevice && !grouped && onOpenEmotes && (
           <button
             onClick={onOpenEmotes}
             aria-label="Emotes and game icons"
@@ -78,8 +133,9 @@ const GameUIControls: React.FC<GameUIControlsProps> = ({
           </button>
         )}
         <button
-          onClick={onToggleHelpBrowser}
-          aria-label="Help and settings"
+          onClick={grouped ? () => setMenuOpen(true) : onToggleHelpBrowser}
+          aria-label={grouped ? 'Menu' : 'Help and settings'}
+          aria-expanded={grouped ? menuOpen : undefined}
           className={`${isTouchDevice ? 'w-11 h-11' : 'w-12 h-12'} rounded-full font-serif font-bold text-xl sm:text-2xl transition-all pointer-events-auto flex items-center justify-center`}
           style={{
             background: showHelpBrowser
@@ -92,7 +148,7 @@ const GameUIControls: React.FC<GameUIControlsProps> = ({
               : '0 4px 8px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.5)',
             transform: showHelpBrowser ? 'scale(1.1)' : 'scale(1)',
           }}
-          title="Help [F1]"
+          title={grouped ? 'Menu' : 'Help [F1]'}
         >
           {isTouchDevice ? (
             <svg

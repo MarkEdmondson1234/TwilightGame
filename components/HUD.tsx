@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useGameState } from '../hooks/useGameState';
-import { TimeManager, type GameTime } from '../utils/TimeManager';
+import { TOUCH_HUD_SIZE_PX, TOUCH_HUD_TOP_PX, type TouchLayoutTier } from '../utils/touchLayout';
+import { TimeManager, TimeOfDay, type GameTime } from '../utils/TimeManager';
 import { eventBus, GameEvent } from '../utils/EventBus';
 import { Z_HUD, zClass } from '../zIndex';
 import { getItem } from '../data/items';
@@ -24,6 +25,7 @@ function formatTimeRemaining(ms: number): string {
 
 interface HUDProps {
   compact?: boolean;
+  tier?: TouchLayoutTier;
   /** Name of the current map, shown top-right. A prop, not a manager read, so the memo below sees map changes. */
   mapName: string;
   /** Currently selected item ID (or null if nothing selected) */
@@ -39,7 +41,16 @@ interface HUDProps {
  * primitive prop, a selected game-state field, or its own 1 Hz clock, so it
  * renders when one of those changes and not otherwise.
  */
-const HUD: React.FC<HUDProps> = ({ mapName, selectedItemId, selectedItemQuantity, compact = false }) => {
+const HUD: React.FC<HUDProps> = ({
+  mapName,
+  selectedItemId,
+  selectedItemQuantity,
+  compact = false,
+  tier = 'regular',
+}) => {
+  const grouped = compact && tier !== 'regular';
+  const tiny = compact && tier === 'tiny';
+  const [expanded, setExpanded] = useState(false);
   const gold = useGameState((s) => s.gold);
   const forestDepth = useGameState((s) => s.forestDepth);
   // The lava levels are still inside the mines, but their names say how deep they are.
@@ -95,6 +106,30 @@ const HUD: React.FC<HUDProps> = ({ mapName, selectedItemId, selectedItemQuantity
   // Get the selected item details
   const selectedItemDef = selectedItemId ? getItem(selectedItemId) : null;
 
+  const clocks = (
+    <>
+      {/* Analog Clock (hours/minutes with rotating hands) */}
+      <div
+        className="relative rounded-full shrink-0"
+        style={
+          cloudSyncGlow
+            ? {
+                animation: 'cloudSyncPulse 1.2s ease-in-out infinite',
+                filter: 'drop-shadow(0 0 6px rgba(147, 130, 220, 0.8))',
+              }
+            : undefined
+        }
+      >
+        <AnalogClock currentTime={currentTime} size={compact ? 36 : 70} />
+      </div>
+
+      {/* Sundial Calendar (date/season) */}
+      <div className="shrink-0">
+        <SundialClock currentTime={currentTime} size={compact ? 36 : 70} />
+      </div>
+    </>
+  );
+
   return (
     <>
       {/* Top-left: Wallet + Equipped Item */}
@@ -103,32 +138,34 @@ const HUD: React.FC<HUDProps> = ({ mapName, selectedItemId, selectedItemQuantity
         style={{
           top: 'calc(8px + env(safe-area-inset-top, 0px))',
           left: 'max(8px, env(safe-area-inset-left))',
-          maxWidth: compact ? 'calc(50% - 100px)' : undefined,
+          maxWidth: grouped ? 'calc(50% - 144px)' : compact ? 'calc(50% - 100px)' : undefined,
           flexWrap: compact ? 'wrap' : undefined,
         }}
       >
         {/* Floating Wallet - Gold display */}
-        <div className="relative">
-          <img
-            src="/TwilightGame/assets-optimized/ui/wallet.png"
-            alt="Gold"
-            className={`${compact ? 'w-11 h-11' : 'w-[70px] h-[70px] sm:w-[88px] sm:h-[88px]'} drop-shadow-lg`}
-          />
-          <div
-            className="absolute inset-0 flex items-center justify-center"
-            style={{ paddingTop: '5px' }}
-          >
-            <span
-              className="text-lg sm:text-xl font-bold text-yellow-300"
-              style={{
-                textShadow:
-                  '2px 2px 4px rgba(0,0,0,0.8), -1px -1px 2px rgba(0,0,0,0.8), 1px -1px 2px rgba(0,0,0,0.8), -1px 1px 2px rgba(0,0,0,0.8)',
-              }}
+        {!tiny && (
+          <div className="relative">
+            <img
+              src="/TwilightGame/assets-optimized/ui/wallet.png"
+              alt="Gold"
+              className={`${compact ? 'w-11 h-11' : 'w-[70px] h-[70px] sm:w-[88px] sm:h-[88px]'} drop-shadow-lg`}
+            />
+            <div
+              className="absolute inset-0 flex items-center justify-center"
+              style={{ paddingTop: '5px' }}
             >
-              {gold}
-            </span>
+              <span
+                className="text-lg sm:text-xl font-bold text-yellow-300"
+                style={{
+                  textShadow:
+                    '2px 2px 4px rgba(0,0,0,0.8), -1px -1px 2px rgba(0,0,0,0.8), 1px -1px 2px rgba(0,0,0,0.8), -1px 1px 2px rgba(0,0,0,0.8)',
+                }}
+              >
+                {gold}
+              </span>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Equipped Item Display - only show when item is selected */}
         {selectedItemDef && (
@@ -219,7 +256,7 @@ const HUD: React.FC<HUDProps> = ({ mapName, selectedItemId, selectedItemQuantity
       <div
         className={`absolute right-16 sm:right-20 ${zClass(Z_HUD)} pointer-events-none`}
         style={{
-          top: 'calc(8px + env(safe-area-inset-top, 0px))',
+          top: `calc(${TOUCH_HUD_TOP_PX}px + env(safe-area-inset-top, 0px))`,
           ...(compact
             ? {
                 left: '50%',
@@ -231,62 +268,64 @@ const HUD: React.FC<HUDProps> = ({ mapName, selectedItemId, selectedItemQuantity
             : { right: 'calc(168px + env(safe-area-inset-right, 0px))' }),
         }}
       >
-        <div className={`flex items-start gap-2 ${compact ? 'justify-center items-center' : ''}`}>
-          {/* Location info to the left of clocks (cottagecore styled) */}
-          <div
-            className={
-              compact
-                ? 'px-2 py-1 rounded-lg min-w-0 text-center self-center'
-                : 'px-3 py-2 rounded-lg mt-2'
-            }
-            style={{
-              background: 'linear-gradient(135deg, #f5f0e1, #e8dcc8)',
-              border: '2px solid #8b7355',
-              boxShadow: '0 2px 6px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.5)',
-            }}
+        {grouped ? (
+          <button
+            data-game-ui
+            aria-expanded={expanded}
+            onClick={() => setExpanded((open) => !open)}
+            className="pointer-events-auto mx-auto flex max-w-full items-center gap-2 rounded-full border-2 border-[#8b7355] bg-[#f5f0e1] px-3 font-serif text-xs font-bold text-[#5a4636] shadow-md"
+            style={{ height: TOUCH_HUD_SIZE_PX }}
           >
-            <p
-              className={`${compact ? 'text-[11px] truncate' : 'text-xs whitespace-nowrap'} font-serif font-bold`}
-              title={mapName}
-              style={{ color: '#5a4636' }}
+            <span className="truncate">{mapName}</span>
+            {(forestDepth > 0 || caveDepth > 0) && <span>· {forestDepth || caveDepth}</span>}
+            {expanded ? clocks : (
+              <span className="whitespace-nowrap">
+                {currentTime.hour}:{String(currentTime.minute).padStart(2, '0')}{' '}
+                {currentTime.timeOfDay === TimeOfDay.NIGHT ? '☾' : '☀'}
+              </span>
+            )}
+            {tiny && <span aria-label="Gold" className="whitespace-nowrap">🪙 {gold}</span>}
+          </button>
+        ) : (
+          <div className={`flex items-start gap-2 ${compact ? 'justify-center items-center' : ''}`}>
+            {/* Location info to the left of clocks (cottagecore styled) */}
+            <div
+              className={
+                compact
+                  ? 'px-2 py-1 rounded-lg min-w-0 text-center self-center'
+                  : 'px-3 py-2 rounded-lg mt-2'
+              }
+              style={{
+                background: 'linear-gradient(135deg, #f5f0e1, #e8dcc8)',
+                border: '2px solid #8b7355',
+                boxShadow: '0 2px 6px rgba(0,0,0,0.15), inset 0 1px 0 rgba(255,255,255,0.5)',
+              }}
             >
-              {mapName}
-              {compact && (forestDepth > 0 || caveDepth > 0)
-                ? ` · ${forestDepth || caveDepth}`
-                : ''}
-            </p>
-            {!compact && forestDepth > 0 && (
-              <p className="text-[10px] font-serif" style={{ color: '#4a7c4a' }}>
-                Depth: {forestDepth}
+              <p
+                className={`${compact ? 'text-[11px] truncate' : 'text-xs whitespace-nowrap'} font-serif font-bold`}
+                title={mapName}
+                style={{ color: '#5a4636' }}
+              >
+                {mapName}
+                {compact && (forestDepth > 0 || caveDepth > 0)
+                  ? ` · ${forestDepth || caveDepth}`
+                  : ''}
               </p>
-            )}
-            {!compact && caveDepth > 0 && (
-              <p className="text-[10px] font-serif" style={{ color: '#6b546b' }}>
-                Depth: {caveDepth}
-              </p>
-            )}
-          </div>
+              {!compact && forestDepth > 0 && (
+                <p className="text-[10px] font-serif" style={{ color: '#4a7c4a' }}>
+                  Depth: {forestDepth}
+                </p>
+              )}
+              {!compact && caveDepth > 0 && (
+                <p className="text-[10px] font-serif" style={{ color: '#6b546b' }}>
+                  Depth: {caveDepth}
+                </p>
+              )}
+            </div>
 
-          {/* Analog Clock (hours/minutes with rotating hands) */}
-          <div
-            className="relative rounded-full shrink-0"
-            style={
-              cloudSyncGlow
-                ? {
-                    animation: 'cloudSyncPulse 1.2s ease-in-out infinite',
-                    filter: 'drop-shadow(0 0 6px rgba(147, 130, 220, 0.8))',
-                  }
-                : undefined
-            }
-          >
-            <AnalogClock currentTime={currentTime} size={compact ? 36 : 70} />
+            {clocks}
           </div>
-
-          {/* Sundial Calendar (date/season) */}
-          <div className="shrink-0">
-            <SundialClock currentTime={currentTime} size={compact ? 36 : 70} />
-          </div>
-        </div>
+        )}
       </div>
     </>
   );

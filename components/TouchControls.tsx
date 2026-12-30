@@ -1,13 +1,9 @@
-import { EMOTES } from '../multiplayer/emotes';
 import React, { useEffect, useRef, useState } from 'react';
 import { Z_TOUCH_CONTROLS, zClass } from '../zIndex';
 import { DpadPointerTracker, type DpadDirection } from '../utils/dpadPointers';
 import {
   DPAD_TOGGLE_OVERHANG_PX,
   DPAD_TOGGLE_SIZE_PX,
-  EMOTE_BUTTON_BOTTOM_PX,
-  EMOTE_BUTTON_RIGHT_PX,
-  EMOTE_BUTTON_SIZE_PX,
   TOUCH_BOTTOM_GAP_PX,
   TOUCH_SIDE_PADDING_PX,
   type TouchLayoutTier,
@@ -36,7 +32,6 @@ const HIT_ZONES: Record<Direction, React.CSSProperties> = {
 interface TouchControlsProps {
   onDirectionPress: (direction: Direction) => void;
   onDirectionRelease: (direction: Direction) => void;
-  onEmotePress?: () => void;
   /** Control size for the screen height — see getTouchLayoutTier in utils/touchLayout.ts. */
   tier?: TouchLayoutTier;
 }
@@ -61,7 +56,6 @@ const DPAD_SIZE_CLASS: Record<TouchLayoutTier, string> = {
 const TouchControls: React.FC<TouchControlsProps> = ({
   onDirectionPress,
   onDirectionRelease,
-  onEmotePress,
   tier = 'regular',
 }) => {
   const hidden = useDpadHidden();
@@ -192,27 +186,6 @@ const TouchControls: React.FC<TouchControlsProps> = ({
       >
         {hidden ? '✥' : '×'}
       </button>
-      {onEmotePress && (
-        <button
-          onClick={onEmotePress}
-          aria-label="Emotes"
-          className="no-touch-callout pointer-events-auto absolute bg-amber-700/90 rounded-full border-2 border-amber-400/70 text-xl shadow-md"
-          style={{
-            width: EMOTE_BUTTON_SIZE_PX,
-            height: EMOTE_BUTTON_SIZE_PX,
-            right: `max(${EMOTE_BUTTON_RIGHT_PX}px, env(safe-area-inset-right))`,
-            bottom: EMOTE_BUTTON_BOTTOM_PX,
-            touchAction: 'manipulation',
-          }}
-        >
-          <img
-            src={EMOTES[0].image}
-            alt=""
-            className="w-full h-full object-contain"
-            draggable={false}
-          />
-        </button>
-      )}
     </div>
   );
 };

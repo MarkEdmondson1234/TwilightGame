@@ -16,6 +16,7 @@ import {
   getTouchLayoutTier,
   getWorldMinZoom,
   quickBarLeft,
+  rightClusterFootprint,
 } from '../utils/touchLayout';
 import { QUICK_SLOT_COUNT } from '../components/QuickSlotBar';
 import { isDpadHidden, setDpadHidden } from '../utils/dpadPreference';
@@ -130,4 +131,11 @@ describe('Add to Home Screen tip', () => {
       })
     ).toBe(false);
   });
+});
+
+it.each([260, 390, 768])('reserves only visible right-hand controls at %i px', (height) => {
+  const { tier } = getTouchLayout(height);
+  expect(rightClusterFootprint(tier)).toEqual(
+    height < 600 ? { width: 68, height: 68 } : { width: 148, height: 140 }
+  );
 });

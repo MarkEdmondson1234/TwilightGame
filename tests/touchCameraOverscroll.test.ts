@@ -78,6 +78,8 @@ function edgeExits(): { exit: Position; player: Position }[] {
 
 describe('touch camera overscroll', () => {
   for (const [name, viewport] of [
+    ['tiny', { width: 568, height: 260 }],
+    ['tablet', { width: 1024, height: 768 }],
     ['phone', PHONE],
     ['iPad', IPAD],
   ] as const) {

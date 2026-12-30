@@ -99,6 +99,7 @@ const ChatPanel: React.FC<ChatPanelProps> = ({
   };
 
   if (isTouchDevice) {
+    if (!isComposing && compact) return null;
     if (!isComposing)
       return (
         <button

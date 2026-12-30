@@ -6,6 +6,7 @@
  * Renders nothing at all when you are alone, so single-player is untouched.
  */
 
+import { TOUCH_PRESENCE_TOP_PX } from '../utils/touchLayout';
 import React from 'react';
 import { Z_PRESENCE_INDICATOR, zClass } from '../zIndex';
 
@@ -24,7 +25,7 @@ const PresenceIndicator: React.FC<PresenceIndicatorProps> = ({ count, names, com
   return (
     <div
       className={`pointer-events-none fixed left-1/2 -translate-x-1/2 ${zClass(Z_PRESENCE_INDICATOR)}`}
-      style={{ top: compact ? 'calc(104px + env(safe-area-inset-top, 0px))' : '14px' }}
+      style={{ top: compact ? `calc(${TOUCH_PRESENCE_TOP_PX}px + env(safe-area-inset-top, 0px))` : '14px' }}
       title={names.join(', ')}
     >
       <div

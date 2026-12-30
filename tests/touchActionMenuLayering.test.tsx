@@ -109,19 +109,22 @@ describe('touch action menu stays clear of the controls', () => {
     expect(QUICK_BAR_HEIGHT_PX).toBeGreaterThanOrEqual(QUICK_SLOT_MAX_PX + 12);
   });
 
-  it('never opens over the D-pad, quick bar, chat or satchel, wherever the tap', () => {
-    const controls = getTouchControlRects(PHONE, getTouchLayout(PHONE.height));
-    const menu = { width: 250, height: 70 };
-    const bad: string[] = [];
-    for (let x = 0; x <= PHONE.width; x += 20) {
-      for (let y = 0; y <= PHONE.height; y += 15) {
-        const { left, top } = placeTouchMenu({ x, y }, menu, { left: 0, top: 0, ...PHONE }, controls);
-        const box = { left, top, right: left + menu.width, bottom: top + menu.height };
-        if (controls.some((c) => overlaps(box, c))) bad.push(`tap (${x}, ${y})`);
+  it.each([{ width: 568, height: 260 }, PHONE, { width: 1024, height: 768 }])(
+    'never opens over the D-pad, quick bar, chat or satchel at $width × $height',
+    (viewport) => {
+      const controls = getTouchControlRects(viewport, getTouchLayout(viewport.height));
+      const menu = { width: 250, height: 70 };
+      const bad: string[] = [];
+      for (let x = 0; x <= viewport.width; x += 20) {
+        for (let y = 0; y <= viewport.height; y += 15) {
+          const { left, top } = placeTouchMenu({ x, y }, menu, { left: 0, top: 0, ...viewport }, controls);
+          const box = { left, top, right: left + menu.width, bottom: top + menu.height };
+          if (controls.some((c) => overlaps(box, c))) bad.push(`tap (${x}, ${y})`);
+        }
       }
+      expect(bad, 'menu opened on top of a touch control').toEqual([]);
     }
-    expect(bad, 'menu opened on top of a touch control').toEqual([]);
-  });
+  );
 
   it('lifts a menu opened from a tap near the D-pad above it', () => {
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (

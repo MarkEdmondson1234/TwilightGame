@@ -27,13 +27,18 @@ describe('guidance card clearance', () => {
     ).toBeGreaterThanOrEqual(rightClusterFootprint().height);
   });
 
+  it('leaves room for the satchel alone on compact screens', () => {
+    const compact = css.match(/@media \(max-height: 599px\)[^{]*\{\s*\.activity-invitation\s*\{\s*--guidance-bottom-clearance:\s*(\d+)px/);
+    expect(Number(compact?.[1])).toBe(rightClusterFootprint('compact').height + 8);
+  });
+
   it('drops below the controls only on tiny screens, where the open card rises over them', () => {
     const tinyStart = css.indexOf('@media (max-height: 339px) and (pointer: coarse)');
     expect(tinyStart, 'the tiny-screen block is missing').toBeGreaterThanOrEqual(0);
     // 339 is TOUCH_TINY_MAX_HEIGHT_PX - 1: the tier where Z_QUEST_GUIDANCE_RAISED applies.
     expect(TOUCH_TINY_MAX_HEIGHT_PX - 1).toBe(339);
     const low = [...css.matchAll(/--guidance-bottom-clearance:\s*(\d+)px/g)].filter(
-      (m) => Number(m[1]) < rightClusterFootprint().height
+      (m) => Number(m[1]) < rightClusterFootprint('tiny').height
     );
     for (const m of low) {
       expect(

@@ -2930,6 +2930,7 @@ const App: React.FC = () => {
       {!activeNPC && !isAnyBookOpen && !ui.miniGame && !isCutscenePlaying && (
         <>
           <HUD
+            tier={touchLayout.tier}
             compact={isTouchDevice}
             mapName={currentMap?.name ?? 'Loading...'}
             selectedItemId={selectedItemSlot !== null ? inventoryItems[selectedItemSlot]?.id : null}
@@ -2967,6 +2968,8 @@ const App: React.FC = () => {
       {/* Game UI Controls - hidden during dialogue, books, minigames, or cutscenes */}
       {!activeNPC && !isAnyBookOpen && !ui.miniGame && !isCutscenePlaying && (
         <GameUIControls
+          compact={isCompactMode}
+          onOpenChat={isInWorld && isChatActive && !isAnyOverlayOpen ? startComposingChat : undefined}
           onOpenBooks={uiControlActions.openBooks}
           onOpenEmotes={toggleEmoteWheel}
           showHelpBrowser={ui.helpBrowser}
