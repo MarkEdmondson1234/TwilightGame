@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const cloud = vi.hoisted(() => ({
@@ -47,6 +47,7 @@ vi.mock('../utils/errorReporting', () => ({
   canSendPlayerReports: () => false,
 }));
 import HelpBrowser from '../components/HelpBrowser';
+import * as sunholo from '../firebase/sunholoAuth';
 
 describe('mobile account access', () => {
   beforeEach(() => {
@@ -68,6 +69,46 @@ describe('mobile account access', () => {
     expect(screen.queryByRole('heading', { name: 'Character' })).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Password')).toBeNull();
     expect(screen.getByRole('button', { name: 'Play as Guest' })).toBeEnabled();
+  });
+
+  describe('after a mailed link opened in this browser', () => {
+    const go = vi.fn();
+    const open = async (state: object) => {
+      vi.stubEnv('VITE_SUNHOLO_AUTH_URL', 'https://sign-in.example');
+      window.history.replaceState(null, '', '/TwilightGame/#signIn');
+      vi.spyOn(sunholo, 'startSignIn').mockImplementation(go);
+      cloud.subscribe.mockImplementation((cb) => {
+        cb({ user: null, isLoading: false, ...state });
+        return () => {};
+      });
+      render(<HelpBrowser initialTab="account" onClose={() => {}} />);
+      await waitFor(() => expect(cloud.prepare).toHaveBeenCalled());
+    };
+    beforeEach(() => go.mockReset().mockReturnValue(new Promise(() => {})));
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllEnvs();
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('goes on signing in to the game by itself, once', async () => {
+      await open({});
+      await waitFor(() => expect(go).toHaveBeenCalledWith(true));
+      expect(go).toHaveBeenCalledTimes(1);
+      expect(window.location.hash).toBe('');
+    });
+
+    it('waits until it knows who is playing', async () => {
+      await open({ isLoading: true });
+      await screen.findByRole('button', { name: 'Sign in' });
+      expect(go).not.toHaveBeenCalled();
+    });
+
+    it('leaves a player who is signed in already alone', async () => {
+      await open({ user: { uid: 'ida', isAnonymous: false, displayName: 'Ida' } });
+      await screen.findByText(/● Signed in/);
+      expect(go).not.toHaveBeenCalled();
+    });
   });
 
   it('offers Sunholo sign-in instead of Google once it is set up', () => {

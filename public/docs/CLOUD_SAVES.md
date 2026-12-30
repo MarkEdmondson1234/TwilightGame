@@ -19,7 +19,9 @@ Cloud Saves automatically backs up your game progress to the internet. This mean
 3. Follow the steps on the sign-in page. You come straight back to the game
 
 **Children** sign in with the username and password their grown-up gave them. No email needed.
-**Grown-ups** sign in with their email. Grown-ups join by invitation.
+**Grown-ups** sign in with their email and password. New here? You need an invitation first: ask the grown-up who told you about the game. Without one, the sign-in page cannot email you.
+
+The title screen says whether you are signed in. **Continue** only means there is a game saved on this device.
 
 Sharing a tablet? Choose **Sign Out** when you have finished, so the next player gets their own game.
 
@@ -78,7 +80,7 @@ Sign in from **Account** in Settings.
 
 **Children:** ask the grown-up who made your login. They can give you a new password.
 
-**Grown-ups:** choose **Reset my password** on the sign-in page.
+**Grown-ups:** choose **Reset my password** on the sign-in page. Open the link in the email on the device you want to play on, and it takes you into the game.
 
 ### Playing offline
 

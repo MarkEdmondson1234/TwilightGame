@@ -12,6 +12,7 @@
 import React, { useEffect, useState } from 'react';
 import '../src/styles/splash.css';
 import HelpBrowser from './HelpBrowser';
+import SignedInNote from './account/SignedInNote';
 import { TimeManager, Season } from '../utils/TimeManager';
 import { audioManager } from '../utils/AudioManager';
 import { CUTSCENE_DIR, SEASON_SCENES } from '../utils/splashScenes';
@@ -168,6 +169,7 @@ const SplashScreen: React.FC<SplashScreenProps> = ({
               >
                 Account / Multiplayer
               </button>
+              <SignedInNote />
               <button
                 onClick={() => setHelpTab('getting-started')}
                 className="mt-3 text-sm text-amber-100/70 hover:text-amber-100 transition-colors duration-200 cursor-pointer underline underline-offset-4"

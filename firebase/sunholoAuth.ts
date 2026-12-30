@@ -41,8 +41,19 @@ function base64Url(bytes: Uint8Array): string {
     .replace(/=+$/, '');
 }
 
-/** Remembers this sign-in and returns the address to go to. */
-export async function startSignIn(): Promise<string> {
+/** Where the service sends someone who followed a mailed link in this browser. */
+const SIGN_IN_HASH = '#signIn';
+export const isAskedToSignIn = (): boolean =>
+  !!sunholoAuthUrl() && window.location.hash === SIGN_IN_HASH;
+export function clearSignInRequest(): void {
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
+}
+
+/**
+ * Remembers this sign-in and returns the address to go to. `justSignedIn` lets
+ * the service use a sign-in from the last few minutes instead of asking again.
+ */
+export async function startSignIn(justSignedIn = false): Promise<string> {
   const service = sunholoAuthUrl();
   if (!service) throw new Error('Sign-in is not set up');
   returnError = null;
@@ -55,6 +66,7 @@ export async function startSignIn(): Promise<string> {
     return: window.location.origin + import.meta.env.BASE_URL,
     challenge: base64Url(new Uint8Array(hash)),
     lang: 'en',
+    ...(justSignedIn && { justSignedIn: '1' }),
   });
   return `${service}/login?${query}`;
 }
@@ -73,7 +85,9 @@ let finishing = false;
 /** True from landing back on the page until the ticket has been swapped. */
 export function isReturningFromSignIn(): boolean {
   return (
-    finishing || (!!sunholoAuthUrl() && /[#&](ticket|signInError)=/.test(window.location.hash))
+    finishing ||
+    isAskedToSignIn() ||
+    (!!sunholoAuthUrl() && /[#&](ticket|signInError)=/.test(window.location.hash))
   );
 }
 
