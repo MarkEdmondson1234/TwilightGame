@@ -688,9 +688,9 @@ export const ENABLE_BACKGROUND_ROOMS = true;  // Toggle feature
 
 ## Related Documents
 
-- [PIXI_MIGRATION.md](./PIXI_MIGRATION.md) - PixiJS rendering system
-- [MAP_GUIDE.md](../docs/MAP_GUIDE.md) - Map creation guide
-- [COORDINATE_GUIDE.md](../docs/COORDINATE_GUIDE.md) - Position system
+- [PIXI_MIGRATION.md](../implemented/PIXI_MIGRATION.md) - PixiJS rendering system
+- [MAP_GUIDE.md](../../docs/MAP_GUIDE.md) - Map creation guide
+- [COORDINATE_GUIDE.md](../../docs/COORDINATE_GUIDE.md) - Position system
 
 ---
 
