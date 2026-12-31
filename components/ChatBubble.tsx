@@ -109,14 +109,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
   if (isNPC) {
     return (
-      <div className="flex justify-start mb-3">
+      <div className="chat-message flex justify-start mb-3">
         <div
           style={{
-            maxWidth: '85%',
+            maxWidth: 'var(--bubble-width, 85%)',
             background: 'rgba(60, 50, 40, 0.85)',
-            border: '1px solid rgba(180, 140, 90, 0.4)',
+            border: 'var(--bubble-border, 1px) solid rgba(180, 140, 90, 0.4)',
             borderRadius: '12px 12px 12px 4px',
-            padding: '10px 14px',
+            padding: 'var(--bubble-padding, 10px 14px)',
             boxShadow: '0 2px 6px rgba(0, 0, 0, 0.3)',
           }}
         >
@@ -172,10 +172,10 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             className="leading-relaxed ai-dialogue-content"
             style={{
               fontFamily: FONT_FAMILY,
-              fontSize: 'clamp(0.85rem, 2vw, 1.05rem)',
+              fontSize: 'var(--bubble-font, clamp(0.85rem, 2vw, 1.05rem))',
               color: '#e8e8e8',
               textShadow: '0 1px 2px rgba(0,0,0,0.3)',
-              lineHeight: '1.55',
+              lineHeight: 'var(--bubble-leading, 1.55)',
               cursor: typewriter && !typewriterDone ? 'pointer' : undefined,
             }}
             onClick={typewriter && !typewriterDone ? skipTypewriter : undefined}
@@ -198,14 +198,14 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
 
   // Player message
   return (
-    <div className="flex justify-end mb-3">
+    <div className="chat-message flex justify-end mb-3">
       <div
         style={{
-          maxWidth: '80%',
+          maxWidth: 'var(--bubble-width, 80%)',
           background: 'rgba(76, 100, 76, 0.7)',
-          border: '1px solid rgba(140, 180, 120, 0.4)',
+          border: 'var(--bubble-border, 1px) solid rgba(140, 180, 120, 0.4)',
           borderRadius: '12px 12px 4px 12px',
-          padding: '10px 14px',
+          padding: 'var(--bubble-padding, 10px 14px)',
           boxShadow: '0 2px 6px rgba(0, 0, 0, 0.25)',
         }}
       >
@@ -228,9 +228,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
         <div
           style={{
             fontFamily: FONT_FAMILY,
-            fontSize: 'clamp(0.85rem, 2vw, 1.05rem)',
+            fontSize: 'var(--bubble-font, clamp(0.85rem, 2vw, 1.05rem))',
             color: '#e8f5e8',
-            lineHeight: '1.55',
+            lineHeight: 'var(--bubble-leading, 1.55)',
           }}
         >
           {content}

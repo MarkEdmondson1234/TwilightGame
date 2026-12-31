@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { isStandalone } from '../utils/homeScreen';
 
 const SHOWN_KEY = 'twilight.tip.homeScreen';
@@ -25,25 +25,37 @@ export function shouldSuggestHomeScreen(env: {
   return isIOS && !env.standalone && env.viewportHeight < SHORT_SCREEN_PX;
 }
 
-/** Show the tip once per device, the first time the player is in the world. */
-export function useHomeScreenTip(isInWorld: boolean, showToast: (message: string) => void): void {
+/** Remember dismissal on this device only, even if a menu interrupts the tip. */
+export function useHomeScreenTip(active: boolean, viewportHeight: number) {
+  const [visible, setVisible] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+
   useEffect(() => {
-    if (!isInWorld) return;
+    if (!active || dismissed) return;
     try {
-      if (window.localStorage.getItem(SHOWN_KEY)) return;
-      const nav = navigator;
-      const suggest = shouldSuggestHomeScreen({
-        userAgent: nav.userAgent,
-        platform: nav.platform,
-        maxTouchPoints: nav.maxTouchPoints ?? 0,
-        standalone: isStandalone(),
-        viewportHeight: window.innerHeight,
-      });
-      if (!suggest) return;
-      window.localStorage.setItem(SHOWN_KEY, '1');
-      showToast('Tip: tap Share, then "Add to Home Screen", to play full screen with more room.');
+      setVisible(
+        !window.localStorage.getItem(SHOWN_KEY) &&
+          shouldSuggestHomeScreen({
+            userAgent: navigator.userAgent,
+            platform: navigator.platform,
+            maxTouchPoints: navigator.maxTouchPoints ?? 0,
+            standalone: isStandalone(),
+            viewportHeight,
+          })
+      );
     } catch {
-      // Storage blocked: skip the tip rather than repeat it every visit.
+      setVisible(false);
     }
-  }, [isInWorld, showToast]);
+  }, [active, dismissed, viewportHeight]);
+
+  function dismiss() {
+    setDismissed(true);
+    try {
+      window.localStorage.setItem(SHOWN_KEY, '1');
+    } catch {
+      // Storage became unavailable. Keep it dismissed for this session.
+    }
+  }
+
+  return { showing: active && visible && !dismissed, dismiss };
 }

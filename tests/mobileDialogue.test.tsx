@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import React, { useRef, useState } from 'react';
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -96,6 +97,22 @@ describe('transition icon taps', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Back to village' })[1]);
     expect(onActivate).toHaveBeenCalledExactlyOnceWith(transition);
   });
+  it('combines the nearby icon and destination into one tiny-screen tap target', () => {
+    const onActivate = vi.fn();
+    render(
+      <TransitionIndicators
+        tiny
+        currentMap={map}
+        playerPos={{ x: 5, y: 5 }}
+        lastTransitionTime={0}
+        onActivate={onActivate}
+      />
+    );
+    const exit = screen.getByRole('button', { name: 'Back to village' });
+    expect(exit).toHaveTextContent('Back to village');
+    fireEvent.click(exit);
+    expect(onActivate).toHaveBeenCalledExactlyOnceWith(transition);
+  });
   it('does not display distant transitions', () => {
     render(
       <TransitionIndicators
@@ -178,4 +195,12 @@ describe('who you are talking to on a phone', () => {
     expect(portrait!.getAttribute('src')).toBe('/mum.png');
     expect(panel).toHaveTextContent('Mum');
   });
+});
+
+it('keeps long conversations and replies scrollable in tiny landscape dialogue', () => {
+  const css = readFileSync('src/styles/dialogue.css', 'utf8');
+  const tiny = css.split('@container dialogue-screen (height < 340px) and (orientation: landscape)')[1];
+  expect(tiny).toMatch(/\[data-dialogue-history\]\s*\{[^}]*max-height: 2lh/);
+  expect(tiny).toMatch(/\.dialogue-replies\s*\{[^}]*flex-direction: row/);
+  expect(tiny).toMatch(/\.dialogue-controls\s*\{[^}]*overflow-x: auto/);
 });
