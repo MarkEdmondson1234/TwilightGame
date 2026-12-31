@@ -1,6 +1,8 @@
 # Known Issues
 
-This document tracks known issues, bugs, and their solutions in the TwilightGame codebase.
+> **Historical notes only**: The entries below are resolved December 2025 reference notes kept for historical context. Active bugs and ongoing work are tracked in **GitHub Issues**, not in this file.
+
+This document tracks historical troubleshooting notes and their resolutions in the TwilightGame codebase.
 
 ## PixiJS Texture Loading Issues
 
