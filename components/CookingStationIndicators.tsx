@@ -1,3 +1,4 @@
+import { tinyPrompt } from '../utils/touchLayout';
 import React, { useEffect, useMemo, useState } from 'react';
 import { type Position } from '../types';
 import { TILE_SIZE } from '../constants';
@@ -16,6 +17,7 @@ import './CookingStationIndicators.css';
 
 interface CookingStationIndicatorsProps {
   currentMapId: string;
+  tiny?: boolean;
   playerPos: Position;
   gridOffset?: Position; // Offset for background-image rooms with centred layers
   tileSize?: number; // Effective tile size (includes viewport scaling for background-image rooms)
@@ -66,7 +68,7 @@ function useStations(mapId: string): CookingStation[] {
  *
  * Each cooking station on the current map — Mum's fireplace, a stove, a placed campfire —
  * glows gently the whole time the player is on the map. Standing beside one brings up a big
- * pulsing "Cook here" button: a real button, at least 56px tall, so it works on a touch
+ * pulsing "Cook here" button: a real button, at least 44px tall, so it works on a touch
  * screen; keyboard players can press E or C instead.
  *
  * Nothing shows until Mum has given the recipe book, because cooking needs it.
@@ -76,6 +78,7 @@ const CookingStationIndicators: React.FC<CookingStationIndicatorsProps> = ({
   currentMapId,
   playerPos,
   gridOffset,
+  tiny = false,
   tileSize = TILE_SIZE,
   blocked = false,
   onCook,
@@ -150,6 +153,7 @@ const CookingStationIndicators: React.FC<CookingStationIndicatorsProps> = ({
                 <button
                   type="button"
                   className="cooking-here-button"
+                  style={tiny ? { ...tinyPrompt, minWidth: 0, lineHeight: 1.2 } : undefined}
                   aria-label={isTeaFire ? 'Cook here: make your tea' : 'Cook here'}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -160,7 +164,7 @@ const CookingStationIndicators: React.FC<CookingStationIndicatorsProps> = ({
                   onMouseUp={(event) => event.stopPropagation()}
                   onTouchStart={(event) => event.stopPropagation()}
                 >
-                  <GameIcon icon={icon} size={26} />
+                  <GameIcon icon={icon} size={tiny ? 18 : 26} />
                   <span>
                     Cook here
                     {isTeaFire && <span className="cooking-here-hint">Make your tea here</span>}

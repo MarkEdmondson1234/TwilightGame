@@ -1,4 +1,4 @@
-import { EXIT_BUTTON_SIZE_PX } from '../utils/touchLayout';
+import { EXIT_BUTTON_SIZE_PX, tinyPrompt } from '../utils/touchLayout';
 import React from 'react';
 import { type MapDefinition, type Position, type Transition } from '../types';
 import { TILE_SIZE } from '../constants';
@@ -11,6 +11,7 @@ import { TRANSITION_ICON_RANGE } from '../utils/activateTransitionIndicator';
 interface TransitionIndicatorsProps {
   currentMap: MapDefinition;
   onActivate: (transition: Transition) => void;
+  tiny?: boolean;
   playerPos: Position;
   lastTransitionTime: number;
   gridOffset?: Position; // Offset for background-image rooms with centered layers
@@ -83,9 +84,10 @@ const ParchmentTooltip: React.FC<{
   label: string;
   screenX: number;
   screenY: number;
+  tiny: boolean;
   showKeyHint: boolean;
   onActivate: () => void;
-}> = ({ icon, label, screenX, screenY, showKeyHint, onActivate }) => (
+}> = ({ icon, label, screenX, screenY, tiny, showKeyHint, onActivate }) => (
   <button
     type="button"
     aria-label={label}
@@ -97,7 +99,8 @@ const ParchmentTooltip: React.FC<{
     className="world-ui absolute pointer-events-auto animate-tooltip-appear"
     style={{
       left: screenX,
-      top: screenY - 65,
+      // The combined prompt replaces the icon, including on the top map edge.
+      top: tiny ? screenY + tinyPrompt.minHeight / 2 : screenY - 65,
       padding: 0,
       border: 0,
       background: 'transparent',
@@ -131,6 +134,7 @@ const ParchmentTooltip: React.FC<{
         alignItems: 'center',
         gap: 8,
         whiteSpace: 'nowrap',
+        ...(tiny && tinyPrompt),
       }}
     >
       <GameIcon icon={icon} size={18} />
@@ -200,6 +204,7 @@ const TransitionIndicators: React.FC<TransitionIndicatorsProps> = ({
   onActivate,
   playerPos,
   gridOffset,
+  tiny = false,
   tileSize = TILE_SIZE,
 }) => {
   const offsetX = gridOffset?.x ?? 0;
@@ -230,15 +235,17 @@ const TransitionIndicators: React.FC<TransitionIndicatorsProps> = ({
         return (
           <React.Fragment key={`transition-${idx}`}>
             {/* Floating icon above the tile */}
-            <FloatingIcon
-              icon={icon}
-              colour={colour}
-              screenX={screenX}
-              screenY={screenY}
-              isClose={isVeryClose}
-              label={label}
-              onActivate={() => onActivate(transition)}
-            />
+            {!(tiny && isVeryClose) && (
+              <FloatingIcon
+                icon={icon}
+                colour={colour}
+                screenX={screenX}
+                screenY={screenY}
+                isClose={isVeryClose}
+                label={label}
+                onActivate={() => onActivate(transition)}
+              />
+            )}
 
             {/* Parchment tooltip when very close */}
             {isVeryClose && (
@@ -247,6 +254,7 @@ const TransitionIndicators: React.FC<TransitionIndicatorsProps> = ({
                 label={label}
                 screenX={screenX}
                 screenY={screenY}
+                tiny={tiny}
                 showKeyHint={!isTouchDevice}
                 onActivate={() => onActivate(transition)}
               />

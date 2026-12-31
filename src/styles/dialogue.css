@@ -239,3 +239,45 @@
     margin-top: 18px;
   }
 }
+
+/* Match the tiny touch tier, following the keyboard-sized dialogue viewport.
+   Keep the whole conversation in the existing scroller, two lines at a time. */
+@container dialogue-screen (height < 340px) and (orientation: landscape) {
+  .dialogue-header {
+    position: relative;
+  }
+  .dialogue-portrait {
+    position: absolute;
+    top: 100%;
+    left: 0;
+  }
+  .dialogue-content {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 44px) minmax(0, 1fr);
+  }
+  [data-dialogue-history] {
+    margin-left: 54px;
+    line-height: 22px;
+    max-height: 2lh;
+  }
+  [data-dialogue-history] .chat-message {
+    margin-bottom: 0;
+    --bubble-padding: 0 6px;
+    --bubble-width: 100%;
+    --bubble-border: 0px;
+    --bubble-font: 15px;
+    --bubble-leading: 22px;
+  }
+  .dialogue-controls {
+    overflow-x: auto;
+  }
+  .dialogue-replies {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .dialogue-reply {
+    max-width: 55cqw;
+    padding: 4px 10px;
+    overflow-wrap: anywhere;
+  }
+}

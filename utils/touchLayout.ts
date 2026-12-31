@@ -66,6 +66,14 @@ export const SATCHEL_SIZE_PX = 60;
 /** Diameter of the tappable map exit, centred on the tile's top edge. */
 export const EXIT_BUTTON_SIZE_PX = 48;
 
+/** Tiny prompts combine the icon and label in a single row above the tile. */
+export const tinyPrompt = {
+  minHeight: 44,
+  gap: 4,
+  padding: '2px 8px',
+  fontSize: 14,
+} as const;
+
 /** Chat button, above the satchel. */
 export const CHAT_BUTTON_RIGHT_PX = 84;
 export const CHAT_BUTTON_BOTTOM_PX = 96;

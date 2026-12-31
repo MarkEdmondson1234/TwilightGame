@@ -78,6 +78,24 @@ describe('cooking station indicators', () => {
     expect(onCook).toHaveBeenCalledOnce();
   });
 
+  it('keeps the tea cue and cooking action on the smaller button', () => {
+    state.teaPending = true;
+    const onCook = vi.fn();
+    render(
+      <CookingStationIndicators
+        tiny
+        currentMapId="mums_kitchen"
+        playerPos={BY_THE_FIRE}
+        onCook={onCook}
+      />
+    );
+    const button = screen.getByRole('button', { name: /Cook here/ });
+    expect(button.style.minHeight).toBe('44px');
+    expect(button.textContent).toContain('Make your tea here');
+    fireEvent.click(button);
+    expect(onCook).toHaveBeenCalledOnce();
+  });
+
   it('marks the fireplace for the tea lesson, and stops once the first cup is made', () => {
     state.teaPending = true;
     renderAt(BY_THE_FIRE);
