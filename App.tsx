@@ -288,9 +288,7 @@ const App: React.FC = () => {
   // ready to go straight into gameplay.
   const [helpInitialTab, setHelpInitialTab] = useState('getting-started');
   const [autoResume] = useState(() =>
-    shouldAutoResume(
-      getSplashResume(gameState.getSelectedCharacter(), TimeManager.getCurrentTime())
-    )
+    shouldAutoResume(getSplashResume(gameState.getSelectedCharacter(), TimeManager.getCurrentTime()))
   );
   const [showSplashScreen, setShowSplashScreen] = useState(!autoResume);
 
@@ -591,11 +589,7 @@ const App: React.FC = () => {
   const [loadedMapId, setLoadedMapId] = useState<string | null>(null);
   const changingMap = USE_PIXI_RENDERER && loadedMapId !== null && loadedMapId !== currentMapId;
   const isUIActive =
-    isAnyOverlayOpen ||
-    showSplashScreen ||
-    needsLandscape ||
-    isMobileCommunicationOpen ||
-    changingMap;
+    isAnyOverlayOpen || showSplashScreen || needsLandscape || isMobileCommunicationOpen || changingMap;
   useEffect(() => {
     const release = () => {
       for (const key of Object.keys(keysPressed)) keysPressed[key] = false;
@@ -1965,9 +1959,7 @@ const App: React.FC = () => {
   const isCompactMode = useMemo(() => {
     return isCompactTouchLayout(viewportSize.height);
   }, [viewportSize.height]);
-  const dpadHidden = useDpadHidden(
-    isTouchDevice ? getTouchLayoutTier(viewportSize.height) : 'regular'
-  );
+  const dpadHidden = useDpadHidden(isTouchDevice ? getTouchLayoutTier(viewportSize.height) : 'regular');
   const touchLayout = useMemo(
     () => getTouchLayout(viewportSize.height, dpadHidden),
     [viewportSize.height, dpadHidden]
@@ -2992,9 +2984,7 @@ const App: React.FC = () => {
       {!activeNPC && !isAnyBookOpen && !ui.miniGame && !isCutscenePlaying && (
         <GameUIControls
           compact={isCompactMode}
-          onOpenChat={
-            isInWorld && isChatActive && !isAnyOverlayOpen ? startComposingChat : undefined
-          }
+          onOpenChat={isInWorld && isChatActive && !isAnyOverlayOpen ? startComposingChat : undefined}
           onOpenBooks={uiControlActions.openBooks}
           onOpenEmotes={toggleEmoteWheel}
           showHelpBrowser={ui.helpBrowser}
@@ -3695,9 +3685,7 @@ const App: React.FC = () => {
         </div>
       )}
       {changingMap && !isLoadingCutscene && !isCutscenePlaying && (
-        <div
-          className={`fixed inset-0 bg-black text-white grid place-items-center ${zClass(Z_LOADING)}`}
-        >
+        <div className={`fixed inset-0 bg-black text-white grid place-items-center ${zClass(Z_LOADING)}`}>
           <span role="status">Loading…</span>
         </div>
       )}
