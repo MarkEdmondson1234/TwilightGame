@@ -73,7 +73,7 @@ class PresenceService {
     authService.onBeforeSignOut(() => this.leaveRoom());
   }
 
-  /** True when presence can actually be published — Firebase up and signed in. */
+  /** True when presence can actually be published — Firebase up, signed in and sharing the world. */
   isAvailable(): boolean {
     return this.getStatus().available;
   }
@@ -94,6 +94,7 @@ class PresenceService {
       return { available: false, reason: 'database-init-failed', ...base };
     }
     if (!authService.isAuthenticated()) return { available: false, reason: 'signed-out', ...base };
+    if (isLookingOnly(authService)) return { available: false, reason: 'not-sharing', ...base };
 
     return { available: true, reason: null, ...base };
   }
@@ -154,15 +155,12 @@ class PresenceService {
     try {
       this.#watchServerClock(db);
       const roomRef = ref(db, `${PRESENCE_ROOT}/${mapId}`);
-      // A guest sees the others without being seen, so has no record of their own.
-      this.selfRef = isLookingOnly(authService)
-        ? null
-        : ref(db, `${PRESENCE_ROOT}/${mapId}/${uid}`);
+      this.selfRef = ref(db, `${PRESENCE_ROOT}/${mapId}/${uid}`);
       this.roomMapId = mapId;
 
       // Arm before the first write, so a crash between the two cannot leave a
       // ghost behind.
-      if (this.selfRef) await onDisconnect(this.selfRef).remove();
+      await onDisconnect(this.selfRef).remove();
       if (thisJoin !== this.roomChange) return false;
 
       const handle = (type: 'joined' | 'changed') => (snapshot: ChildSnapshot) => {
@@ -229,6 +227,8 @@ class PresenceService {
       // perfectly silent: our own writes still land, so everyone sees us, and
       // we see an empty map — one-way multiplayer with nothing to look at.
       const cancelled = (listener: string) => (error: Error) => {
+        // Expected if this player turns out not to share the world.
+        if (isLookingOnly(authService)) return;
         console.warn(`[Presence] Listener "${listener}" for "${mapId}" was cancelled:`, error);
         reportErrorOnce(error, 'presence', { room: mapId, listener }, `cancelled:${mapId}`);
       };

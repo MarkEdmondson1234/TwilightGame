@@ -736,7 +736,15 @@ const HelpBrowser: React.FC<HelpBrowserProps> = ({
                           and what you make.
                         </p>
                       )}
-                      {(authState.user.isAnonymous || authState.mustSignInAgain) &&
+                      {authState.waitingToShare && (
+                        <p className="text-sm" style={{ color: colours.text }}>
+                          You can play, and your game is saved. A game admin has not let your group
+                          join the other players yet. Once they have, sign in again here.
+                        </p>
+                      )}
+                      {(authState.user.isAnonymous ||
+                        authState.mustSignInAgain ||
+                        authState.waitingToShare) &&
                         sunholoAuthUrl() && (
                           <SunholoSignInButton colours={colours} onError={setAuthError} />
                         )}

@@ -29,6 +29,17 @@ export interface Invite {
   state: 'open' | 'accepted' | 'expired' | 'cancelled';
 }
 
+/** A family or class, as a game admin sees it. */
+export interface PlayerGroup {
+  id: string;
+  name: string;
+  /** In the shared world with the others */
+  shared: boolean;
+  adults: { name: string; email: string }[];
+  /** How many children's logins it has */
+  children: number;
+}
+
 export function sunholoAuthUrl(): string | null {
   const url = import.meta.env.VITE_SUNHOLO_AUTH_URL as string | undefined;
   return url ? url.replace(/\/+$/, '') : null;
@@ -165,8 +176,8 @@ export function myGroupUrl(): string | null {
   return service && `${service}/my-group`;
 }
 
-async function invites<T>(idToken: string, body?: object): Promise<T> {
-  const response = await fetch(`${sunholoAuthUrl()}/invites`, {
+async function ask<T>(path: string, idToken: string, body?: object): Promise<T> {
+  const response = await fetch(`${sunholoAuthUrl()}${path}`, {
     method: body ? 'POST' : 'GET',
     headers: { authorization: `Bearer ${idToken}`, 'content-type': 'application/json' },
     ...(body && { body: JSON.stringify(body) }),
@@ -178,9 +189,21 @@ async function invites<T>(idToken: string, body?: object): Promise<T> {
 }
 
 export const listInvites = async (idToken: string): Promise<Invite[]> =>
-  (await invites<{ invites: Invite[] }>(idToken)).invites;
+  (await ask<{ invites: Invite[] }>('/invites', idToken)).invites;
 
 export const sendInvite = (
   idToken: string,
   invite: { email: string; name: string; group: string; locale: 'en' | 'da' }
-): Promise<Invite> => invites<Invite>(idToken, invite);
+): Promise<Invite> => ask<Invite>('/invites', idToken, invite);
+
+/** Every group, those outside the shared world first. Game admins only. */
+export const listGroups = async (idToken: string): Promise<PlayerGroup[]> =>
+  (await ask<{ groups: PlayerGroup[] }>('/groups', idToken)).groups;
+
+/** Lets a group into the shared world, or takes it out. */
+export const shareWorld = (
+  idToken: string,
+  groupId: string,
+  shared: boolean
+): Promise<{ shared: boolean }> =>
+  ask(`/groups/${encodeURIComponent(groupId)}/world`, idToken, { shared });

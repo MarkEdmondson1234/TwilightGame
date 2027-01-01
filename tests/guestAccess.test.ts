@@ -6,10 +6,10 @@
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readdirSync, readFileSync } from 'fs';
-import { isLookingOnly } from '../firebase/guestAccess';
+import { howToJoinIn, isLookingOnly } from '../firebase/guestAccess';
 
-const auth = (isAnonymous: boolean, mustSignInAgain = false) => ({
-  getState: () => ({ isAnonymous, mustSignInAgain }),
+const auth = (isAnonymous: boolean, mustSignInAgain = false, waitingToShare = false) => ({
+  getState: () => ({ isAnonymous, mustSignInAgain, waitingToShare }),
 });
 
 describe('guests', () => {
@@ -23,6 +23,19 @@ describe('guests', () => {
     expect(isLookingOnly(auth(false))).toBe(false);
     // Signed in before the change: the rules refuse them as well.
     expect(isLookingOnly(auth(false, true))).toBe(true);
+    // Signed in, but no admin has let their group in.
+    expect(isLookingOnly(auth(false, false, true))).toBe(true);
+    expect(howToJoinIn(auth(false, false, true))).toContain('admin');
+    expect(howToJoinIn(auth(true))).toContain('Sign in');
+  });
+
+  it('do not meet the other players', () => {
+    const { rules } = JSON.parse(readFileSync('database.rules.json', 'utf8'));
+    for (const [root, rooms] of Object.entries<Record<string, Record<string, string>>>(rules)) {
+      for (const room of Object.values(rooms)) {
+        expect(room['.read'], root).toBe('auth.token.world === true');
+      }
+    }
   });
 
   it('are refused by every shared rule', () => {

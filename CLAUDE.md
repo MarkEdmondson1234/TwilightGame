@@ -37,7 +37,8 @@ Firebase provides cloud saves via Firestore and cross-player features (NPC gossi
 returns with a one-minute ticket, which `completeSunholoSignIn()` swaps for a Firebase token **before**
 `authService.initialize()`, so sync never compares the departing guest and the arriving player with one
 save. Roles (`admin`, `adult`) come from the token's claims.
-**Guests look but do not add** where this is on: the rules want the `world` claim for every shared write,
+**Guests look but do not add, and do not meet the others** where this is on: the Realtime Database rules want the
+`world` claim for reading too (who is here, chat, battles), and the rules want the `world` claim for every shared write,
 and every shared write in `firebase/` first asks `isLookingOnly()` (`firebase/guestAccess.ts`), so a guest's
 changes stay on their device. A new shared write needs both; `tests/guestAccess.test.ts` checks. Check the whole flow in a real browser with
 `scripts/account-check.mjs` (its header says how) against the test project `twilightgame-dev`, never the
@@ -57,7 +58,9 @@ there, or it silently stays on one device. `tests/localProgress.test.ts` fails o
 
 **Signed in but refused:** shared writes need the `world` claim that Sunholo sign-in gives. A Google
 session from before it has none, so `authService` sets `mustSignInAgain`, `isLookingOnly()` treats the
-player as a guest and `useSaveReminder` asks them to sign in again.
+player as a guest and `useSaveReminder` asks them to sign in again. `world: false` is different: the
+sign-in is fine, but no game admin has let their group into the shared world (`waitingToShare`).
+Admins choose under Account, "Who shares the world"; it takes effect at the next sign-in.
 
 **IMPORTANT — Safe imports:** Components must import from `firebase/safe` (not `firebase/index`) to avoid crashing when the `firebase` npm package is not installed:
 
@@ -147,9 +150,9 @@ implementation notes: [`design_docs/planned/MULTIPLAYER.md`](design_docs/planned
    two lists drift.
    Free-text chat now exists alongside emotes (`multiplayer/chat.ts`), enabled deliberately by the
    owner for a group of children who know each other. It is **not** moderated: what protects players
-   is that the world is accounts-only, messages are attributed and length-capped in the rules, and
-   nothing is stored durably against a player. Anyone who creates an account can join and type, so
-   if that group ever widens, restrict the shared world before widening it.
+   is that only groups a game admin let in can read or write it, messages are attributed and length-capped in the rules, and
+   nothing is stored durably against a player. Keep both halves of that rule: reading needs the `world`
+   claim as much as writing does.
    `tests/chatRules.test.ts` fails if the client and server-side length caps drift.
 3. **Anything in the shared simulation must be deterministic.** Time and weather already are.
    NPC wander and fairy spawns use `utils/seededRandom.ts` keyed on `(id, time slot)`.
@@ -425,7 +428,7 @@ manager's own domain) goes through `characterData` in `utils/CharacterData.ts` �
 Managers (CookingManager, FriendshipManager, …) track state locally as the source of truth,
 load from `characterData` once in `initialise()`, save via `characterData` on change, and never
 read GameState during a save — reading GameState and writing it back is the stale-data bug this
-API exists to prevent. (A few managers — Cooking, Magic, Decoration — still *load* via
+API exists to prevent. (A few managers — Cooking, Magic, Decoration — still _load_ via
 `gameState.load*State()`; don't copy that.)
 
 ### DRY Principle
@@ -489,24 +492,24 @@ and root causes (coordinate pipeline, click detection, audio lifecycle, z-index 
 
 **Where things live** (root-level files are historical; new code goes in a folder):
 
-| Path | What |
-| --- | --- |
-| `App.tsx` | Main component (~3,500 lines — **over the 500-line rule**). **Read its navigation header first**: it maps every subsystem to the hook that owns it. Add logic to that `use*Controller`/hook and only *wire* it here |
-| `GameState.ts` + `state/` | Persistent game state singleton. GameState.ts is only the core (save, subscribe, reset); methods live by domain in `state/*.ts` (stamina, effects, exploration, seasonalEvents, weather, world, quests, characterDomains) and the save shape in `state/types.ts`. Callers still use `gameState.foo()` — read the header of GameState.ts before adding state |
-| `constants.ts` | Game constants, `TIMING`, `DEBUG` flags; re-exports `TILE_LEGEND`/`SPRITE_METADATA` |
-| `types/` (via `types.ts`) | Shared types: `TileType` (`types/core.ts`, append-only numeric enum), `Position`, `MapDefinition`, … |
-| `assets.ts` | Every asset URL, grouped by kind (`groceryAssets`, `npcAssets`, …) |
-| `hooks/` | Input (`useKeyboardControls`, `useTouchControls`, `useMouseControls`), movement/collision, and the domain controllers: `useMovementController`, `useInteractionController`, `useEnvironmentController`, `useMultiplayerController` |
-| `utils/` | Managers (`farmManager`, `inventoryManager`, `StaminaManager`, `TimeManager`, `FriendshipManager`, …) and pure logic: `gameInitializer`, `actionHandlers`, `CharacterData`, `EventBus`, `seededRandom`, `mapUtils`, `testUtils` |
-| `utils/interactions/` | Click interaction providers — [README](utils/interactions/README.md) |
-| `utils/pixi/` | PixiJS layers — [README](utils/pixi/README.md) |
-| `maps/` | `MapManager` (SSoT), `index.ts` (registry + daily procedural seeds), `gridParser`, `colorSchemes`, `procedural.ts`, `definitions/` |
-| `maps/forest/` | The forest: `groundPlan.ts` (open wood with thickets as islands), `kinds.ts` (what each kind of wood has), `clearings.ts`, `stretches.ts` (waystones and landmarks), `generateForest.ts`. Put solid things down with `plot.solid`, never by writing to the grid. Keep it loose, for wandering rather than getting lost: `OPENED` and the widths in `groundPlan.ts` decide that |
-| `maps/mine/` | The mines: `maze.ts` (seeded maze), `generateMine.ts` (fills it), `themes.ts` (what each level has), `mineGrid.ts` (where a body can really stand). Put solid things down with `grid.tryPut`, never by writing to the grid, or a level can end up with no way through |
-| `data/` | Items (`data/items/<category>.ts`), tiles (`tiles.ts`), sprite metadata, recipes, shops, cutscenes, quests |
-| `components/` | React UI: `HUD`, `TouchControls`, `RadialMenu`, `dialogue/UnifiedDialogueBox`, `HelpBrowser` (F1), `DebugOverlay` (F3), … |
-| `minigames/` | Self-contained mini-games (`add-minigame` skill), each loaded on demand through `lazyMiniGame()` — a definition must never import its component directly |
-| `firebase/`, `multiplayer/` | Cloud saves and shared world (see above) |
+| Path                        | What                                                                                                                                                                                                                                                                                                                                                                           |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `App.tsx`                   | Main component (~3,500 lines — **over the 500-line rule**). **Read its navigation header first**: it maps every subsystem to the hook that owns it. Add logic to that `use*Controller`/hook and only _wire_ it here                                                                                                                                                            |
+| `GameState.ts` + `state/`   | Persistent game state singleton. GameState.ts is only the core (save, subscribe, reset); methods live by domain in `state/*.ts` (stamina, effects, exploration, seasonalEvents, weather, world, quests, characterDomains) and the save shape in `state/types.ts`. Callers still use `gameState.foo()` — read the header of GameState.ts before adding state                    |
+| `constants.ts`              | Game constants, `TIMING`, `DEBUG` flags; re-exports `TILE_LEGEND`/`SPRITE_METADATA`                                                                                                                                                                                                                                                                                            |
+| `types/` (via `types.ts`)   | Shared types: `TileType` (`types/core.ts`, append-only numeric enum), `Position`, `MapDefinition`, …                                                                                                                                                                                                                                                                           |
+| `assets.ts`                 | Every asset URL, grouped by kind (`groceryAssets`, `npcAssets`, …)                                                                                                                                                                                                                                                                                                             |
+| `hooks/`                    | Input (`useKeyboardControls`, `useTouchControls`, `useMouseControls`), movement/collision, and the domain controllers: `useMovementController`, `useInteractionController`, `useEnvironmentController`, `useMultiplayerController`                                                                                                                                             |
+| `utils/`                    | Managers (`farmManager`, `inventoryManager`, `StaminaManager`, `TimeManager`, `FriendshipManager`, …) and pure logic: `gameInitializer`, `actionHandlers`, `CharacterData`, `EventBus`, `seededRandom`, `mapUtils`, `testUtils`                                                                                                                                                |
+| `utils/interactions/`       | Click interaction providers — [README](utils/interactions/README.md)                                                                                                                                                                                                                                                                                                           |
+| `utils/pixi/`               | PixiJS layers — [README](utils/pixi/README.md)                                                                                                                                                                                                                                                                                                                                 |
+| `maps/`                     | `MapManager` (SSoT), `index.ts` (registry + daily procedural seeds), `gridParser`, `colorSchemes`, `procedural.ts`, `definitions/`                                                                                                                                                                                                                                             |
+| `maps/forest/`              | The forest: `groundPlan.ts` (open wood with thickets as islands), `kinds.ts` (what each kind of wood has), `clearings.ts`, `stretches.ts` (waystones and landmarks), `generateForest.ts`. Put solid things down with `plot.solid`, never by writing to the grid. Keep it loose, for wandering rather than getting lost: `OPENED` and the widths in `groundPlan.ts` decide that |
+| `maps/mine/`                | The mines: `maze.ts` (seeded maze), `generateMine.ts` (fills it), `themes.ts` (what each level has), `mineGrid.ts` (where a body can really stand). Put solid things down with `grid.tryPut`, never by writing to the grid, or a level can end up with no way through                                                                                                          |
+| `data/`                     | Items (`data/items/<category>.ts`), tiles (`tiles.ts`), sprite metadata, recipes, shops, cutscenes, quests                                                                                                                                                                                                                                                                     |
+| `components/`               | React UI: `HUD`, `TouchControls`, `RadialMenu`, `dialogue/UnifiedDialogueBox`, `HelpBrowser` (F1), `DebugOverlay` (F3), …                                                                                                                                                                                                                                                      |
+| `minigames/`                | Self-contained mini-games (`add-minigame` skill), each loaded on demand through `lazyMiniGame()` — a definition must never import its component directly                                                                                                                                                                                                                       |
+| `firebase/`, `multiplayer/` | Cloud saves and shared world (see above)                                                                                                                                                                                                                                                                                                                                       |
 
 ### Game Systems
 
@@ -691,7 +694,7 @@ Three things that are easy to get wrong here:
    renderer stays off there to save GPU memory, so `hooks/useDownloadAhead.ts` only fetches the
    files into the browser cache (`utils/downloadAhead.ts`). Before that the download began on the
    tap: 9–12 s of waiting on real devices. `getTexturesForMap()` lists the current season's art
-   *instead of* a tile's default image, never both. Guarded by `tests/downloadAhead.test.ts` and
+   _instead of_ a tile's default image, never both. Guarded by `tests/downloadAhead.test.ts` and
    `tests/mapTextureBudget.test.ts`.
 
 7. **A built game downloads WebP copies of its textures.** `scripts/webp-textures.mjs` (a Vite
@@ -783,7 +786,7 @@ add a keyword are in [`docs/ASSETS.md`](docs/ASSETS.md#image-optimisation).
 reproducible on every platform — but only with `palette: false`, which every PNG path sets; the
 colormap clean-up step that would otherwise catch a palette PNG shells out to `find` and does
 nothing on Windows. JPEG output (opaque room backgrounds) and WebP output (cutscene and title
-art) are lossy and *not* bit-identical across platforms, so they are only re-encoded when the source art or settings change, tracked in
+art) are lossy and _not_ bit-identical across platforms, so they are only re-encoded when the source art or settings change, tracked in
 `scripts/jpeg-source-manifest.json` — commit that file with the images. Guarded by
 `tests/animationSheets.test.ts` and `tests/jpegSourceManifest.test.ts`.
 
@@ -924,16 +927,16 @@ Check for an existing utility before writing one.
 **Tile coordinates** (`utils/mapUtils.ts`) — use these instead of inline `Math.floor()` on
 positions and hand-written 3×3 loops:
 
-| Function                                  | Purpose                                             |
-| ----------------------------------------- | --------------------------------------------------- |
-| `getTileCoords(pos)`                      | World position → tile coordinates                   |
-| `getAdjacentTiles(pos)`                   | Current tile + 4 cardinal neighbours                |
-| `getSurroundingTiles(pos)`                | 8 neighbours (no centre)                            |
-| `isSameTile(pos1, pos2)`                  | Same tile?                                          |
-| `getTileDistance(pos1, pos2)`             | Manhattan distance between tiles                    |
-| `getTilesInRadius(pos, radius)`           | All tiles in square radius                          |
-| `findTileTypeNearby(x, y, types, radius)` | Position of a nearby tile type, if any              |
-| `hasTileTypeNearby(x, y, types, radius)`  | Boolean version                                     |
+| Function                                  | Purpose                                |
+| ----------------------------------------- | -------------------------------------- |
+| `getTileCoords(pos)`                      | World position → tile coordinates      |
+| `getAdjacentTiles(pos)`                   | Current tile + 4 cardinal neighbours   |
+| `getSurroundingTiles(pos)`                | 8 neighbours (no centre)               |
+| `isSameTile(pos1, pos2)`                  | Same tile?                             |
+| `getTileDistance(pos1, pos2)`             | Manhattan distance between tiles       |
+| `getTilesInRadius(pos, radius)`           | All tiles in square radius             |
+| `findTileTypeNearby(x, y, types, radius)` | Position of a nearby tile type, if any |
+| `hasTileTypeNearby(x, y, types, radius)`  | Boolean version                        |
 
 **NPCs** — always build with the factories in `utils/npcs/createNPC.ts` (`createNPC`,
 `createStaticNPC`, `createWanderingNPC`); they fill in animation timestamps, defaults and
@@ -946,13 +949,13 @@ optional properties. Never hand-construct an NPC object.
 …) and use `zClass(Z_X)` for Tailwind. Depth sorting: `Z_PLAYER + Math.floor(feetY)`, never
 `feetY * 10` (escapes its range).
 
-| Range     | Layer                | Range     | Layer              |
-| --------- | -------------------- | --------- | ------------------ |
-| -100..-1  | Parallax backgrounds | 400-499   | Game overlays      |
-| 0-99      | World base, shadows  | 500-599   | Debug overlays     |
-| 100-199   | Player/NPC/placed    | 1000-1099 | HUD, touch controls|
-| 200-299   | Foreground sprites   | 2000-2099 | Modals, dialogue   |
-| 300-399   | Weather              | 3000+     | Tooltip, toast, loading, error |
+| Range    | Layer                | Range     | Layer                          |
+| -------- | -------------------- | --------- | ------------------------------ |
+| -100..-1 | Parallax backgrounds | 400-499   | Game overlays                  |
+| 0-99     | World base, shadows  | 500-599   | Debug overlays                 |
+| 100-199  | Player/NPC/placed    | 1000-1099 | HUD, touch controls            |
+| 200-299  | Foreground sprites   | 2000-2099 | Modals, dialogue               |
+| 300-399  | Weather              | 3000+     | Tooltip, toast, loading, error |
 
 New utilities get a test in `tests/` (`/** @vitest-environment node */` for pure logic).
 
@@ -987,24 +990,24 @@ These are the bugs that keep coming back. **Read the gotchas doc before touching
 
 ### Available Skills
 
-| Skill                    | Trigger Phrases                                                                                | Purpose                                                                                    |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| **dev-server**           | "start server", "launch game", "run dev"                                                       | Kill old servers, start fresh dev server                                                   |
-| **profile-game**         | "check performance", "profile", "FPS", "slowdown"                                              | Run headless performance tests; for CPU-side changes use `scripts/perf-cpu-profile.mjs`  |
-| **add-new-art**          | "add the new art", "I sent some pictures", "what art is waiting"                                | Take pictures from the private Add art page (`incoming-art/`) into the game, with a preview |
-| **add-tile-sprite**      | "add tile", "new sprite", "add flower", "add tree"                                             | Add tile assets with keyword optimization                                                  |
-| **add-npc-sprite**       | "add NPC", "new character", "add villager"                                                     | Add NPC sprites and factory functions                                                      |
-| **add-character-sprite** | "player sprite", "character customization"                                                     | Add player character layers                                                                |
-| **add-item**             | "add item", "item image", "ingredient", "shop item", "crop", "herb", "potion", "forageable plant" | Every kind of item: definition, sprite, shop stock, crop/herb growth sprites, forage sources |
-| **add-animation**        | "add animation", "particle effect", "weather effect"                                           | Add GIF animations to tiles/weather                                                        |
-| **add-pixi-component**   | "PixiJS", "WebGL", "particle system", "shader"                                                 | Add PixiJS rendering components                                                            |
-| **add-minigame**         | "create mini-game", "add mini-game", "new activity"                                            | Create self-contained mini-games (2 files + 1 registry line)                               |
-| **debug-production**     | "works locally but not deployed", "broken on the live site", "check Sentry", "can't reproduce" | Debug production-only bugs: Sentry via MCP, live console probe, deployed-bundle inspection |
-| **triage-player-reports** | "any new player reports", "what have players reported", "triage feedback" | Read "Report a problem" reports in Sentry, group them, open GitHub issues for the World loop (public repo: never quote a player) |
-| **setup-sentry-mcp**     | "set up Sentry", "Sentry MCP 401", "Sentry not connecting", "new machine setup"                | One-time Sentry MCP install for Claude Code + Pi: token, `.mcp.json`, restart, verify      |
-| **setup-firebase**       | "set up Firebase", "cloud saves", "Firebase credentials"                                       | Guided Firebase setup (`.env.local`, rules deploy)                                         |
-| **add-audio**            | "add sound", "music", "ambient audio", "sound effect"                                          | Add audio files and register them with AudioManager                                        |
-| **replace-emoji**        | "replace emoji", "hand-drawn icon"                                                             | Map an emoji to a hand-drawn PNG icon                                                      |
+| Skill                     | Trigger Phrases                                                                                   | Purpose                                                                                                                          |
+| ------------------------- | ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| **dev-server**            | "start server", "launch game", "run dev"                                                          | Kill old servers, start fresh dev server                                                                                         |
+| **profile-game**          | "check performance", "profile", "FPS", "slowdown"                                                 | Run headless performance tests; for CPU-side changes use `scripts/perf-cpu-profile.mjs`                                          |
+| **add-new-art**           | "add the new art", "I sent some pictures", "what art is waiting"                                  | Take pictures from the private Add art page (`incoming-art/`) into the game, with a preview                                      |
+| **add-tile-sprite**       | "add tile", "new sprite", "add flower", "add tree"                                                | Add tile assets with keyword optimization                                                                                        |
+| **add-npc-sprite**        | "add NPC", "new character", "add villager"                                                        | Add NPC sprites and factory functions                                                                                            |
+| **add-character-sprite**  | "player sprite", "character customization"                                                        | Add player character layers                                                                                                      |
+| **add-item**              | "add item", "item image", "ingredient", "shop item", "crop", "herb", "potion", "forageable plant" | Every kind of item: definition, sprite, shop stock, crop/herb growth sprites, forage sources                                     |
+| **add-animation**         | "add animation", "particle effect", "weather effect"                                              | Add GIF animations to tiles/weather                                                                                              |
+| **add-pixi-component**    | "PixiJS", "WebGL", "particle system", "shader"                                                    | Add PixiJS rendering components                                                                                                  |
+| **add-minigame**          | "create mini-game", "add mini-game", "new activity"                                               | Create self-contained mini-games (2 files + 1 registry line)                                                                     |
+| **debug-production**      | "works locally but not deployed", "broken on the live site", "check Sentry", "can't reproduce"    | Debug production-only bugs: Sentry via MCP, live console probe, deployed-bundle inspection                                       |
+| **triage-player-reports** | "any new player reports", "what have players reported", "triage feedback"                         | Read "Report a problem" reports in Sentry, group them, open GitHub issues for the World loop (public repo: never quote a player) |
+| **setup-sentry-mcp**      | "set up Sentry", "Sentry MCP 401", "Sentry not connecting", "new machine setup"                   | One-time Sentry MCP install for Claude Code + Pi: token, `.mcp.json`, restart, verify                                            |
+| **setup-firebase**        | "set up Firebase", "cloud saves", "Firebase credentials"                                          | Guided Firebase setup (`.env.local`, rules deploy)                                                                               |
+| **add-audio**             | "add sound", "music", "ambient audio", "sound effect"                                             | Add audio files and register them with AudioManager                                                                              |
+| **replace-emoji**         | "replace emoji", "hand-drawn icon"                                                                | Map an emoji to a hand-drawn PNG icon                                                                                            |
 
 ## Technical Notes
 

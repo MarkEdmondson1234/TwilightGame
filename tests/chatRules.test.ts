@@ -19,8 +19,8 @@ describe('chat security rules', () => {
   const room = rules.rules?.chat?.$mapId;
   const message = room?.$messageId;
 
-  it('has a chat room per map, readable only by signed-in players', () => {
-    expect(room?.['.read']).toBe('auth != null');
+  it('has a chat room per map, readable only by those who share the world', () => {
+    expect(room?.['.read']).toBe('auth.token.world === true');
   });
 
   it('enforces the same length cap as MAX_CHAT_LENGTH', () => {

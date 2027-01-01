@@ -35,18 +35,19 @@
   library.
 - Missing for us:
 
-| Gap | Where |
-|---|---|
-| Accounts need a unique email | `migrations/0001_better_auth_core.sql` |
-| No username sign-in. Better Auth 1.7.28, already installed, includes a `username` plugin | `src/auth.ts` |
-| No way for one user to manage another. Admin calls are for products and operators | `src/admin.ts` |
-| Passwords need 12 characters, for everyone | `src/config.ts` |
-| Clients need a secret, so a browser-only game cannot connect directly | `src/oidc-clients.ts` |
-| Hosted pages in Danish and English only (fine for us) | `src/messages/` |
+| Gap                                                                                      | Where                                  |
+| ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| Accounts need a unique email                                                             | `migrations/0001_better_auth_core.sql` |
+| No username sign-in. Better Auth 1.7.28, already installed, includes a `username` plugin | `src/auth.ts`                          |
+| No way for one user to manage another. Admin calls are for products and operators        | `src/admin.ts`                         |
+| Passwords need 12 characters, for everyone                                               | `src/config.ts`                        |
+| Clients need a secret, so a browser-only game cannot connect directly                    | `src/oidc-clients.ts`                  |
+| Hosted pages in Danish and English only (fine for us)                                    | `src/messages/`                        |
 
 ## What people will see
 
 **Parent or teacher**
+
 1. Gets an invite, sent by an admin from inside the game.
 2. Opens "My group" and types a child's nickname.
 3. Gets a username and a three-word password, such as `mossy-otter` / `lantern-plum-river-47`, on a
@@ -54,10 +55,12 @@
 4. Can later set a new password, pause a login or delete it. A teacher can make several at once.
 
 **Child**
+
 1. Presses "Sign in" in the game, types the username and password, and is back in the village.
 2. Forgot it? The page says to ask the grown-up who made the login. No email is involved.
 
-**No login**: "Play as guest" stays. Guests can see the shared world but not add to it (decision 2).
+**No login**: "Play as guest" stays. Guests can see the shared world but not add to it or meet the
+other players (decision 2).
 
 ## Design
 
@@ -106,14 +109,14 @@ console has no mail route, so it cannot, and the `ops` and `ailang` realms send 
 section where they differ. It runs beside the auth server and has rights in the game's Firebase
 project. Dev uses a separate project, `twilightgame-dev`, so tests never touch real players.
 
-| Route | Job |
-|---|---|
-| `GET /login` | Starts the OIDC flow with `prompt=login` |
-| `GET /callback` | Checks the result, then returns to the game with a one-time ticket |
-| `POST /token` | Swaps the ticket for a Firebase custom token |
-| `POST /invites` | Lets a game admin invite a parent or teacher; checks the `admin` claim |
-| `POST /logout-hook` | On a pause or deletion, revokes the Firebase session |
-| `POST /deleted-hook` | Deletes that player's saves and shared records |
+| Route                | Job                                                                    |
+| -------------------- | ---------------------------------------------------------------------- |
+| `GET /login`         | Starts the OIDC flow with `prompt=login`                               |
+| `GET /callback`      | Checks the result, then returns to the game with a one-time ticket     |
+| `POST /token`        | Swaps the ticket for a Firebase custom token                           |
+| `POST /invites`      | Lets a game admin invite a parent or teacher; checks the `admin` claim |
+| `POST /logout-hook`  | On a pause or deletion, revokes the Firebase session                   |
+| `POST /deleted-hook` | Deletes that player's saves and shared records                         |
 
 - **User id**: the realm's `sub`, except where `authLinks/{sub}` points to an older Firebase id.
 - **`prompt=login` matters.** The auth server remembers a browser for 30 days. Without it, the next
@@ -149,22 +152,23 @@ project. Dev uses a separate project, `twilightgame-dev`, so tests never touch r
 
 ## Order of work
 
-| Step | Where | Finished when |
-|---|---|---|
-| 0. Hide the email form, which cannot work | Game | Checked on the live site |
-| 1. Managed accounts and "My group" | Auth server | **Done**, in production 2026-12-23, switched off |
-| 2. `twilight` realm on dev, and the bridge | Both | **Done** on dev 2026-12-23, checked live |
-| 3. Game sign-in behind the flag | Game | **Built**; `scripts/account-check.mjs` passes in headless Chrome, two children sharing a device included. Still to try on a real iPad |
-| 4. Production realm, link the two accounts, flag on, guests read-only | Both | Both owners see their old saves; a guest's write is refused |
-| 5. Remove old sign-in code and Firebase Google sign-in | Game | No old route works |
+| Step                                                                  | Where       | Finished when                                                                                                                         |
+| --------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| 0. Hide the email form, which cannot work                             | Game        | Checked on the live site                                                                                                              |
+| 1. Managed accounts and "My group"                                    | Auth server | **Done**, in production 2026-12-23, switched off                                                                                      |
+| 2. `twilight` realm on dev, and the bridge                            | Both        | **Done** on dev 2026-12-23, checked live                                                                                              |
+| 3. Game sign-in behind the flag                                       | Game        | **Built**; `scripts/account-check.mjs` passes in headless Chrome, two children sharing a device included. Still to try on a real iPad |
+| 4. Production realm, link the two accounts, flag on, guests read-only | Both        | Both owners see their old saves; a guest's write is refused                                                                           |
+| 5. Remove old sign-in code and Firebase Google sign-in                | Game        | No old route works                                                                                                                    |
 
 ## Decisions (2026-12-23)
 
 1. **Parents and teachers join by invite only**, and admins send the invites from inside the game.
 2. **Guests can see the shared world but not add to it.** Today they can add to it: the rules only ask
    for `auth != null`. Change this when children's logins go live, not before, because recent players
-   are guests.
-3. **Everyone shares one world for now.** A world per group comes later; the realm already tells the
+   are guests. Since January 2027 they do not see other players or chat either.
+3. **Everyone shares one world for now**, and since January 2027 an admin chooses which groups do.
+   Invited groups share from the start; any other waits. A world per group comes later; the realm already tells the
    game which group a player is in. Do it before opening sign-up to people you don't know.
 4. **The bridge lives in the auth server repo.**
 

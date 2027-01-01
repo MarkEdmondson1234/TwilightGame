@@ -15,7 +15,8 @@ export type PresenceUnavailableReason =
   | 'firebase-not-initialised'
   | 'no-database-url'
   | 'database-init-failed'
-  | 'signed-out';
+  | 'signed-out'
+  | 'not-sharing';
 
 export interface PresenceStatus {
   available: boolean;
@@ -32,7 +33,9 @@ export const PRESENCE_REASON_TEXT: Record<PresenceUnavailableReason, string> = {
     'Firebase has not finished starting up (or failed to start) in this browser',
   'no-database-url': 'no Realtime Database URL was set in this build',
   'database-init-failed': 'the Realtime Database could not be opened',
-  'signed-out': 'you are not signed in — press F1, open Settings and sign in (or play as guest)',
+  'signed-out': 'you are not signed in — press F1, open Settings and sign in',
+  'not-sharing':
+    'you are playing as a guest, have to sign in again, or are waiting for a game admin to let your group in',
 };
 
 /**

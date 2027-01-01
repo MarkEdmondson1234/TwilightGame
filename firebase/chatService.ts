@@ -51,9 +51,9 @@ class ChatService {
   private listeners = new Set<(message: ChatMessage) => void>();
   private reportedSendFailure = false;
 
-  /** True when chat can be sent — Firebase up and signed in. */
+  /** True when chat can be read and sent — Firebase up, signed in and sharing the world. */
   isAvailable(): boolean {
-    return getRealtimeDb() !== null && authService.isAuthenticated();
+    return getRealtimeDb() !== null && authService.isAuthenticated() && !isLookingOnly(authService);
   }
 
   getCurrentRoom(): string | null {
@@ -117,7 +117,9 @@ class ChatService {
             this.#emit(message);
           },
           (error: Error) => {
-            // See presenceService: a refused listener is otherwise silent.
+            // See presenceService: a refused listener is otherwise silent. Not a
+            // fault for someone who turns out not to share the world.
+            if (isLookingOnly(authService)) return;
             console.warn(`[Chat] Listener for "${mapId}" was cancelled:`, error);
             reportErrorOnce(error, 'presence', { room: mapId, transport: 'chat' });
           }
