@@ -212,6 +212,11 @@ describe('Admin email whitelist consistency', () => {
     const utilsEmails = [...adminUtilsContent.matchAll(/'([^']+@[^']+)'/g)].map((m) => m[1]);
 
     expect(rulesEmails.sort()).toEqual(utilsEmails.sort());
+    // The list only counts for an email its owner has proved.
+    expect(rulesContent).toMatch(
+      /get\('email_verified', false\) == true &&\s+request\.auth\.token\.get\('email'/
+    );
+    expect(adminUtilsContent).toContain('emailVerified &&');
   });
 });
 
