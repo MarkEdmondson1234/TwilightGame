@@ -37,7 +37,8 @@ Firebase provides cloud saves via Firestore and cross-player features (NPC gossi
 returns with a one-minute ticket, which `completeSunholoSignIn()` swaps for a Firebase token **before**
 `authService.initialize()`, so sync never compares the departing guest and the arriving player with one
 save. Roles (`admin`, `adult`) come from the token's claims.
-**Guests look but do not add** where this is on: the rules want the `world` claim for every shared write,
+**Guests look but do not add, and do not meet the other players** where this is on: the rules want the
+`world` claim for every shared write, and for reading anything live (who is here, chat, battles),
 and every shared write in `firebase/` first asks `isLookingOnly()` (`firebase/guestAccess.ts`), so a guest's
 changes stay on their device. A new shared write needs both; `tests/guestAccess.test.ts` checks. Check the whole flow in a real browser with
 `scripts/account-check.mjs` (its header says how) against the test project `twilightgame-dev`, never the
@@ -57,7 +58,9 @@ there, or it silently stays on one device. `tests/localProgress.test.ts` fails o
 
 **Signed in but refused:** shared writes need the `world` claim that Sunholo sign-in gives. A Google
 session from before it has none, so `authService` sets `mustSignInAgain`, `isLookingOnly()` treats the
-player as a guest and `useSaveReminder` asks them to sign in again.
+player as a guest and `useSaveReminder` asks them to sign in again. `world: false` is different: the
+sign-in is fine, but no game admin has let their group into the shared world (`waitingToShare`).
+Admins choose under Account, "Who shares the world"; it takes effect at the next sign-in.
 
 **IMPORTANT — Safe imports:** Components must import from `firebase/safe` (not `firebase/index`) to avoid crashing when the `firebase` npm package is not installed:
 
@@ -147,9 +150,9 @@ implementation notes: [`design_docs/planned/MULTIPLAYER.md`](design_docs/planned
    two lists drift.
    Free-text chat now exists alongside emotes (`multiplayer/chat.ts`), enabled deliberately by the
    owner for a group of children who know each other. It is **not** moderated: what protects players
-   is that the world is accounts-only, messages are attributed and length-capped in the rules, and
-   nothing is stored durably against a player. Anyone who creates an account can join and type, so
-   if that group ever widens, restrict the shared world before widening it.
+   is that only groups a game admin let in can read or write it, messages are attributed and
+   length-capped in the rules, and nothing is stored durably against a player. Reading needs the
+   `world` claim as much as writing does: keep both.
    `tests/chatRules.test.ts` fails if the client and server-side length caps drift.
 3. **Anything in the shared simulation must be deterministic.** Time and weather already are.
    NPC wander and fairy spawns use `utils/seededRandom.ts` keyed on `(id, time slot)`.

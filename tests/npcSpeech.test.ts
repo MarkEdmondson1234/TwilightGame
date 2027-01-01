@@ -121,8 +121,8 @@ describe('npc speech security rules', () => {
   const rules = JSON.parse(readFileSync(join(__dirname, '..', 'database.rules.json'), 'utf-8'));
   const record = rules.rules?.npcSpeech?.$mapId?.$npcId;
 
-  it('is readable only by signed-in players', () => {
-    expect(rules.rules?.npcSpeech?.$mapId?.['.read']).toBe('auth != null');
+  it('is readable only by those who share the world', () => {
+    expect(rules.rules?.npcSpeech?.$mapId?.['.read']).toBe('auth.token.world === true');
   });
 
   it('enforces the same length cap as MAX_NPC_SPEECH_CHARS', () => {

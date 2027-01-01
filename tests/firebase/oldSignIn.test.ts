@@ -50,6 +50,12 @@ it('is asked to sign in again, and only looks until then', async () => {
   expect(isLookingOnly(authService)).toBe(true);
 });
 
+it('is not asked when only waiting to be let in: signing in again would not help', async () => {
+  expect(await signedInWith({ world: false })).toBe(false);
+  expect(authService.getState().waitingToShare).toBe(true);
+  expect(isLookingOnly(authService)).toBe(true);
+});
+
 it('is not asked with a new sign-in', async () => {
   expect(await signedInWith({ world: true })).toBe(false);
   expect(isLookingOnly(authService)).toBe(false);

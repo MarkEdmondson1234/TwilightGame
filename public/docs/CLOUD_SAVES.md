@@ -40,7 +40,7 @@ Want to try the game without a login?
 1. Click **Play as Guest**
 2. Sign in later on the same device to keep the game you started
 
-Guests can see other players and everything in the shared world. Chatting, giving gifts and adding things for others to see need a login: until then, what you plant or put down in the village is only on your own device.
+Guests can see what others have built in the shared world. Seeing and talking to other players, giving gifts and adding things for others to see need a login: until then, what you plant or put down in the village is only on your own device.
 
 If you clear your browser before signing in, a guest's game is lost.
 

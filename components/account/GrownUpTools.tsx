@@ -1,12 +1,20 @@
 /**
  * For grown-ups, under Account: a way to their children's logins, and for a
- * game admin, inviting another parent or teacher.
+ * game admin, inviting another parent or teacher and choosing who shares the world.
  */
 
 import React, { useCallback, useEffect, useState } from 'react';
 import type { AuthState } from '../../firebase/safe';
 import { getAuthService } from '../../firebase/safe';
-import { listInvites, myGroupUrl, sendInvite, type Invite } from '../../firebase/sunholoAuth';
+import {
+  listGroups,
+  listInvites,
+  myGroupUrl,
+  sendInvite,
+  shareWorld,
+  type Invite,
+  type PlayerGroup,
+} from '../../firebase/sunholoAuth';
 import { reportError } from '../../utils/errorReporting';
 import type { AccountColours } from './AccountSignIn';
 
@@ -131,6 +139,83 @@ const InviteGrownUps: React.FC<{ colours: AccountColours }> = ({ colours }) => {
   );
 };
 
+const WhoShares: React.FC<{ colours: AccountColours }> = ({ colours }) => {
+  const [groups, setGroups] = useState<PlayerGroup[]>([]);
+  const [message, setMessage] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      try {
+        setGroups(await listGroups(await idToken()));
+      } catch (error: unknown) {
+        setMessage('Could not load the groups. Please try again later.');
+        reportError(error, 'auth', { action: 'listGroups' });
+      }
+    })();
+  }, []);
+
+  const choose = async ({ id, name }: PlayerGroup, shared: boolean) => {
+    setBusy(true);
+    setMessage('');
+    try {
+      await shareWorld(await idToken(), id, shared);
+      setGroups((all) => all.map((group) => (group.id === id ? { ...group, shared } : group)));
+      setMessage(
+        shared
+          ? `${name} can join in the next time they sign in.`
+          : `${name} no longer shares the world. That can take up to an hour.`
+      );
+    } catch (error: unknown) {
+      setMessage('That did not work. Please try again.');
+      reportError(error, 'auth', { action: 'shareWorld' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const waiting = groups.filter((group) => !group.shared).length;
+  return (
+    <details className="rounded p-3" style={{ border: `1px solid ${colours.wood}` }}>
+      <summary className="min-h-8 font-serif font-semibold" style={{ color: colours.text }}>
+        Who shares the world{waiting > 0 && ` (${waiting} waiting)`}
+      </summary>
+      <p className="mt-3 text-sm" style={{ color: colours.textLight }}>
+        These groups see each other, chat, and change the same village. Only let in people you know.
+      </p>
+      {message && (
+        <p role="status" className="mt-3 font-serif" style={{ color: colours.text }}>
+          {message}
+        </p>
+      )}
+      <ul className="mt-3 space-y-3 text-sm" style={{ color: colours.text }}>
+        {groups.map((group) => (
+          <li key={group.id} className="break-words">
+            <strong>{group.name}</strong>: {group.shared ? 'shares the world' : 'waiting'}
+            <br />
+            {group.adults.map(({ name, email }) => `${name} (${email})`).join(', ')}, children’s
+            logins: {group.children}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void choose(group, !group.shared)}
+              aria-label={`${group.shared ? 'Take out' : 'Let in'} ${group.name}`}
+              className="block w-full min-h-12 px-4 py-2 mt-1 font-serif font-semibold rounded disabled:opacity-50"
+              style={
+                group.shared
+                  ? { background: 'transparent', border: `2px solid ${colours.wood}` }
+                  : { background: '#4a7c4a', color: '#ffeedd', border: '2px solid #2d4d2d' }
+              }
+            >
+              {group.shared ? 'Take out' : 'Let in'}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+};
+
 const GrownUpTools: React.FC<{ colours: AccountColours; roles: AuthState['roles'] }> = ({
   colours,
   roles,
@@ -151,6 +236,7 @@ const GrownUpTools: React.FC<{ colours: AccountColours; roles: AuthState['roles'
         </a>
       )}
       {roles.admin && <InviteGrownUps colours={colours} />}
+      {roles.admin && <WhoShares colours={colours} />}
     </div>
   );
 };

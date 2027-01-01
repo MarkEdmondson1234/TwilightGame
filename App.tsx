@@ -122,7 +122,7 @@ import {
   Z_FULL_SCREEN_EFFECT,
   zClass,
 } from './zIndex';
-import { isLookingOnly, SIGN_IN_TO_JOIN } from './firebase/guestAccess';
+import { howToJoinIn, isLookingOnly } from './firebase/guestAccess';
 import { getAuthService } from './firebase/safe';
 import { iconAssets } from './iconAssets';
 import GameUIControls from './components/GameUIControls';
@@ -716,7 +716,7 @@ const App: React.FC = () => {
   /** Chat, gifts and cheers need a login; a guest is told so instead. */
   const joinIn = useCallback(
     (action: () => void) => {
-      if (isLookingOnly(getAuthService())) showToast(SIGN_IN_TO_JOIN, 'info');
+      if (isLookingOnly(getAuthService())) showToast(howToJoinIn(getAuthService()), 'info');
       else action();
     },
     [showToast]

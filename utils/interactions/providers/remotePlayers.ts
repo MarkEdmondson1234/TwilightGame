@@ -42,20 +42,9 @@ export function remotePlayerProvider(ctx: InteractionContext): AvailableInteract
   const interactions: AvailableInteraction[] = [];
   const { uid, name } = nearest;
 
-  // A guest is not seen by the others, so waving would go nowhere.
-  if (isLookingOnly(getAuthService())) {
-    return onStartChat
-      ? [
-          {
-            type: 'player_chat',
-            label: `Sign in to talk to ${name}`,
-            icon: '💬',
-            color: '#60a5fa',
-            execute: onStartChat,
-          },
-        ]
-      : [];
-  }
+  // Someone who does not share the world meets nobody, so this is only for the
+  // moment before the others leave their screen.
+  if (isLookingOnly(getAuthService())) return [];
 
   // Naming them is the point: it confirms you have the right person before you act, which
   // a bare "Wave" does not when two players overlap.

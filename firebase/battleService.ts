@@ -68,7 +68,7 @@ class BattleService {
   private skippedNpcId: string | null = null;
 
   isAvailable(): boolean {
-    return getRealtimeDb() !== null && authService.isAuthenticated();
+    return getRealtimeDb() !== null && authService.isAuthenticated() && !isLookingOnly(authService);
   }
 
   getCurrentRoom(): string | null {

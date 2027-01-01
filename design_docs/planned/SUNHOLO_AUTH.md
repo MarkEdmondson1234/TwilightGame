@@ -57,7 +57,8 @@
 1. Presses "Sign in" in the game, types the username and password, and is back in the village.
 2. Forgot it? The page says to ask the grown-up who made the login. No email is involved.
 
-**No login**: "Play as guest" stays. Guests can see the shared world but not add to it (decision 2).
+**No login**: "Play as guest" stays. Guests can see the shared world but not add to it or meet
+the other players (decision 2).
 
 ## Design
 
@@ -163,8 +164,9 @@ project. Dev uses a separate project, `twilightgame-dev`, so tests never touch r
 1. **Parents and teachers join by invite only**, and admins send the invites from inside the game.
 2. **Guests can see the shared world but not add to it.** Today they can add to it: the rules only ask
    for `auth != null`. Change this when children's logins go live, not before, because recent players
-   are guests.
-3. **Everyone shares one world for now.** A world per group comes later; the realm already tells the
+   are guests. Since January 2027 they do not meet the other players either.
+3. **Everyone shares one world for now.** Since January 2027 an admin chooses which groups do:
+   invited groups share from the start, any other waits. A world per group comes later; the realm already tells the
    game which group a player is in. Do it before opening sign-up to people you don't know.
 4. **The bridge lives in the auth server repo.**
 

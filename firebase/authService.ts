@@ -49,6 +49,8 @@ export interface AuthState {
    * works, but the rules refuse anything shared until they sign in again.
    */
   mustSignInAgain?: boolean;
+  /** Signed in, but their group does not share the world with the others (yet). */
+  waitingToShare?: boolean;
 }
 
 export interface PlayerRoles {
@@ -69,6 +71,7 @@ class AuthService {
   private isLoading = true;
   private roles: PlayerRoles = {};
   private mustSignInAgain = false;
+  private waitingToShare = false;
   private listeners: Set<AuthStateListener> = new Set();
   /**
    * Run before the token is dropped. Anything that owns a per-user record the
@@ -101,6 +104,7 @@ class AuthService {
       this.isLoading = false;
       this.roles = {};
       this.mustSignInAgain = false;
+      this.waitingToShare = false;
       this.notifyListeners();
       if (user && !user.isAnonymous) void this.readClaims(user);
     });
@@ -112,8 +116,13 @@ class AuthService {
       const { claims } = await user.getIdTokenResult();
       if (this.currentUser?.uid !== user.uid) return;
       this.roles = { admin: claims.admin === true, adult: claims.adult === true };
-      this.mustSignInAgain = sunholoAuthUrl() !== null && claims.world !== true;
-      if (this.roles.admin || this.roles.adult || this.mustSignInAgain) this.notifyListeners();
+      // The service always says yes or no; a session without the claim is older than it.
+      const sunholo = sunholoAuthUrl() !== null;
+      this.waitingToShare = sunholo && claims.world === false;
+      this.mustSignInAgain = sunholo && claims.world !== true && !this.waitingToShare;
+      if (this.roles.admin || this.roles.adult || this.mustSignInAgain || this.waitingToShare) {
+        this.notifyListeners();
+      }
     } catch {
       // Offline with an expired token: no extra buttons until the next start.
     }
@@ -191,6 +200,7 @@ class AuthService {
       isAnonymous: this.currentUser?.isAnonymous ?? false,
       roles: this.roles,
       mustSignInAgain: this.mustSignInAgain,
+      waitingToShare: this.waitingToShare,
     };
   }
 
