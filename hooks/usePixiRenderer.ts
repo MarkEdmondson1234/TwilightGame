@@ -65,7 +65,7 @@ import { type MovementMode } from '../utils/tileCategories';
 import { getCachedPerformanceSettings } from '../utils/performanceTier';
 import { debugLog } from '../utils/debugLog';
 import { getPlayerSpriteInfo } from './useCharacterSprites';
-import { setPictureSource } from '../utils/reportPicture';
+import { setPictureSource } from '../utils/cameraCapture';
 import { isSameViewFrame, type ViewFrame } from '../utils/viewFrame';
 
 /** The NPCs to draw on a map: the manager's plus any painted into room layers. */
@@ -791,9 +791,6 @@ export function usePixiRenderer(props: UsePixiRendererProps): UsePixiRendererRet
             perfSettings.resolution
           ),
           autoDensity: true,
-          // Required for canvas.toDataURL() to work — WebGL clears the framebuffer
-          // after each frame by default, producing a blank image on capture.
-          preserveDrawingBuffer: true,
         });
 
         pixiAppRef.current = app;
