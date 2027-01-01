@@ -201,6 +201,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     collisionType: CollisionType.WALKABLE,
     image: [tileAssets.mine_floor],
     textureGridSize: 4,
+    opaque: true,
   },
   [TileType.LAVA_FLOOR]: {
     name: 'Lava Floor',
@@ -208,6 +209,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     collisionType: CollisionType.WALKABLE,
     image: [tileAssets.lava_floor_tileable],
     textureGridSize: 4,
+    opaque: true,
   },
   [TileType.LAVA_ROCK]: {
     name: 'Cooled Lava',
@@ -215,6 +217,7 @@ export const TILE_LEGEND: Record<TileType, Omit<TileData, 'type'>> = {
     collisionType: CollisionType.WALKABLE,
     image: [tileAssets.lava_rock_tileable],
     textureGridSize: 4,
+    opaque: true,
   },
   // The sea and the bridges are drawn by utils/pixi/LavaSea.ts.
   [TileType.LAVA_SEA]: {
