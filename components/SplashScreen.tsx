@@ -11,7 +11,7 @@
 
 import React, { useEffect, useState } from 'react';
 import '../src/styles/splash.css';
-import HelpBrowser from './HelpBrowser';
+import HelpBrowser from './LazyHelpBrowser';
 import SignedInNote from './account/SignedInNote';
 import { TimeManager, Season } from '../utils/TimeManager';
 import { audioManager } from '../utils/AudioManager';

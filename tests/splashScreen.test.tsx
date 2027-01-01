@@ -9,13 +9,19 @@
  *
  * Uses jsdom (the project default environment).
  */
-import { afterEach, describe, it, expect, vi } from 'vitest';
+import { afterEach, beforeAll, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import * as auth from '../firebase/sunholoAuth';
 import { shouldAutoResume } from '../utils/homeScreen';
 import SplashScreen from '../components/SplashScreen';
 
 describe('SplashScreen', () => {
+  // Transform the real Help dependency tree outside the DOM query timeout.
+  // lazyOverlays.test.tsx covers a cold import and a missing chunk.
+  beforeAll(async () => {
+    await import('../components/HelpBrowser');
+  }, 20000);
+
   // An open Help page outlives the component on purpose; not the test, though.
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -39,12 +45,24 @@ describe('SplashScreen', () => {
     expect(shouldAutoResume(saved)).toBe(true);
   });
 
-  it('keeps Account open on a standalone sign-in return', () => {
+  it('opens Help without starting play and returns to the title on close', async () => {
+    const onPlay = vi.fn();
+    vi.stubGlobal('fetch', async () => new Response('# Getting started'));
+    render(<SplashScreen onPlay={onPlay} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    const close = await screen.findByRole('button', { name: 'Close' });
+    expect(screen.queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
+    expect(onPlay).not.toHaveBeenCalled();
+    fireEvent.click(close);
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
+
+  it('keeps Account open on a standalone sign-in return', async () => {
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     vi.spyOn(auth, 'isReturningFromSignIn').mockReturnValue(true);
     expect(shouldAutoResume(saved)).toBe(false);
     render(<SplashScreen resume={saved} onPlay={() => {}} />);
-    expect(screen.getByText('Account')).toBeInTheDocument();
+    expect(await screen.findByText('Account')).toBeInTheDocument();
   });
 
   it('renders the title and a Play button without throwing', () => {
@@ -78,25 +96,13 @@ describe('SplashScreen', () => {
     expect(onPlay).toHaveBeenCalledTimes(1);
   });
 
-  it('opens the Help browser in place of the splash when Help is clicked, without calling onPlay', () => {
-    const onPlay = vi.fn();
-    render(<SplashScreen onPlay={onPlay} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
-
-    // HelpBrowser rendered instead — its own close control appears, the
-    // splash's Play button no longer does, and onPlay was never invoked.
-    expect(screen.queryByRole('button', { name: 'Play' })).not.toBeInTheDocument();
-    expect(onPlay).not.toHaveBeenCalled();
-  });
-
-  it('keeps an open page open while the game loads behind it', () => {
+  it('keeps an open page open while the game loads behind it', async () => {
     // App moves the splash to another place in its tree at each loading stage.
     const { unmount } = render(<SplashScreen onPlay={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Account / Multiplayer' }));
     unmount();
     render(<SplashScreen onPlay={() => {}} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Close' }));
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
   });
 });

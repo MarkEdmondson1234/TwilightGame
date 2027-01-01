@@ -8,7 +8,7 @@ import {
   playerGroundingOffset,
   isOutsideMobileShopFloor,
 } from './utils/playerGrounding';
-import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react';
 import {
   TILE_SIZE,
   PLAYER_SIZE,
@@ -21,7 +21,6 @@ import { type Position, Direction, type NPC } from './types';
 import { usePixiRenderer } from './hooks/usePixiRenderer';
 import { useNeighbourDownloads } from './hooks/useDownloadAhead';
 import HUD from './components/HUD';
-import DebugOverlay from './components/DebugOverlay';
 import CharacterCreator from './components/CharacterCreator';
 import { getCachedPerformanceSettings } from './utils/performanceTier';
 import PortraitPlayPrompt from './components/PortraitPlayPrompt';
@@ -29,9 +28,8 @@ import SplashScreen from './components/SplashScreen';
 import { getSplashLocationName } from './utils/splashLocation';
 import TouchControls from './components/TouchControls';
 import UnifiedDialogueBox from './components/dialogue/UnifiedDialogueBox';
-import HelpBrowser from './components/HelpBrowser';
+import HelpBrowser from './components/LazyHelpBrowser';
 import { useReportView } from './hooks/useReportView';
-import SpriteMetadataEditor from './components/SpriteMetadataEditor/SpriteMetadataEditor';
 import Bookshelf from './components/Bookshelf';
 import { initializeGameCore, initializeGameAssets } from './utils/gameInitializer';
 import { mapManager } from './maps/MapManager';
@@ -161,7 +159,7 @@ import MiniGameHost from './components/MiniGameHost';
 import ConfirmMiniGameModal from './components/ConfirmMiniGameModal';
 import { miniGameManager } from './minigames/MiniGameManager';
 import { useMiniGamePreload } from './hooks/useMiniGamePreload';
-import type DevToolsPanel from './components/DevTools';
+import { lazyDevPanel } from './components/lazyDevPanel';
 import { CottageBook } from './components/book';
 import Toast, { useToast } from './components/Toast';
 import CameraOverlay from './components/CameraOverlay';
@@ -211,11 +209,11 @@ import { useProximityQuestTriggers } from './hooks/useProximityQuestTriggers';
 import { debugLog } from './utils/debugLog';
 import { reportMessageOnce } from './utils/errorReporting';
 
-// Developer panel (F4): fetched when opened. A failed fetch (a tab left open across
-// a deploy) shows nothing rather than taking the game down.
-const DevTools = lazy(() =>
-  import('./components/DevTools').catch(() => ({ default: (() => null) as typeof DevToolsPanel }))
+const DebugOverlay = lazyDevPanel(() => import('./components/DebugOverlay'));
+const SpriteMetadataEditor = lazyDevPanel(
+  () => import('./components/SpriteMetadataEditor/SpriteMetadataEditor')
 );
+const DevTools = lazyDevPanel(() => import('./components/DevTools'));
 
 /**
  * Find the nearest clear MINE_FLOOR tile to an origin position.
@@ -2869,11 +2867,13 @@ const App: React.FC = () => {
         />
 
         {isDebugOpen && (
-          <DebugOverlay
-            playerPos={playerPos}
-            gridOffset={effectiveGridOffset}
-            tileSize={effectiveTileSize}
-          />
+          <Suspense fallback={null}>
+            <DebugOverlay
+              playerPos={playerPos}
+              gridOffset={effectiveGridOffset}
+              tileSize={effectiveTileSize}
+            />
+          </Suspense>
         )}
 
         {/* Farm Action Animation (icon above player) */}
@@ -3170,10 +3170,12 @@ const App: React.FC = () => {
         </Suspense>
       )}
       {import.meta.env.DEV && ui.spriteEditor && (
-        <SpriteMetadataEditor
-          onClose={() => closeUI('spriteEditor')}
-          onApply={() => setRenderVersion((v) => v + 1)} // Trigger re-render when sprite metadata changes
-        />
+        <Suspense fallback={null}>
+          <SpriteMetadataEditor
+            onClose={() => closeUI('spriteEditor')}
+            onApply={() => setRenderVersion((v) => v + 1)} // Trigger re-render when sprite metadata changes
+          />
+        </Suspense>
       )}
       {import.meta.env.DEV && ui.vfxTestPanel && (
         <VFXTestPanel

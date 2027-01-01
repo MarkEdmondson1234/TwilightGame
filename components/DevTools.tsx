@@ -26,11 +26,13 @@ import { isFirebaseLoaded } from '../firebase/safe';
 import { getAllMiniGames } from '../minigames/registry';
 import { miniGameManager } from '../minigames/MiniGameManager';
 import type { MiniGameTriggerData } from '../minigames/types';
-import DevToolsDatabase from './DevToolsDatabase';
 import { cutsceneManager } from '../utils/CutsceneManager';
 import { ALL_CUTSCENES } from '../data/cutscenes';
 import { debugLog } from '../utils/debugLog';
+import { lazyDevPanel } from './lazyDevPanel';
 import './DevTools.css';
+
+const DevToolsDatabase = lazyDevPanel(() => import('./DevToolsDatabase'));
 
 interface DevToolsProps {
   onClose: () => void;
@@ -1417,7 +1419,11 @@ const DevTools: React.FC<DevToolsProps> = ({
         </div>
 
         <div className="devtools-content">
-          {activeTab === 'database' && <DevToolsDatabase />}
+          {activeTab === 'database' && (
+            <React.Suspense fallback={null}>
+              <DevToolsDatabase />
+            </React.Suspense>
+          )}
 
           {activeTab === 'world' && (
             <>
