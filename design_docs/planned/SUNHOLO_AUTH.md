@@ -133,8 +133,9 @@ project. Dev uses a separate project, `twilightgame-dev`, so tests never touch r
 - Put it behind `VITE_SUNHOLO_AUTH_URL`; when unset, the game behaves as now, so forks still work.
 - Replace the hard-coded admin emails in `firestore.rules` and `adminUtils.ts` with the `admin` claim.
 - Require the `world` claim to **write** anything shared: chat, gifts, battles, farm plots, placed
-  items, pictures, gossip and presence. Reading stays open to guests. Do it in both rules files and
-  hide the controls. A guest therefore sees others but is not seen.
+  items, pictures, gossip and presence. Reading stays open to guests, except chat, presence and
+  gossip, which are for players who share the world. Do it in both rules files and
+  hide the controls.
 - Add an admin screen for inviting a parent or teacher.
 - Send no username or nickname to Sentry; keep the existing uid-only rule.
 - Update `public/docs/CLOUD_SAVES.md` and `CLAUDE.md`.

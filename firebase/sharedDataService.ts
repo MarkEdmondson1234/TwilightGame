@@ -70,7 +70,8 @@ class SharedDataService {
     npcId: string,
     maxResults: number = 10
   ): Promise<SharedConversationSummary[]> {
-    if (!isFirebaseInitialized()) {
+    // Only for players who share the world; the rules refuse everyone else.
+    if (!isFirebaseInitialized() || !authService.isAuthenticated() || isLookingOnly(authService)) {
       return [];
     }
 

@@ -38,6 +38,43 @@ describe('guests', () => {
     }
   });
 
+  it('do not read what players said to the villagers', async () => {
+    const rules = readFileSync('firestore.rules', 'utf8');
+    const block = rules.split('match /conversations/{npcId}/summaries/{summaryId} {')[1];
+    expect(block.match(/allow read: if ([^;]+);/)?.[1]).toBe('mayShare()');
+
+    vi.stubEnv('VITE_SUNHOLO_AUTH_URL', 'https://sign-in.example');
+    const state = { isAnonymous: true, mustSignInAgain: false, waitingToShare: false };
+    let signedIn = true;
+    const getDocs = vi.fn(async () => [{ data: () => ({ topic: 'turnips' }) }]);
+    vi.doMock('../firebase/config', () => ({
+      getFirebaseDb: () => ({}),
+      isFirebaseInitialized: () => true,
+    }));
+    vi.doMock('../firebase/authService', () => ({
+      authService: { isAuthenticated: () => signedIn, getState: () => state },
+    }));
+    vi.doMock('firebase/firestore', async (original) => ({
+      ...(await original<typeof import('firebase/firestore')>()),
+      collection: vi.fn(),
+      query: vi.fn(),
+      orderBy: vi.fn(),
+      limit: vi.fn(),
+      getDocs,
+    }));
+    const { sharedDataService } = await import('../firebase/sharedDataService');
+
+    expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toBeNull(); // Guest
+    Object.assign(state, { isAnonymous: false, waitingToShare: true });
+    expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toBeNull(); // Group not let in
+    Object.assign(state, { waitingToShare: false });
+    signedIn = false;
+    expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toBeNull(); // Signed out
+    expect(getDocs).not.toHaveBeenCalled();
+    signedIn = true;
+    expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toContain('turnips');
+  });
+
   it('are refused by every shared rule', () => {
     const open: string[] = [];
     const [, shared] = readFileSync('firestore.rules', 'utf8').split('// Shared Data (');
