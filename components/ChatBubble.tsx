@@ -6,9 +6,15 @@
  */
 
 import React, { useRef, useEffect } from 'react';
-import ReactMarkdown from 'react-markdown';
 import { type NPCEmotion } from '../services/anthropicClient';
 import { useTypewriter } from '../hooks/useTypewriter';
+
+// A static import here would put Help’s Markdown parser back on the boot path.
+const ReactMarkdown = React.lazy(() =>
+  import('react-markdown').catch(() => ({
+    default: ({ children }: { children?: string | null }) => <>{children}</>,
+  }))
+);
 
 export interface ChatBubbleProps {
   role: 'user' | 'assistant';
@@ -180,7 +186,9 @@ const ChatBubble: React.FC<ChatBubbleProps> = ({
             }}
             onClick={typewriter && !typewriterDone ? skipTypewriter : undefined}
           >
-            <ReactMarkdown components={markdownComponents}>{displayContent}</ReactMarkdown>
+            <React.Suspense fallback={displayContent}>
+              <ReactMarkdown components={markdownComponents}>{displayContent}</ReactMarkdown>
+            </React.Suspense>
             {(isStreaming || (typewriter && !typewriterDone)) && (
               <span
                 ref={endRef}
