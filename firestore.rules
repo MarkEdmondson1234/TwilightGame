@@ -111,8 +111,8 @@ service cloud.firestore {
     // Shared conversations - what players discussed with NPCs
     // Path: conversations/{npcId}/summaries/{summaryId}
     match /conversations/{npcId}/summaries/{summaryId} {
-      // Anyone can read conversation summaries
-      allow read: if true;
+      // For players who share the world, like the chat
+      allow read: if mayShare();
 
       // Only authenticated users can write, with validation
       allow create: if mayShare() && isValidConversationSummary();

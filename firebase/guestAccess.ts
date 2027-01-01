@@ -1,6 +1,7 @@
 /**
  * Guests may look at the shared world but not add to it, and do not meet the
- * other players: where people are and what they say is for those who share.
+ * other players: where people are and what they say, to each other or to the
+ * villagers, is for those who share.
  *
  * What a guest does stays on their own device, exactly as for someone signed
  * out: they can still farm the village and put furniture down, but only they
