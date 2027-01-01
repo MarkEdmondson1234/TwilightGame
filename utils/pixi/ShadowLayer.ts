@@ -20,11 +20,9 @@
 import * as PIXI from 'pixi.js';
 import { TILE_SIZE } from '../../constants';
 import { type MapDefinition, type SpriteMetadata } from '../../types';
-import { getTileData } from '../mapUtils';
 import { Season, type DaylightHours, SEASONAL_DAYLIGHT } from '../TimeManager';
 // DaylightHours is used in calculateShadowParams parameter type
-import { calculateScanBounds, calculateSpriteMargin } from '../viewportUtils';
-import { metadataCache } from '../MetadataCache';
+import { visibleSpriteAnchors } from '../spriteAnchors';
 import { PixiLayer } from './PixiLayer';
 import { Z_SHADOWS } from '../../zIndex';
 import { debugLog } from '../debugLog';
@@ -248,25 +246,11 @@ export class ShadowLayer extends PixiLayer {
     // Track rendered shadows
     const renderedKeys = new Set<string>();
 
-    // Calculate scan area with margin for large sprites
-    const margin = calculateSpriteMargin(metadataCache.maxSpriteSize);
-    const bounds = calculateScanBounds(visibleRange, map.width, map.height, margin);
+    for (const { x, y, metadata: spriteMetadata } of visibleSpriteAnchors(map, visibleRange)) {
+      const key = `${x},${y}`;
+      renderedKeys.add(key);
 
-    for (let y = bounds.startY; y <= bounds.endY; y++) {
-      for (let x = bounds.startX; x <= bounds.endX; x++) {
-        const tileData = getTileData(x, y);
-        if (!tileData) continue;
-
-        // Only render shadows for multi-tile sprites
-        const spriteMetadata = metadataCache.getMetadata(tileData.type);
-        if (!spriteMetadata) continue;
-
-        const key = `${x},${y}`;
-        if (renderedKeys.has(key)) continue;
-        renderedKeys.add(key);
-
-        this.renderShadow(x, y, spriteMetadata, shadowParams, finalAlpha, shadowColor, visibleRange);
-      }
+      this.renderShadow(x, y, spriteMetadata, shadowParams, finalAlpha, shadowColor, visibleRange);
     }
 
     // Hide shadows not rendered this frame

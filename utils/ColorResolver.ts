@@ -13,7 +13,7 @@
 import { TileType, type ColorScheme } from '../types';
 import { TILE_LEGEND } from '../constants';
 import { mapManager } from '../maps/MapManager';
-import { TimeManager, type Season } from './TimeManager';
+import { TimeManager, type TimeOfDay, type Season } from './TimeManager';
 import { getColorHexByName } from '../palette';
 
 type TileColorKey = keyof ColorScheme['colors'];
@@ -178,7 +178,7 @@ export class ColorResolver {
     tileType: TileType,
     options?: {
       season?: Season;
-      timeOfDay?: 'day' | 'night';
+      timeOfDay?: 'day' | 'night' | TimeOfDay;
     }
   ): string {
     // 1. Get base color from TILE_LEGEND

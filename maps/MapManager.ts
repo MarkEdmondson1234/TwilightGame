@@ -1,3 +1,4 @@
+import { invalidateSpriteAnchors } from '../utils/spriteAnchors';
 import { setDiagnosticMap, startDiagnosticOperation } from '../utils/sessionDiagnostics';
 import { type MapDefinition, type Position, type TileType, type ColorScheme, isTileSolid, type Transition } from '../types';
 import { npcManager } from '../NPCManager';
@@ -75,6 +76,7 @@ class MapManager {
 
       this.currentMapId = mapId;
       this.currentMap = map;
+      invalidateSpriteAnchors(map);
 
       // Update NPCManager's current map (NPCs are already registered in registerMap())
       npcManager.setCurrentMap(mapId);
@@ -389,6 +391,7 @@ class MapManager {
     if (ty < 0 || ty >= this.currentMap.grid.length) return false;
     if (tx < 0 || tx >= this.currentMap.grid[0].length) return false;
     this.currentMap.grid[ty][tx] = tileType;
+    invalidateSpriteAnchors(this.currentMap);
     eventBus.emit(GameEvent.MAP_TILE_CHANGED, { mapId: this.currentMap.id, x: tx, y: ty });
     return true;
   }

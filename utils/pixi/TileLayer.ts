@@ -34,7 +34,8 @@ import {
 import { getColorHexByName } from '../../palette';
 import { mapManager } from '../../maps/MapManager';
 import { calculateTileTransforms } from '../tileRenderUtils';
-import { ColorResolver } from '../ColorResolver';
+import { TimeManager } from '../TimeManager';
+import { isInViewport, type VisibleRange } from '../viewportUtils';
 import { farmManager } from '../farmManager';
 import { farmingAssets, lookupFarmingAsset } from '../../assets';
 import { selectVariant, getPositionHash } from '../spriteVariantUtils';
@@ -154,8 +155,27 @@ export const CROP_SPRITE_CONFIG: Record<CropGrowthStage, CropSpriteConfig> = {
   },
 };
 
+type TileSprite = PIXI.Sprite | PIXI.TilingSprite | PIXI.Graphics;
+
+// Fence checks revisit neighbouring tiles. Share their resolved data for this pass only.
+function tileLookup(width: number) {
+  const time = TimeManager.getCurrentTime();
+  const tiles = new Map<number, TileData | null>();
+  return (x: number, y: number, override?: TileType) => {
+    if (override !== undefined) return getTileData(x, y, override, time);
+    // Allow one neighbour beyond each edge without aliasing the adjacent row.
+    const key = y * (width + 2) + x;
+    const cached = tiles.get(key);
+    if (cached !== undefined) return cached;
+    const tile = getTileData(x, y, undefined, time);
+    tiles.set(key, tile);
+    return tile;
+  };
+}
+
 export class TileLayer extends PixiLayer {
-  private sprites: Map<string, PIXI.Sprite | PIXI.TilingSprite | PIXI.Graphics> = new Map();
+  private sprites = new Map<string, { sprite: TileSprite; tileX: number; tileY: number }>();
+  private lastCull: VisibleRange | null = null;
   private currentMapId: string | null = null;
   private currentSeason: string | null = null;
   private farmUpdateTrigger: number = 0;
@@ -266,10 +286,10 @@ export class TileLayer extends PixiLayer {
     this.thicket.render(map, mapId, seasonKey);
     this.lavaLight.render(map, mapId);
 
-    // Render visible tiles
+    const lookup = tileLookup(map.width);
     for (let y = visibleRange.minY; y <= visibleRange.maxY; y++) {
       for (let x = visibleRange.minX; x <= visibleRange.maxX; x++) {
-        this.renderTile(x, y, seasonKey, timeOfDay, map, mapId, currentWeather);
+        this.renderTile(lookup, x, y, seasonKey, timeOfDay, map, mapId, currentWeather);
       }
     }
   }
@@ -279,6 +299,7 @@ export class TileLayer extends PixiLayer {
    * Uses deterministic hash for tile variation (matches DOM renderer)
    */
   private renderTile(
+    lookup: ReturnType<typeof tileLookup>,
     x: number,
     y: number,
     seasonKey: 'spring' | 'summer' | 'autumn' | 'winter',
@@ -288,22 +309,22 @@ export class TileLayer extends PixiLayer {
     currentWeather?: 'clear' | 'rain' | 'snow' | 'fog' | 'mist' | 'storm' | 'cherry_blossoms'
   ): void {
     const key = `${x},${y}`;
-    let tileData = getTileData(x, y);
+    let tileData = lookup(x, y);
 
     if (!tileData) {
       // No tile data, hide sprite if it exists
-      const sprite = this.sprites.get(key);
+      const sprite = this.sprites.get(key)?.sprite;
       if (sprite) sprite.visible = false;
       return;
     }
 
     // MineWalls draws the rock; its rough edge needs floor to show beside it.
     if (isMineRock(tileData.type)) {
-      tileData = getTileData(x, y, TileType.MINE_FLOOR) ?? tileData;
+      tileData = lookup(x, y, TileType.MINE_FLOOR) ?? tileData;
     } else if (isUnderLava(tileData.type)) {
-      tileData = getTileData(x, y, TileType.LAVA_ROCK) ?? tileData;
+      tileData = lookup(x, y, TileType.LAVA_ROCK) ?? tileData;
     } else if (tileData.type === TileType.THICKET) {
-      tileData = getTileData(x, y, TileType.GRASS_PLAIN) ?? tileData;
+      tileData = lookup(x, y, TileType.GRASS_PLAIN) ?? tileData;
     }
 
     // Determine if we should hide this sprite during snowfall
@@ -324,7 +345,7 @@ export class TileLayer extends PixiLayer {
         // Get the tile type for this plot's state
         const plotTileType = farmManager.getTileTypeForPlot(plot);
         // Get the visual data for this tile type
-        const plotTileData = getTileData(x, y, plotTileType);
+        const plotTileData = lookup(x, y, plotTileType);
         if (plotTileData) {
           tileData = plotTileData;
         }
@@ -360,43 +381,43 @@ export class TileLayer extends PixiLayer {
       if (hideSpriteDuringSnow) {
         // Snowed in — bury the fence posts along with the soil/crop
         for (const suffix of ['_fence', '_fence_top', '_fence_left', '_fence_right']) {
-          const s = this.sprites.get(`${x},${y}${suffix}`);
+          const s = this.sprites.get(`${x},${y}${suffix}`)?.sprite;
           if (s) s.visible = false;
         }
       } else {
         // Bottom fence: soil tile with non-soil below
-        const tileBelow = getTileData(x, y + 1);
+        const tileBelow = lookup(x, y + 1);
         if (!tileBelow || !isSoilTile(tileBelow.type)) {
           this.renderFarmFence(x, y);
         } else {
-          const fenceSprite = this.sprites.get(`${x},${y}_fence`);
+          const fenceSprite = this.sprites.get(`${x},${y}_fence`)?.sprite;
           if (fenceSprite) fenceSprite.visible = false;
         }
 
         // Top fence: soil tile with non-soil above
-        const tileAbove = getTileData(x, y - 1);
+        const tileAbove = lookup(x, y - 1);
         if (!tileAbove || !isSoilTile(tileAbove.type)) {
           this.renderFarmFenceTop(x, y);
         } else {
-          const fenceTopSprite = this.sprites.get(`${x},${y}_fence_top`);
+          const fenceTopSprite = this.sprites.get(`${x},${y}_fence_top`)?.sprite;
           if (fenceTopSprite) fenceTopSprite.visible = false;
         }
 
         // Left fence: soil tile with non-soil to the left
-        const tileLeft = getTileData(x - 1, y);
+        const tileLeft = lookup(x - 1, y);
         if (!tileLeft || !isSoilTile(tileLeft.type)) {
           this.renderFarmFenceSide(x, y, 'left');
         } else {
-          const s = this.sprites.get(`${x},${y}_fence_left`);
+          const s = this.sprites.get(`${x},${y}_fence_left`)?.sprite;
           if (s) s.visible = false;
         }
 
         // Right fence: soil tile with non-soil to the right
-        const tileRight = getTileData(x + 1, y);
+        const tileRight = lookup(x + 1, y);
         if (!tileRight || !isSoilTile(tileRight.type)) {
           this.renderFarmFenceSide(x, y, 'right');
         } else {
-          const s = this.sprites.get(`${x},${y}_fence_right`);
+          const s = this.sprites.get(`${x},${y}_fence_right`)?.sprite;
           if (s) s.visible = false;
         }
       }
@@ -407,7 +428,7 @@ export class TileLayer extends PixiLayer {
     if (tileData.baseType !== undefined) {
       // Render base tile first (underneath)
       const ground = this.lavaSea.groundUnder(tileData.baseType);
-      this.renderBaseTile(x, y, ground, seasonKey, tileData.baseVisible ?? false);
+      this.renderBaseTile(lookup, x, y, ground, seasonKey, tileData.baseVisible ?? false);
     }
 
     // Check if this tile has a multi-tile sprite definition
@@ -415,7 +436,7 @@ export class TileLayer extends PixiLayer {
     // TileLayer only needs to render the color background, not the image
     if (metadataCache.isMultiTileSprite(tileData.type)) {
       // Only render color background - SpriteLayer will render the sprite
-      const resolvedColor = ColorResolver.getTileColor(tileData.type);
+      const resolvedColor = tileData.color;
       this.renderColorTile(x, y, resolvedColor, map);
       return;
     }
@@ -503,15 +524,24 @@ export class TileLayer extends PixiLayer {
       }
     }
 
-    // Always render background color first (even if we'll show sprite on top)
-    // This ensures color-only tiles and sprite tiles have matching backgrounds
-    // Snow-covered soil uses the same icy-white colour as winter grass, instead of its
-    // usual brown/chocolate (which ColorResolver otherwise keeps fixed year-round).
-    const resolvedColor =
-      hideSpriteDuringSnow && isSoilTile(tileData.type)
-        ? 'bg-palette-snow'
-        : ColorResolver.getTileColor(tileData.type);
-    this.renderColorTile(x, y, resolvedColor, map, `${x},${y}_color`);
+    const texture = imageUrl ? textureManager.getTexture(imageUrl) : undefined;
+    const colorKey = `${key}_color`;
+    if (tileData.opaque && tileData.baseType === undefined) {
+      // Mining can leave the old rock's ground behind, even after scrolling back.
+      const base = this.sprites.get(`${key}_base`)?.sprite;
+      const visibleBase = this.sprites.get(`${key}_base_visible`)?.sprite;
+      if (base) base.visible = false;
+      if (visibleBase) visibleBase.visible = false;
+    }
+    if (tileData.opaque && texture) {
+      // A fallback from an earlier pass may still be in the display list.
+      const fallback = this.sprites.get(colorKey)?.sprite;
+      if (fallback) fallback.visible = false;
+    } else {
+      const colour =
+        hideSpriteDuringSnow && isSoilTile(tileData.type) ? 'bg-palette-snow' : tileData.color;
+      this.renderColorTile(x, y, colour, map, colorKey);
+    }
 
     // Render soil texture under crop sprites (tilled for dry, tilled_wet for watered)
     const soilKey = `${x},${y}_soil`;
@@ -525,7 +555,7 @@ export class TileLayer extends PixiLayer {
     if (soilImageUrl) {
       const soilTexture = textureManager.getTexture(soilImageUrl);
       if (soilTexture) {
-        let soilSprite = this.sprites.get(soilKey);
+        let soilSprite = this.sprites.get(soilKey)?.sprite;
         if (!soilSprite || soilSprite instanceof PIXI.Graphics) {
           if (soilSprite instanceof PIXI.Graphics) {
             this.container.removeChild(soilSprite);
@@ -538,7 +568,7 @@ export class TileLayer extends PixiLayer {
           soilSprite.height = TILE_SIZE;
           soilSprite.zIndex = Z_FARM_SOIL;
           this.container.addChild(soilSprite);
-          this.sprites.set(soilKey, soilSprite);
+          this.trackSprite(soilKey, soilSprite, x, y);
         } else if (soilSprite instanceof PIXI.Sprite) {
           soilSprite.visible = true;
           // Update texture if soil state changed (e.g. planted → watered)
@@ -550,7 +580,7 @@ export class TileLayer extends PixiLayer {
       }
     } else {
       // Hide soil sprite when not on a crop tile
-      const existingSoil = this.sprites.get(soilKey);
+      const existingSoil = this.sprites.get(soilKey)?.sprite;
       if (existingSoil) {
         existingSoil.visible = false;
       }
@@ -559,7 +589,7 @@ export class TileLayer extends PixiLayer {
     if (!imageUrl) {
       // No sprite image to render, but hide existing sprite if present
       const spriteKey = `${x},${y}_sprite`;
-      const existingSprite = this.sprites.get(spriteKey);
+      const existingSprite = this.sprites.get(spriteKey)?.sprite;
       if (existingSprite) {
         existingSprite.visible = false;
       }
@@ -598,7 +628,7 @@ export class TileLayer extends PixiLayer {
     // Get or create sprite (will be rendered on top of color background)
     // Use separate key for sprite vs color background
     const spriteKey = `${x},${y}_sprite`;
-    let sprite = this.sprites.get(spriteKey);
+    let sprite = this.sprites.get(spriteKey)?.sprite;
 
     // A mined rock becomes floor, whose picture spans several tiles. Reusing the
     // rock's sprite would squeeze the whole picture into this one.
@@ -617,7 +647,6 @@ export class TileLayer extends PixiLayer {
         this.sprites.delete(spriteKey);
       }
 
-      const texture = textureManager.getTexture(imageUrl);
       if (!texture) {
         // Fires every frame while the miss lasts — gated like the other render-loop
         // diagnostics; TextureManager logs each load attempt once.
@@ -669,21 +698,20 @@ export class TileLayer extends PixiLayer {
       }
 
       this.setSpriteParent(sprite, cropConfig ? this.getCropContainer() : this.container);
-      this.sprites.set(spriteKey, sprite);
+      this.trackSprite(spriteKey, sprite, x, y);
     } else if (sprite instanceof PIXI.TilingSprite) {
       // Update existing TilingSprite (used for tiles with textureGridSize > 1)
-      const newTexture = textureManager.getTexture(imageUrl);
-      if (!newTexture) {
+      if (!texture) {
         // Evicted or still loading — hide rather than render a destroyed texture
         // (garbage-coloured square, issue #107). It re-shows once the texture lands.
         sprite.visible = false;
         return;
       }
-      if (sprite.texture !== newTexture) {
-        sprite.texture = newTexture;
+      if (sprite.texture !== texture) {
+        sprite.texture = texture;
       }
       const gridSize = tileData.textureGridSize ?? 1;
-      const tileScale = (TILE_SIZE * gridSize) / newTexture.width;
+      const tileScale = (TILE_SIZE * gridSize) / texture.width;
       sprite.tileScale.set(tileScale);
       sprite.tilePosition.set(-(x % gridSize) * TILE_SIZE, -(y % gridSize) * TILE_SIZE);
       sprite.x = x * TILE_SIZE;
@@ -691,15 +719,14 @@ export class TileLayer extends PixiLayer {
       sprite.visible = true;
     } else if (sprite instanceof PIXI.Sprite) {
       // Update existing sprite if texture changed
-      const newTexture = textureManager.getTexture(imageUrl);
-      if (!newTexture) {
+      if (!texture) {
         // Texture evicted or still loading — hide rather than render a destroyed
         // texture (garbage-coloured square, issue #107). Re-shows when it lands.
         sprite.visible = false;
         return;
       }
-      if (sprite.texture !== newTexture) {
-        sprite.texture = newTexture;
+      if (sprite.texture !== texture) {
+        sprite.texture = texture;
       }
 
       // Always update position/size for crop sprites (growth stage may have changed)
@@ -716,7 +743,7 @@ export class TileLayer extends PixiLayer {
         // Don't reset scale - width/height already set the correct scale internally
       } else {
         // Recalculate scale for new texture size
-        const textureScale = TILE_SIZE / newTexture.width;
+        const textureScale = TILE_SIZE / texture.width;
         sprite.scale.set(textureScale, textureScale);
         // Reset position and anchor
         sprite.anchor.set(0, 0);
@@ -771,6 +798,7 @@ export class TileLayer extends PixiLayer {
    * Uses getTileData() for dynamic color resolution
    */
   private renderBaseTile(
+    lookup: ReturnType<typeof tileLookup>,
     x: number,
     y: number,
     baseType: number,
@@ -780,7 +808,7 @@ export class TileLayer extends PixiLayer {
     const baseKey = baseVisible ? `${x},${y}_base_visible` : `${x},${y}_base`;
 
     // Use getTileData() to get dynamic color resolution (scheme/season/time)
-    const baseTileData = getTileData(x, y, baseType);
+    const baseTileData = lookup(x, y, baseType);
 
     if (!baseTileData) {
       return;
@@ -803,13 +831,13 @@ export class TileLayer extends PixiLayer {
 
     if (!imageUrl) {
       // No image - render base color (now with dynamic color from getTileData!)
-      const resolvedColor = ColorResolver.getTileColor(baseType as TileType);
+      const resolvedColor = baseTileData.color;
       this.renderColorTile(x, y, resolvedColor, mapManager.getCurrentMap()!, baseKey);
       return;
     }
 
     // Get or create base sprite
-    let baseSprite = this.sprites.get(baseKey);
+    let baseSprite = this.sprites.get(baseKey)?.sprite;
 
     if (!baseSprite || baseSprite instanceof PIXI.Graphics) {
       if (baseSprite instanceof PIXI.Graphics) {
@@ -820,7 +848,7 @@ export class TileLayer extends PixiLayer {
       const texture = textureManager.getTexture(imageUrl);
       if (!texture) {
         // Fallback to color with dynamic color resolution
-        const resolvedColor = ColorResolver.getTileColor(baseType as TileType);
+        const resolvedColor = baseTileData.color;
         this.renderColorTile(x, y, resolvedColor, mapManager.getCurrentMap()!, baseKey);
         return;
       }
@@ -845,7 +873,7 @@ export class TileLayer extends PixiLayer {
       }
 
       this.container.addChild(baseSprite);
-      this.sprites.set(baseKey, baseSprite);
+      this.trackSprite(baseKey, baseSprite, x, y);
     } else if (baseSprite instanceof PIXI.TilingSprite) {
       baseSprite.visible = true;
     } else if (baseSprite instanceof PIXI.Sprite) {
@@ -874,7 +902,7 @@ export class TileLayer extends PixiLayer {
     const colorChanged = cachedColor !== hexColor;
 
     // Get or create Graphics object
-    let graphics = this.sprites.get(key);
+    let graphics = this.sprites.get(key)?.sprite;
 
     if (!graphics || graphics instanceof PIXI.Sprite) {
       // Create new Graphics (or replace Sprite with Graphics)
@@ -885,7 +913,7 @@ export class TileLayer extends PixiLayer {
 
       graphics = new PIXI.Graphics();
       this.container.addChild(graphics);
-      this.sprites.set(key, graphics);
+      this.trackSprite(key, graphics, x, y);
     }
 
     if (graphics instanceof PIXI.Graphics) {
@@ -918,7 +946,7 @@ export class TileLayer extends PixiLayer {
     const currentTime = Date.now();
 
     // Always render background color first
-    const resolvedColor = ColorResolver.getTileColor(tileData.type);
+    const resolvedColor = tileData.color;
     this.renderColorTile(x, y, resolvedColor, map, `${x},${y}_color`);
 
     // Get existing animation state or create new one
@@ -933,7 +961,7 @@ export class TileLayer extends PixiLayer {
     const imageUrl = frames[currentFrame];
 
     // Get or create sprite
-    let sprite = this.sprites.get(spriteKey);
+    let sprite = this.sprites.get(spriteKey)?.sprite;
 
     if (!sprite || sprite instanceof PIXI.Graphics) {
       // Create new sprite (or replace Graphics with Sprite)
@@ -961,7 +989,7 @@ export class TileLayer extends PixiLayer {
       sprite.zIndex = Z_TILE_SPRITES;
 
       this.container.addChild(sprite);
-      this.sprites.set(spriteKey, sprite);
+      this.trackSprite(spriteKey, sprite, x, y);
     } else if (sprite instanceof PIXI.Sprite) {
       // Update texture for current animation frame
       const newTexture = textureManager.getTexture(imageUrl);
@@ -988,7 +1016,7 @@ export class TileLayer extends PixiLayer {
    */
   private renderFarmFence(x: number, y: number): void {
     const fenceKey = `${x},${y}_fence`;
-    let sprite = this.sprites.get(fenceKey);
+    let sprite = this.sprites.get(fenceKey)?.sprite;
 
     const imageUrl = farmingAssets.farm_fence;
     const texture = textureManager.getTexture(imageUrl);
@@ -1009,7 +1037,7 @@ export class TileLayer extends PixiLayer {
       sprite.zIndex = Z_DEPTH_SORTED_BASE + (y + 1) * 10;
 
       this.container.addChild(sprite);
-      this.sprites.set(fenceKey, sprite);
+      this.trackSprite(fenceKey, sprite, x, y);
     } else if (sprite instanceof PIXI.Sprite) {
       sprite.visible = true;
       sprite.zIndex = Z_DEPTH_SORTED_BASE + (y + 1) * 10;
@@ -1023,7 +1051,7 @@ export class TileLayer extends PixiLayer {
    */
   private renderFarmFenceTop(x: number, y: number): void {
     const fenceKey = `${x},${y}_fence_top`;
-    let sprite = this.sprites.get(fenceKey);
+    let sprite = this.sprites.get(fenceKey)?.sprite;
 
     const imageUrl = farmingAssets.farm_fence;
     const texture = textureManager.getTexture(imageUrl);
@@ -1045,7 +1073,7 @@ export class TileLayer extends PixiLayer {
       sprite.zIndex = Z_DEPTH_SORTED_BASE + y * 10;
 
       this.container.addChild(sprite);
-      this.sprites.set(fenceKey, sprite);
+      this.trackSprite(fenceKey, sprite, x, y);
     } else if (sprite instanceof PIXI.Sprite) {
       sprite.visible = true;
       sprite.zIndex = Z_DEPTH_SORTED_BASE + y * 10;
@@ -1058,7 +1086,7 @@ export class TileLayer extends PixiLayer {
    */
   private renderFarmFenceSide(x: number, y: number, side: 'left' | 'right'): void {
     const fenceKey = `${x},${y}_fence_${side}`;
-    let sprite = this.sprites.get(fenceKey);
+    let sprite = this.sprites.get(fenceKey)?.sprite;
 
     const imageUrl = farmingAssets.farm_fence_side;
     const texture = textureManager.getTexture(imageUrl);
@@ -1093,7 +1121,7 @@ export class TileLayer extends PixiLayer {
       sprite.zIndex = Z_DEPTH_SORTED_BASE + (y + 1) * 10;
 
       this.container.addChild(sprite);
-      this.sprites.set(fenceKey, sprite);
+      this.trackSprite(fenceKey, sprite, x, y);
     } else if (sprite instanceof PIXI.Sprite) {
       sprite.visible = true;
       sprite.zIndex = Z_DEPTH_SORTED_BASE + (y + 1) * 10;
@@ -1141,27 +1169,24 @@ export class TileLayer extends PixiLayer {
     return result;
   }
 
-  /**
-   * Hide sprites outside visible range (viewport culling)
-   * Significantly improves performance by not rendering off-screen tiles
-   */
-  private cullSprites(visibleRange: {
-    minX: number;
-    maxX: number;
-    minY: number;
-    maxY: number;
-  }): void {
-    this.sprites.forEach((sprite, key) => {
-      // Remove all key suffixes: _base, _sprite, _color
-      const baseKey = key.replace(/_base|_sprite|_color|_fence$/g, '');
-      const coords = baseKey.split(',').map(Number);
-      const [x, y] = coords;
-      const visible =
-        x >= visibleRange.minX &&
-        x <= visibleRange.maxX &&
-        y >= visibleRange.minY &&
-        y <= visibleRange.maxY;
-      sprite.visible = visible;
+  private trackSprite(key: string, sprite: TileSprite, tileX: number, tileY: number): void {
+    this.sprites.set(key, { sprite, tileX, tileY });
+  }
+
+  private cullSprites(range: VisibleRange): void {
+    // Only the viewport affects culling. Still refresh weather, crops and late textures below.
+    const last = this.lastCull;
+    if (
+      last &&
+      last.minX === range.minX &&
+      last.maxX === range.maxX &&
+      last.minY === range.minY &&
+      last.maxY === range.maxY
+    )
+      return;
+    this.lastCull = { ...range };
+    this.sprites.forEach(({ sprite, tileX, tileY }) => {
+      sprite.visible = isInViewport(tileX, tileY, range);
     });
   }
 
@@ -1176,7 +1201,7 @@ export class TileLayer extends PixiLayer {
 
     this.animatedTiles.forEach((animData, key) => {
       const spriteKey = `${key}_sprite`;
-      const sprite = this.sprites.get(spriteKey);
+      const sprite = this.sprites.get(spriteKey)?.sprite;
       if (!sprite || !sprite.visible || sprite instanceof PIXI.Graphics) return;
 
       // Check if enough time has passed for next frame
@@ -1254,11 +1279,12 @@ export class TileLayer extends PixiLayer {
     // Crop sprites may be parented to the shared depth container rather than
     // this.container — remove from whichever parent they actually have before
     // destroying, mirroring SpriteLayer.clear().
-    this.sprites.forEach((sprite) => {
+    this.sprites.forEach(({ sprite }) => {
       sprite.parent?.removeChild(sprite);
       sprite.destroy();
     });
     this.sprites.clear();
+    this.lastCull = null;
     this.mineWalls.clear();
     this.lavaSea.clear();
     this.thicket.clear();
@@ -1277,7 +1303,7 @@ export class TileLayer extends PixiLayer {
    */
   getSpriteCount(): { total: number; visible: number } {
     let visible = 0;
-    this.sprites.forEach((sprite) => {
+    this.sprites.forEach(({ sprite }) => {
       if (sprite.visible) visible++;
     });
     return {

@@ -23,8 +23,7 @@ import { type MapDefinition, type SpriteMetadata, TileType } from '../../types';
 import { textureManager } from '../TextureManager';
 import { getTileData } from '../mapUtils';
 import { selectVariant } from '../spriteVariantUtils';
-import { calculateScanBounds, calculateSpriteMargin } from '../viewportUtils';
-import { metadataCache } from '../MetadataCache';
+import { visibleSpriteAnchors } from '../spriteAnchors';
 import { PixiLayer } from './PixiLayer';
 import { Z_DEPTH_SORTED_BASE, Z_GROUND_DECORATION } from '../../zIndex';
 import { TimeManager, TimeOfDay } from '../TimeManager';
@@ -117,39 +116,25 @@ export class SpriteLayer extends PixiLayer {
     // Track which sprites we've rendered this frame
     const renderedKeys = new Set<string>();
 
-    // Calculate scan area with margin for large sprites
-    const margin = calculateSpriteMargin(metadataCache.maxSpriteSize);
-    const bounds = calculateScanBounds(visibleRange, map.width, map.height, margin);
-
-    for (let y = bounds.startY; y <= bounds.endY; y++) {
-      for (let x = bounds.startX; x <= bounds.endX; x++) {
-        const tileData = getTileData(x, y);
-        if (!tileData) continue;
-
-        // Find sprite metadata for this tile type (O(1) lookup from cache)
-        const spriteMetadata = metadataCache.getMetadata(tileData.type);
-        if (!spriteMetadata) continue;
-
-        // Hide ferns and tufts during snowfall (creates "blanket of snow" effect)
-        if (
-          currentWeather === 'snow' &&
-          (tileData.type === TileType.FERN || tileData.type === TileType.TUFT)
-        ) {
-          const key = `${x},${y}`;
-          const existingSprite = this.sprites.get(key);
-          if (existingSprite) {
-            existingSprite.visible = false;
-          }
-          continue;
-        }
-
-        // Use tile position as unique key (only render once per anchor point)
+    for (const { x, y, metadata: spriteMetadata } of visibleSpriteAnchors(map, visibleRange)) {
+      // Hide ferns and tufts during snowfall (creates "blanket of snow" effect)
+      if (
+        currentWeather === 'snow' &&
+        (spriteMetadata.tileType === TileType.FERN || spriteMetadata.tileType === TileType.TUFT)
+      ) {
         const key = `${x},${y}`;
-        if (renderedKeys.has(key)) continue;
-        renderedKeys.add(key);
-
-        this.renderSprite(x, y, spriteMetadata, seasonKey, timeOfDay, currentWeather, mapId);
+        const existingSprite = this.sprites.get(key);
+        if (existingSprite) {
+          existingSprite.visible = false;
+        }
+        continue;
       }
+
+      // Use tile position as unique key (only render once per anchor point)
+      const key = `${x},${y}`;
+      renderedKeys.add(key);
+
+      this.renderSprite(x, y, spriteMetadata, seasonKey, timeOfDay, currentWeather, mapId);
     }
 
     // Hide sprites not rendered this frame
