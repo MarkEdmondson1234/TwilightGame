@@ -350,7 +350,7 @@ class SyncManager {
       throw new Error('Your cloud save could not be opened. Please reload the page.');
     }
 
-    const progress = await this.downloadFromCloud();
+    const progress = await this.downloadFromCloud(uid);
     sessionStorage.setItem(RELOADED_FOR_KEY, key);
     if (!gameState.flushAndFreezeSaves()) {
       reportMessageOnce('Downloaded cloud save could not be stored on this device', 'sync');
@@ -456,12 +456,20 @@ class SyncManager {
    * Load the cloud save into GameState. Only half the job: see
    * downloadAndReload(), its one caller. Returns the save's quest progress.
    */
-  private async downloadFromCloud(slotId: string = DEFAULT_SLOT) {
+  private async downloadFromCloud(uid: string, slotId: string = DEFAULT_SLOT) {
     const finishDiagnostic = startDiagnosticOperation('cloud_download');
     this.updateState({ status: 'syncing' });
 
     try {
       const { state, progress } = await cloudSaveService.loadGame(slotId);
+      // Older cloud saves omitted private albums. Preserve the local copy
+      // only for its owner, never for another child on the same tablet.
+      if (!state.photography) {
+        const owner = this.getLocalSaveOwner(uid);
+        state.photography = (owner === uid || owner === null
+          ? gameState.loadPhotographyState()
+          : null) ?? { albumPhotos: [] };
+      }
       gameState.loadFromCloud(state);
       finishDiagnostic();
       return progress;

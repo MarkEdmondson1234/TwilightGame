@@ -13,6 +13,12 @@ import { runSaveMigrations, SAVE_VERSION } from '../GameState';
  */
 
 describe('runSaveMigrations', () => {
+  it('distinguishes an empty version 2 album from a legacy save without album sync', () => {
+    const save = { saveVersion: 1 };
+    runSaveMigrations(save);
+    expect(save).toEqual({ saveVersion: 2, photography: { albumPhotos: [] } });
+  });
+
   it('stamps a versionless (legacy) save up to the target version', () => {
     const save: Record<string, unknown> = { gold: 5 };
     runSaveMigrations(save, {}, 3);

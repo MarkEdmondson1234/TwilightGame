@@ -11,6 +11,10 @@
 import type { EventChainProgress } from './eventChainTypes';
 import { eventBus, GameEvent } from './EventBus';
 
+// Photo keys use the same write freeze, but travel as individual save documents.
+// Including them in PROGRESS_PREFIXES would overflow the shared world document.
+export const PHOTO_PREFIX = 'twilight_photo_';
+
 const EVENT_CHAINS_KEY = 'twilight_event_chains';
 /** Deepest lift stop reached in the mines. */
 export const MINE_LIFT_KEY = 'twilight_mine_lift';

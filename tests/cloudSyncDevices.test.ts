@@ -280,6 +280,37 @@ describe('one account on two devices', () => {
     });
   });
 
+  it.each(['me', 'sister'])(
+    'keeps a legacy private album only for its owner when %s signs in',
+    async (uid) => {
+      const { laptop, tablet } = await twoSyncedDevices();
+      const photo = {
+        id: 'photo_1',
+        dataUrl: 'data:image/jpeg;base64,AAAA',
+        photoName: 'Tea',
+        takenAt: 1,
+        exposureNumber: 1,
+      };
+      const local = await open(laptop);
+      local.gameState.savePhotographyState({ albumPhotos: [photo] });
+      local.gameState.flushSave();
+      const other = await open(tablet);
+      await other.signIn();
+      other.play('crop_carrot');
+      await other.syncManager.syncNow();
+      // A pre-album cloud save contains no photography field at all.
+      delete (cloud.save!.state as { photography?: unknown }).photography;
+      cloud.uid = uid;
+      const returning = await open(laptop);
+      await returning.signIn();
+      expect(returning.reload).toHaveBeenCalledOnce();
+      const reopened = await open(laptop);
+      expect(reopened.gameState.loadPhotographyState()?.albumPhotos ?? []).toEqual(
+        uid === 'me' ? [photo] : []
+      );
+    }
+  );
+
   it('lets a player sign out and in again in the tab that downloaded their game', async () => {
     const { tablet } = await twoSyncedDevices();
     const page = await open(tablet);

@@ -43,6 +43,7 @@ import {
 } from './types';
 import { getAllConversationData, restoreConversationData } from '../services/aiChatHistory';
 import { debugLog } from '../utils/debugLog';
+import { splitPhotos, restorePhotos } from '../utils/photoStorage';
 import { collectProgress, type ProgressBundle } from '../utils/localProgress';
 
 // ============================================
@@ -51,6 +52,10 @@ import { collectProgress, type ProgressBundle } from '../utils/localProgress';
 
 const GAME_VERSION = '1.0.0';
 const MAX_SAVE_SLOTS = 3;
+
+function photoPath(userId: string, slotId: string, id: string): string {
+  return FIRESTORE_PATHS.saveData(userId, slotId, 'photo_' + encodeURIComponent(id));
+}
 
 /**
  * Recursively replace `undefined` values with `null` in an object.
@@ -178,16 +183,18 @@ class CloudSaveService {
       stripUndefined(characterData)
     );
 
-    // Save inventory
+    // Camera images are immutable. Compare with this slot's committed manifest
+    // so a rename or a move to the album never uploads the same picture again.
+    const { items, albumPhotos, images } = splitPhotos(state);
+    const inventoryRef = doc(db, FIRESTORE_PATHS.saveData(userId, slotId, 'inventory'));
     const inventoryData: InventorySaveData = {
-      items: state.inventory.items,
+      items,
+      albumPhotos: albumPhotos ?? [],
+      photoIds: [...images.keys()],
       tools: state.inventory.tools,
       slotOrder: state.inventory.slotOrder,
     };
-    batch.set(
-      doc(db, FIRESTORE_PATHS.saveData(userId, slotId, 'inventory')),
-      stripUndefined(inventoryData)
-    );
+    batch.set(inventoryRef, stripUndefined(inventoryData));
 
     // Save farming (exclude shared/global plots — those are in Firestore shared collection)
     const personalPlots = state.farming.plots.filter(
@@ -306,6 +313,17 @@ class CloudSaveService {
       );
     }
 
+    const previousInventory = (await getDoc(inventoryRef)).data() as InventorySaveData | undefined;
+    const previousIds = new Set(previousInventory?.photoIds);
+    for (const [id, dataUrl] of images) {
+      if (previousIds.has(id)) continue;
+      if (!dataUrl) throw new Error('Cannot upload a missing photograph');
+      batch.set(doc(db, photoPath(userId, slotId, id)), { dataUrl });
+    }
+    for (const id of previousIds) {
+      if (!images.has(id)) batch.delete(doc(db, photoPath(userId, slotId, id)));
+    }
+
     // Commit all writes atomically
     await batch.commit();
     debugLog('CloudSave', `Saved to slot ${slotId} successfully`);
@@ -363,6 +381,22 @@ class CloudSaveService {
       ? (decorationDoc.data() as DecorationSaveData)
       : undefined;
 
+    // Resolve against this account's slot, never a previous player's local keys.
+    const pictures = new Map<string, string>();
+    await Promise.all(
+      (inventory?.photoIds ?? []).map(async (id) => {
+        const picture = await getDoc(doc(db, photoPath(userId, slotId, id)));
+        const dataUrl = picture.data()?.dataUrl;
+        if (!dataUrl) throw new Error('Could not download a saved photograph');
+        pictures.set(id, dataUrl);
+      })
+    );
+    const photos = restorePhotos(inventory?.items ?? [], inventory?.albumPhotos, (id) => {
+      const picture = pictures.get(id);
+      if (!picture) throw new Error('Missing photograph in cloud save');
+      return picture;
+    });
+
     // Restore NPC conversations to localStorage (merge with existing)
     if (conversationsDoc.exists()) {
       const conversationsData = conversationsDoc.data() as ConversationsSaveData;
@@ -384,8 +418,9 @@ class CloudSaveService {
         position: character?.position || { x: 15, y: 25 },
         currentMapSeed: character?.currentMapSeed,
       },
+      photography: photos.photography,
       inventory: {
-        items: inventory?.items || [],
+        items: photos.items,
         tools: inventory?.tools || [],
         slotOrder: inventory?.slotOrder,
       },
@@ -462,10 +497,17 @@ class CloudSaveService {
 
     debugLog('CloudSave', `Deleting slot ${slotId}...`);
 
+    const inventory = (
+      await getDoc(doc(db, FIRESTORE_PATHS.saveData(userId, slotId, 'inventory')))
+    ).data() as InventorySaveData | undefined;
     // Delete all data documents
     const deletePromises = SAVE_DATA_DOCS.map((docType) =>
       deleteDoc(doc(db, FIRESTORE_PATHS.saveData(userId, slotId, docType)))
     );
+
+    for (const id of inventory?.photoIds ?? []) {
+      deletePromises.push(deleteDoc(doc(db, photoPath(userId, slotId, id))));
+    }
 
     // Delete slot document (which contains metadata)
     deletePromises.push(deleteDoc(doc(db, FIRESTORE_PATHS.saveSlot(userId, slotId))));
