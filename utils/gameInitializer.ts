@@ -1,3 +1,4 @@
+import { isReturningFromSignIn } from '../firebase/sunholoAuth';
 import { runSelfTests } from './testUtils';
 import { mapManager } from '../maps/MapManager';
 import { initializeMaps, dailyProceduralSeed } from '../maps';
@@ -170,13 +171,18 @@ export async function initializeGameAssets(
   onMapInitialized: (initialized: boolean) => void,
   options?: AssetLoadOptions
 ): Promise<void> {
-  // Initialize Firebase (safe — works without firebase package installed)
-  const { safeInitializeFirebase } = await import('../firebase/safe');
-  await safeInitializeFirebase();
+  // A sign-in return must finish the ticket exchange, auth and sync setup
+  // before local managers touch the save. Ordinary visits can load in parallel.
+  const returning = isReturningFromSignIn();
+  const firebaseReady = import('../firebase/safe').then(({ safeInitializeFirebase }) =>
+    safeInitializeFirebase()
+  );
+  if (returning) await firebaseReady;
 
-  // Initialize GlobalEventManager (fetches shared events from Firebase, caches them)
-  const { globalEventManager } = await import('./GlobalEventManager');
-  await globalEventManager.initialise();
+  void firebaseReady
+    .then(() => import('./GlobalEventManager'))
+    .then(({ globalEventManager }) => globalEventManager.initialise())
+    .catch((error) => console.warn('[App] Shared events unavailable', error));
 
   // Initialize EventChainManager (loads YAML event chains, restores progress)
   const { eventChainManager } = await import('./EventChainManager');
@@ -280,7 +286,7 @@ export async function initializeGameAssets(
   // Load decoration crafting progress from saved state
   decorationManager.initialise();
   // Sync painting images from cloud in background (non-blocking)
-  syncPaintingsFromCloud().catch(() => {});
+  void firebaseReady.then(() => syncPaintingsFromCloud()).catch(() => {});
   debugLog('App', `Initialised decoration system`);
 
   // Load photo album from saved state

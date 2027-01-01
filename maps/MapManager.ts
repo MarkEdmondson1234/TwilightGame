@@ -15,6 +15,7 @@ import { reportMessageOnce } from '../utils/errorReporting';
  */
 class MapManager {
   private maps: Map<string, MapDefinition> = new Map();
+  private staticValidation = new WeakMap<MapDefinition, boolean>();
   private currentMapId: string | null = null;
   private currentMap: MapDefinition | null = null;
   private colorSchemes: Map<string, ColorScheme> = new Map();
@@ -23,8 +24,9 @@ class MapManager {
    * Register a map definition
    */
   registerMap(map: MapDefinition): void {
-    // Validate at registration time to catch issues early
-    validateMapDefinition(map);
+    // Validate designed maps once per registration. Generated layouts are
+    // checked on load, after any changes made for the player's progress.
+    if (!map.isRandom) this.staticValidation.set(map, validateMapDefinition(map));
     this.maps.set(map.id, map);
 
     // Register NPCs for this map immediately (needed for seasonal NPCs)
@@ -56,8 +58,7 @@ class MapManager {
         throw new Error(`Map not found: ${mapId}`);
       }
 
-      // Validate map definition to catch common issues
-      const isValid = validateMapDefinition(map);
+      const isValid = this.staticValidation.get(map) ?? validateMapDefinition(map);
       if (!isValid) {
         console.error(
           `[MapManager] ⚠️ Map '${mapId}' has validation errors (see above). Loading anyway...`

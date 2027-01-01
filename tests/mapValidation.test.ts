@@ -1,8 +1,8 @@
 /**
  * Map Definition Validation Tests
  *
- * `validateMapDefinition()` (maps/gridParser.ts) runs at map registration and at
- * map load, but it only *logs* to the browser console — nothing fails, nothing
+ * `validateMapDefinition()` (maps/gridParser.ts) runs at registration for designed
+ * maps and at load for generated maps, but it only *logs* to the browser console — nothing fails, nothing
  * blocks. A map with a mismatched grid, an out-of-bounds spawn point, or a
  * transition that drops the player outside the target map ships silently unless
  * a developer happens to be watching the console at the right moment.
@@ -26,7 +26,9 @@
  */
 
 /** @vitest-environment node */
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, vi } from 'vitest';
+import * as parser from '../maps/gridParser';
+import { isPositionValid } from '../utils/positionValidator';
 import { mapManager } from '../maps/MapManager';
 import { initializeMaps } from '../maps';
 import {
@@ -34,40 +36,9 @@ import {
   clearValidationErrors,
   getValidationErrors,
 } from '../maps/gridParser';
-import {
-  generateRandomForest,
-  generateRandomCave,
-  generateRandomShop,
-  generateLavaMap,
-} from '../maps/procedural';
+import { generateRandomCave } from '../maps/procedural';
 import type { MapDefinition } from '../types';
-
-// Fixed seeds so any procedural failure is reproducible from the test output.
-const FIXED_SEED = 20260721;
-
-/**
- * Procedural (RANDOM_*) map handling:
- *
- * `initializeMaps()` already generates and registers one forest, one cave and
- * one shop, each seeded with `Date.now()`. Those are included in the sweep
- * below — a generator bug that only manifests for some seeds will eventually
- * surface rather than never being exercised at all.
- *
- * On top of that we validate a FIXED-SEED instance of every generator
- * (including `generateLavaMap`, which `initializeMaps()` does not register).
- * That keeps at least one deterministic, reproducible check per generator, so a
- * failure here can always be re-run and debugged. These fixed-seed maps are
- * validated in place and deliberately NOT registered, to avoid polluting
- * MapManager for the other tests.
- */
-function generateFixedSeedMaps(): MapDefinition[] {
-  return [
-    generateRandomForest(FIXED_SEED),
-    generateRandomCave(FIXED_SEED),
-    generateRandomShop(FIXED_SEED),
-    generateLavaMap(FIXED_SEED),
-  ];
-}
+import { FIXED_SEED, generateFixedSeedMaps } from './helpers/proceduralMaps';
 
 /** Run the real validator against one map and return its errors/warnings. */
 function validateOne(map: MapDefinition): { errors: string[]; warnings: string[] } {
@@ -95,6 +66,43 @@ describe('Map Validation - Registry Sanity', () => {
     const ids = mapManager.getAllMapIds();
     expect(ids.length).toBeGreaterThan(10);
     expect(ids).toContain('village');
+    expect(ids).toContain('debug_npcs');
+    expect(registeredMaps.filter((map) => map.isRandom).map((map) => map.id)).toEqual([]);
+  });
+
+  it('validates static maps once and checks each new procedural layout on load', () => {
+    const validate = vi.spyOn(parser, 'validateMapDefinition');
+    try {
+      const village = mapManager.getMap('village')!;
+      mapManager.registerMap(village);
+      mapManager.loadMap(village.id);
+      mapManager.loadMap(village.id);
+      expect(validate).toHaveBeenCalledTimes(1);
+
+      for (const seed of [FIXED_SEED, FIXED_SEED + 1]) {
+        const map = generateRandomCave(seed);
+        mapManager.registerMap(map);
+        validate.mockClear();
+        mapManager.loadMap(map.id);
+        expect(validate).toHaveBeenCalledExactlyOnceWith(map);
+      }
+    } finally {
+      validate.mockRestore();
+    }
+  });
+
+  it('checks default spawns and NPC positions against their own map', () => {
+    const collisions: string[] = [];
+    for (const map of registeredMaps) {
+      mapManager.loadMap(map.id);
+      if (!isPositionValid(map.spawnPoint)) collisions.push(map.id + '/spawn');
+      for (const npc of map.npcs ?? []) {
+        // Davead deliberately stands under the willow, hidden in its shade.
+        if (map.id === 'mushroom_forest' && npc.id === 'davead') continue;
+        if (!isPositionValid(npc.position)) collisions.push(map.id + '/' + npc.id);
+      }
+    }
+    expect(collisions).toEqual([]);
   });
 });
 

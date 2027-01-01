@@ -15,7 +15,7 @@ import { cottageInterior } from './definitions/cottageInterior';
 import { farmArea } from './definitions/farmArea';
 import { orchard } from './definitions/orchard';
 import { seedShed } from './definitions/seedShed';
-import { debugNPCs } from './definitions/debugNPCs';
+import { createDebugMap } from './definitions/debugNPCs';
 import { deepForest } from './definitions/deepForest';
 import { kingLavaFrogLair } from './definitions/kingLavaFrogLair';
 import { wizardTrials } from './definitions/wizardTrials';
@@ -68,7 +68,11 @@ export function initializeMaps(): void {
   mapManager.registerMap(farmArea);
   mapManager.registerMap(orchard);
   mapManager.registerMap(seedShed);
-  mapManager.registerMap(debugNPCs);
+  // The showcase builds every NPC. Keep F7 and saves made there working
+  // without constructing those NPCs on ordinary production visits.
+  if (import.meta.env.DEV || gameState.getPlayerLocation().mapId === 'debug_npcs') {
+    mapManager.registerMap(createDebugMap());
+  }
   mapManager.registerMap(deepForest);
   mapManager.registerMap(kingLavaFrogLair);
   mapManager.registerMap(wizardTrials);
@@ -86,12 +90,6 @@ export function initializeMaps(): void {
   mapManager.registerMap(ruins);
   mapManager.registerMap(personalGarden);
   mapManager.registerMap(greenhouse);
-
-  // Generate and register initial random maps
-  // These will be regenerated when transitioning to RANDOM_* IDs
-  mapManager.registerMap(generateRandomForest());
-  mapManager.registerMap(generateRandomCave());
-  mapManager.registerMap(generateRandomShop(magicShopSeed('village')));
 }
 
 /**
@@ -251,6 +249,9 @@ function prepareMapTransition(mapId: string, spawnPoint?: { x: number; y: number
     return mapManager.transitionToMap(newMap.id, spawnPoint);
   }
 
+  if (mapId === 'debug_npcs' && !mapManager.getMap(mapId)) {
+    mapManager.registerMap(createDebugMap());
+  }
   // Regular map transition
   return mapManager.transitionToMap(mapId, spawnPoint);
 }

@@ -29,6 +29,7 @@
 /** @vitest-environment node */
 import { describe, it, expect, beforeAll, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { generateFixedSeedMaps } from './helpers/proceduralMaps';
 import { mapManager } from '../maps/MapManager';
 import { initializeMaps } from '../maps';
 import { GRID_CODES } from '../maps/gridParser';
@@ -50,6 +51,7 @@ let baseTypeTiles: TileType[];
 
 beforeAll(() => {
   initializeMaps();
+  for (const map of generateFixedSeedMaps()) mapManager.registerMap(map);
 
   tilesUsedInMaps = new Set<TileType>();
   for (const id of mapManager.getAllMapIds()) {

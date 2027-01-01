@@ -85,7 +85,7 @@ export const house2: MapDefinition = {
   grid: parseGrid(gridString),
   colorScheme: 'indoor',
   isRandom: false,
-  spawnPoint: { x: 2, y: 6 },
+  spawnPoint: { x: 7.6, y: 6 },
   renderMode: 'background-image',
   characterScale: 1.8,
   referenceViewport: { width: 1280, height: 720 },
