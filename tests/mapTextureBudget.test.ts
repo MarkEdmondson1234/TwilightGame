@@ -22,6 +22,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
+import { generateFixedSeedMaps } from './helpers/proceduralMaps';
 import { mapManager } from '../maps/MapManager';
 import { TILE_LEGEND } from '../constants';
 import { tileAssets } from '../assets';
@@ -72,6 +73,7 @@ beforeAll(async () => {
   // Registers every map definition (and the colour schemes they reference).
   const { initializeMaps } = await import('../maps/index');
   initializeMaps();
+  for (const map of generateFixedSeedMaps()) mapManager.registerMap(map);
 });
 
 describe('Map texture sets', () => {

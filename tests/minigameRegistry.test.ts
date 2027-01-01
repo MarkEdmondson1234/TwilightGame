@@ -33,6 +33,7 @@ import {
   getMiniGamesForMapLocation,
 } from '../minigames/registry';
 import { ITEMS } from '../data/items';
+import { generateFixedSeedMaps } from './helpers/proceduralMaps';
 import { mapManager } from '../maps/MapManager';
 import { initializeMaps } from '../maps';
 import type { MiniGameDefinition } from '../minigames/types';
@@ -303,6 +304,7 @@ describe('Mini-Game Registry - NPC SSoT', () => {
   /** Every NPC id declared by a registered map, from both `npcs` and `layers`. */
   function collectNpcIds(): Set<string> {
     initializeMaps();
+    for (const map of generateFixedSeedMaps()) mapManager.registerMap(map);
     const ids = new Set<string>();
 
     for (const mapId of mapManager.getAllMapIds()) {
