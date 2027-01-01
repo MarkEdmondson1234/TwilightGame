@@ -62,7 +62,7 @@ service cloud.firestore {
     }
 
     // ============================================
-    // Shared Data (Public Read, Authenticated Write)
+    // Shared Data (signed-in read, shared-world write)
     // ============================================
 
     // Versioned skiing boards, one best per account and starting forest level.
@@ -229,8 +229,8 @@ service cloud.firestore {
     // Shared world events - discoveries, achievements, etc.
     // Path: sharedEvents/{eventId}
     match /sharedEvents/{eventId} {
-      // Anyone can read events
-      allow read: if true;
+      // For players who share the world, like the conversation summaries
+      allow read: if mayShare();
 
       // Only authenticated users can write, with validation
       allow create: if mayShare() && isValidWorldEvent();
@@ -319,15 +319,16 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.get('world', false) == true;
     }
 
-    // Check if user is an admin (Sunholo sign-in's claim, or the older email
-    // list for Google sign-in). Same rule as firebase/adminUtils.ts.
+    // Check if user is an admin (Sunholo sign-in's claim, or the older list of
+    // verified emails for Google sign-in). Same rule as firebase/adminUtils.ts.
     function isAdmin() {
       return request.auth != null &&
              (request.auth.token.get('admin', false) == true ||
-              request.auth.token.get('email', '') in [
-                'me@markedmondson.me',
-                'sanneharder@gmail.com'
-              ]);
+              (request.auth.token.get('email_verified', false) == true &&
+               request.auth.token.get('email', '') in [
+                 'me@markedmondson.me',
+                 'sanneharder@gmail.com'
+               ]));
     }
 
     // Validate user profile structure

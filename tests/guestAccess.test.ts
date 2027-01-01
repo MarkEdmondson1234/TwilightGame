@@ -38,41 +38,63 @@ describe('guests', () => {
     }
   });
 
-  it('do not read what players said to the villagers', async () => {
+  it('do not read what players said to the villagers, or their news', async () => {
     const rules = readFileSync('firestore.rules', 'utf8');
-    const block = rules.split('match /conversations/{npcId}/summaries/{summaryId} {')[1];
-    expect(block.match(/allow read: if ([^;]+);/)?.[1]).toBe('mayShare()');
+    for (const path of [
+      '/conversations/{npcId}/summaries/{summaryId}',
+      '/sharedEvents/{eventId}',
+    ]) {
+      const block = rules.split(`match ${path} {`)[1];
+      expect(block.match(/allow read: if ([^;]+);/)?.[1], path).toBe('mayShare()');
+    }
+    expect(rules).not.toMatch(/allow [^:]*: if true/);
 
     vi.stubEnv('VITE_SUNHOLO_AUTH_URL', 'https://sign-in.example');
     const state = { isAnonymous: true, mustSignInAgain: false, waitingToShare: false };
     let signedIn = true;
-    const getDocs = vi.fn(async () => [{ data: () => ({ topic: 'turnips' }) }]);
+    const getDocs = vi.fn(async () =>
+      Object.assign([{ data: () => ({ topic: 'turnips' }) }], { docs: [], size: 0 })
+    );
     vi.doMock('../firebase/config', () => ({
       getFirebaseDb: () => ({}),
       isFirebaseInitialized: () => true,
     }));
     vi.doMock('../firebase/authService', () => ({
-      authService: { isAuthenticated: () => signedIn, getState: () => state },
+      authService: {
+        isAuthenticated: () => signedIn,
+        getUserId: () => 'player',
+        getState: () => state,
+      },
     }));
     vi.doMock('firebase/firestore', async (original) => ({
       ...(await original<typeof import('firebase/firestore')>()),
       collection: vi.fn(),
       query: vi.fn(),
       orderBy: vi.fn(),
+      documentId: vi.fn(),
       limit: vi.fn(),
       getDocs,
     }));
     const { sharedDataService } = await import('../firebase/sharedDataService');
 
+    const nothing = { status: 'ready', events: [] }; // Not 'unavailable': festivals still show
     expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toBeNull(); // Guest
+    expect(await sharedDataService.getVillageNews()).toMatchObject(nothing);
+    expect(await sharedDataService.getWorldEvents()).toEqual([]);
     Object.assign(state, { isAnonymous: false, waitingToShare: true });
     expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toBeNull(); // Group not let in
+    expect(await sharedDataService.getVillageNews()).toMatchObject(nothing);
+    expect(await sharedDataService.getWorldEvents()).toEqual([]);
     Object.assign(state, { waitingToShare: false });
     signedIn = false;
     expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toBeNull(); // Signed out
+    expect(await sharedDataService.getWorldEvents()).toEqual([]);
     expect(getDocs).not.toHaveBeenCalled();
     signedIn = true;
     expect(await sharedDataService.getNPCGossip('mum', 'Mum')).toContain('turnips');
+    expect(await sharedDataService.getWorldEvents()).toHaveLength(1);
+    await sharedDataService.getVillageNews();
+    expect(getDocs).toHaveBeenCalledTimes(3);
   });
 
   it('are refused by every shared rule', () => {

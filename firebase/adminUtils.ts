@@ -1,8 +1,8 @@
 /**
  * Admin Utilities
  *
- * Who may moderate: the `admin` role of a Sunholo sign-in, or the older email
- * list for Google sign-in. firestore.rules applies the same rule.
+ * Who may moderate: the `admin` role of a Sunholo sign-in, or the older list of
+ * verified emails for Google sign-in. firestore.rules applies the same rule.
  */
 
 import { getAuthService } from './safe';
@@ -19,8 +19,8 @@ export function isAdmin(): boolean {
   const state = auth.getState();
   if (!state.isAuthenticated || !state.user) return false;
   if (state.roles?.admin) return true;
-  const email = state.user.email;
-  return email !== null && ADMIN_EMAILS.has(email);
+  const { email, emailVerified } = state.user;
+  return emailVerified && email !== null && ADMIN_EMAILS.has(email);
 }
 
 /**

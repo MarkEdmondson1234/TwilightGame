@@ -162,6 +162,10 @@ class SharedDataService {
     if (!isFirebaseInitialized() || !authService.isAuthenticated())
       return { status: 'unavailable' };
     const uid = authService.getUserId()!;
+    // News is for players who share the world. Empty rather than unavailable, so
+    // a guest still hears about the festivals they missed.
+    if (isLookingOnly(authService))
+      return { status: 'ready', events: [], ownContributorId: hashUserId(uid), truncated: false };
     try {
       const snapshot = await getDocs(
         query(
@@ -257,7 +261,7 @@ class SharedDataService {
     eventType?: SharedEventType,
     maxResults: number = 20
   ): Promise<SharedWorldEvent[]> {
-    if (!isFirebaseInitialized()) {
+    if (!isFirebaseInitialized() || !authService.isAuthenticated() || isLookingOnly(authService)) {
       return [];
     }
 
