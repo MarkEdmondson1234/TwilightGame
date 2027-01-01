@@ -5,6 +5,7 @@
  * These map to the data model defined in FIREBASE_PERSISTENCE.md.
  */
 
+import type { StoredItem, StoredPhoto } from '../utils/photoStorage';
 import { type Timestamp } from 'firebase/firestore';
 import { type CharacterCustomization } from '../GameState';
 import { type FarmPlot, type NPCFriendship, type PlacedItem, type DeskContents } from '../types';
@@ -61,7 +62,9 @@ export interface CharacterSaveData {
 }
 
 export interface InventorySaveData {
-  items: Array<{ itemId: string; quantity: number }>;
+  items: StoredItem[];
+  albumPhotos?: StoredPhoto[];
+  photoIds?: string[];
   tools: string[];
   slotOrder?: string[];
 }

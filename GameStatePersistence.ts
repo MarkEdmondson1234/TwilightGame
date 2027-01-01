@@ -23,7 +23,7 @@ import { debugLog } from './utils/debugLog';
  * and add a matching entry to SAVE_MIGRATIONS below. Version 1 is the baseline: the shape
  * produced by the long-standing field back-fills inside loadState().
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /**
  * Ordered save migrations, keyed by the version each one PRODUCES.
@@ -33,9 +33,16 @@ export const SAVE_VERSION = 1;
  * migrations — prefer it over adding another ad-hoc `if (!parsed.x)` back-fill in loadState,
  * which runs on every load forever and cannot be retired.
  *
- * Empty today: the existing back-fills already bring any legacy save up to version 1.
+ * Version 1 is covered by the legacy back-fills.
  */
-const SAVE_MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {};
+const SAVE_MIGRATIONS: Record<number, (save: Record<string, unknown>) => void> = {
+  // An explicit empty album means a deletion can sync. Missing means the
+  // old cloud format. LocalPhotoStore moves inline images at the next write,
+  // so a quota failure can be retried even after the version has advanced.
+  2: (save) => {
+    save.photography ??= { albumPhotos: [] };
+  },
+};
 
 /**
  * Bring a parsed save up to SAVE_VERSION by running each migration above its current

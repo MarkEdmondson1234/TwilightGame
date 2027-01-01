@@ -21,6 +21,7 @@
  * `this: GameStateManager` and must call `this.notify()` after changing state.
  */
 
+import { LocalPhotoStore } from './utils/photoStorage';
 import { startDiagnosticOperation } from './utils/sessionDiagnostics';
 import { performanceMonitor } from './utils/PerformanceMonitor';
 import { STAMINA, WATERING_CAN } from './constants';
@@ -61,13 +62,12 @@ export class GameStateManager {
   private listeners: Set<(state: GameState) => void> = new Set();
   private readonly STORAGE_KEY = 'twilight_game_state';
 
+  private readonly photos = new LocalPhotoStore();
+
   constructor() {
     this.state = loadPersistedState(this.STORAGE_KEY);
+    if (this.photos.open(this.state)) this.flushSave();
   }
-
-  /**
-   * Load game state from localStorage or create new state
-   */
 
   /**
    * Save state to localStorage (throttled to avoid overwhelming iPad Safari).
@@ -99,7 +99,7 @@ export class GameStateManager {
     this.savePending = false;
     try {
       this.state.saveVersion = SAVE_VERSION;
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
+      this.photos.save(this.state, (json) => localStorage.setItem(this.STORAGE_KEY, json));
       localStorage.setItem('twilight_last_save', Date.now().toString());
       eventBus.emit(GameEvent.LOCAL_SAVE_FLUSHED, { timestamp: Date.now() });
       finishDiagnostic();

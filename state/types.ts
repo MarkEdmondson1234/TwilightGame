@@ -5,7 +5,7 @@
  * GameStatePersistence.ts (bump SAVE_VERSION) for anything that is not purely additive.
  */
 
-import type { FarmPlot, NPCFriendship, PlacedItem, ColorScheme, DeskContents } from '../types';
+import type { Photo, FarmPlot, NPCFriendship, PlacedItem, ColorScheme, DeskContents } from '../types';
 import type { GameTime } from '../utils/TimeManager';
 
 export interface CharacterCustomization {
@@ -59,7 +59,7 @@ export interface GameState {
 
   // Inventory (managed by InventoryManager)
   inventory: {
-    items: { itemId: string; quantity: number }[]; // Stackable items
+    items: { itemId: string; quantity: number; photoData?: Photo }[];
     tools: string[]; // Owned tools (IDs)
     slotOrder?: string[]; // Persistent slot ordering
   };
@@ -210,13 +210,7 @@ export interface GameState {
 
   // Photography system (managed by PhotoAlbumManager)
   photography?: {
-    albumPhotos: Array<{
-      id: string;
-      dataUrl: string;
-      photoName: string;
-      exposureNumber: number;
-      takenAt: number;
-    }>;
+    albumPhotos: Photo[];
   };
 
   // Status effects
