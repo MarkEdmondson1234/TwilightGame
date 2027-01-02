@@ -13,6 +13,7 @@ touching asset loading.
 | `PixiLayer.ts`                                                                              | Abstract base class for layers                                                                                   |
 | `PixiLayerManager.ts`                                                                       | Coordinates all layers                                                                                           |
 | `TileLayer.ts`                                                                              | Background tiles (colour fill + tile sprites), farm plot states                                                  |
+| `RetainedTileGrid.ts`                                                                       | Coordinate-keyed retained tile entries, dirty invalidation, and viewport range visibility toggling (`TileLayer`) |
 | `LavaSea.ts` | The lava between a lava level's islands, and its bridges (owned by `TileLayer`) |
 | `LavaLight.ts` | The dark of a lava level, lit by its rivers: painted once per level (owned by `TileLayer`) |
 | `Thicket.ts` | The undergrowth between the trails of the forest, one rough shape edged with bushes (owned by `TileLayer`) |
