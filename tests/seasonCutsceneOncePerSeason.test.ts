@@ -70,15 +70,24 @@ describe('season cutscene: once per season', () => {
   });
 
   it('is not skipped for a returning player (#205)', () => {
-    const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf-8');
-    const start = app.indexOf('const handlePlay = useCallback');
-    const beforeScene = app.slice(start, app.indexOf('startSeasonCutsceneIfDue({', start));
+    const controller = readFileSync(
+      join(__dirname, '..', 'hooks', 'useCutsceneController.ts'),
+      'utf-8'
+    );
+    const start = controller.indexOf('const handlePlay = useCallback');
+    const beforeScene = controller.slice(
+      start,
+      controller.indexOf('startSeasonCutsceneIfDue({', start)
+    );
     expect(start).toBeGreaterThan(0);
     expect(
       beforeScene.includes('return'),
       'handlePlay leaves before the season scene. Anyone with a saved game always presses ' +
         'Continue, so they would never see one; the once-a-season rule already keeps it rare.'
     ).toBe(false);
+
+    const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf-8');
+    expect(app).toContain('onPlay={handlePlay}');
   });
 
   it('is not started behind the title page', () => {
@@ -92,19 +101,28 @@ describe('season cutscene: once per season', () => {
 
   it('App starts the season cutscene only via startSeasonCutsceneIfDue', () => {
     const app = readFileSync(join(__dirname, '..', 'App.tsx'), 'utf-8');
+    const controller = readFileSync(
+      join(__dirname, '..', 'hooks', 'useCutsceneController.ts'),
+      'utf-8'
+    );
 
-    // App must delegate the whole decision — which season, whether it is due,
-    // starting it — to the manager. Building the `season_change_*` id in App and
-    // passing it to startCutscene() is precisely the bypass this guards against,
-    // so App having its own knowledge of that id at all is the red flag.
-    expect(
-      app.includes('season_change'),
-      'App.tsx builds a season_change cutscene id itself. Passing one to ' +
-        'startCutscene() bypasses the once-per-season guard in checkTrigger() and ' +
-        'replays the cutscene on every page load — call ' +
-        'cutsceneManager.startSeasonCutsceneIfDue() and let it decide instead.'
-    ).toBe(false);
+    // App and useCutsceneController must delegate the whole decision — which
+    // season, whether it is due, starting it — to the manager. Building the
+    // `season_change_*` id and passing it to startCutscene() is precisely the
+    // bypass this guards against.
+    for (const [label, src] of [
+      ['App.tsx', app],
+      ['hooks/useCutsceneController.ts', controller],
+    ] as const) {
+      expect(
+        src.includes('season_change'),
+        `${label} builds a season_change cutscene id itself. Passing one to ` +
+          'startCutscene() bypasses the once-per-season guard in checkTrigger() and ' +
+          'replays the cutscene on every page load — call ' +
+          'cutsceneManager.startSeasonCutsceneIfDue() and let it decide instead.'
+      ).toBe(false);
+    }
 
-    expect(app).toContain('startSeasonCutsceneIfDue');
+    expect(controller).toContain('startSeasonCutsceneIfDue');
   });
 });
