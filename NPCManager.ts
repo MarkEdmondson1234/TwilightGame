@@ -1,5 +1,5 @@
 import { type NPC, type Position, Direction, NPCBehavior, isTileSolid } from './types';
-import { getTileData } from './utils/mapUtils';
+import { getTileData, getTileCoords } from './utils/mapUtils';
 import { PLAYER_SIZE } from './constants';
 import { metadataCache } from './utils/MetadataCache';
 import { TimeManager, type Season } from './utils/TimeManager';
@@ -7,6 +7,7 @@ import { eventBus, GameEvent } from './utils/EventBus';
 import { audioManager } from './utils/AudioManager';
 import { createDecisionRandom, slotPhaseOffset } from './utils/seededRandom';
 import { debugLog } from './utils/debugLog';
+import { findGridPath } from './utils/gridPath';
 import { canSee, stepTowards } from './utils/npcs/mine/pursuit';
 
 /**
@@ -44,6 +45,7 @@ interface NPCState {
   // Hostile NPC pursuit tracking
   lastCombatTime?: number; // Timestamp of last combat trigger (for cooldown)
   isPursuing?: boolean; // Currently in pursuit mode
+  trail?: { x: number; y: number; path: Position[] | null; retryAt: number };
   // PATROL tracking
   patrolIndex?: number; // Index into the NPC's patrolPath of the waypoint being walked toward
 }
@@ -135,6 +137,7 @@ class NPCManagerClass {
       } else {
         // Update baseScale on re-registration (e.g., shop fox has different scale than village fox)
         const state = this.npcStates.get(npc.id)!;
+        state.trail = undefined;
         state.baseScale = npc.scale;
         state.defaultScale = npc.scale;
       }
@@ -353,6 +356,7 @@ class NPCManagerClass {
       `Fight started with ${npc.name} (${npc.id}) by ${route} on ${this.currentMapId} at ` +
         `(${npc.position.x.toFixed(1)}, ${npc.position.y.toFixed(1)})`
     );
+    state.trail = undefined;
     state.lastCombatTime = now;
     state.isPursuing = false;
     state.isInDialogue = true; // Freeze during combat
@@ -429,6 +433,47 @@ class NPCManagerClass {
     }
   }
 
+  /** Follow tile centres round bends. Cache misses too, so a sealed path costs
+   * one bounded search per second while the player stays on the same tile. */
+  private followScent(
+    state: NPCState,
+    start: Position,
+    goal: Position,
+    now: number,
+    maxSteps: number
+  ): Position | undefined {
+    const { x, y } = getTileCoords(goal);
+    let trail = state.trail;
+    if (!trail || trail.x !== x || trail.y !== y || (!trail.path && now >= trail.retryAt)) {
+      // Neighbouring collision scans overlap. Resolve each tile only once per search.
+      const rows = new Map<number, Map<number, ReturnType<typeof getTileData>>>();
+      const tileAt = (tx: number, ty: number) => {
+        let row = rows.get(ty);
+        if (!row) {
+          row = new Map();
+          rows.set(ty, row);
+        }
+        if (!row.has(tx)) row.set(tx, getTileData(tx, ty));
+        return row.get(tx) ?? null;
+      };
+      const path = findGridPath(
+        getTileCoords(start),
+        { x, y },
+        (tx, ty) =>
+          !!tileAt(tx, ty) && !this.checkCollision({ x: tx + 0.5, y: ty + 0.5 }, false, tileAt),
+        maxSteps
+      );
+      trail = { x, y, path, retryAt: now + 1000 };
+      state.trail = trail;
+    }
+    const path = trail.path;
+    if (!path) return undefined;
+    if (path.length && Math.hypot(path[0].x - start.x, path[0].y - start.y) < 0.001) {
+      path.shift();
+    }
+    return path[0] ?? goal;
+  }
+
   /** Whether a point is inside a wall. Scenery drawn over several tiles can be seen past. */
   private readonly isWallAt = (x: number, y: number): boolean => {
     const tile = getTileData(Math.floor(x), Math.floor(y));
@@ -439,7 +484,7 @@ class NPCManagerClass {
    * Check if position would collide with solid tiles or multi-tile sprites
    * Uses the same collision detection logic as the player (from useCollisionDetection.ts)
    */
-  private checkCollision(pos: Position, canFly: boolean = false): boolean {
+  private checkCollision(pos: Position, canFly: boolean = false, tileAt = getTileData): boolean {
     const halfSize = this.NPC_SIZE / 2;
     const minTileX = Math.floor(pos.x - halfSize);
     const maxTileX = Math.floor(pos.x + halfSize);
@@ -450,7 +495,7 @@ class NPCManagerClass {
     if (canFly) {
       for (let y = minTileY; y <= maxTileY; y++) {
         for (let x = minTileX; x <= maxTileX; x++) {
-          if (getTileData(x, y) === null) return true; // Out of bounds
+          if (tileAt(x, y) === null) return true; // Out of bounds
         }
       }
       return false;
@@ -459,7 +504,7 @@ class NPCManagerClass {
     // First check regular tile collision
     for (let y = minTileY; y <= maxTileY; y++) {
       for (let x = minTileX; x <= maxTileX; x++) {
-        const tileData = getTileData(x, y);
+        const tileData = tileAt(x, y);
         if (
           tileData &&
           isTileSolid(tileData.collisionType) &&
@@ -475,7 +520,7 @@ class NPCManagerClass {
     const searchRadius = 10; // Large enough to catch any sprite
     for (let tileY = minTileY - searchRadius; tileY <= maxTileY + searchRadius; tileY++) {
       for (let tileX = minTileX - searchRadius; tileX <= maxTileX + searchRadius; tileX++) {
-        const tileData = getTileData(tileX, tileY);
+        const tileData = tileAt(tileX, tileY);
         const spriteMetadata = tileData ? metadataCache.getMetadata(tileData.type) : undefined;
 
         if (spriteMetadata && tileData && isTileSolid(tileData.collisionType)) {
@@ -798,11 +843,19 @@ class NPCManagerClass {
         const cooldownElapsed =
           !state.lastCombatTime || currentTime - state.lastCombatTime >= hc.combatCooldownMs;
 
-        if (
-          distance <= hc.detectionRadius &&
-          cooldownElapsed &&
-          canSee(npc.position, playerPos, this.isWallAt)
-        ) {
+        const nearby = distance <= hc.detectionRadius && cooldownElapsed;
+        const visible = nearby && canSee(npc.position, playerPos, this.isWallAt);
+        let target: Position | undefined = visible ? playerPos : undefined;
+        if (nearby && hc.tracksByScent && (!visible || state.trail?.path?.length)) {
+          // Finish the bend at tile centres so the wolf clears the inside corner.
+          target =
+            this.followScent(state, npc.position, playerPos, currentTime, hc.detectionRadius * 2) ??
+            target;
+        } else {
+          state.trail = undefined;
+        }
+
+        if (target) {
           // Switch to pursuing state if not already
           if (!state.isPursuing) {
             state.isPursuing = true;
@@ -812,22 +865,24 @@ class NPCManagerClass {
           }
 
           // Contact — trigger combat
-          if (distance <= hc.contactRadius) {
+          if (visible && distance <= hc.contactRadius) {
             this.initiateCombat(npc.id, 'contact', currentTime);
             return; // Skip all other movement
           }
 
           // Move toward player
           const movement = this.NPC_SPEED * hc.pursuitSpeed * deltaTime;
-          const newPos = stepTowards(npc.position, playerPos, movement, (position) =>
+          const towardsX = target.x - npc.position.x;
+          const towardsY = target.y - npc.position.y;
+          const step = Math.min(movement, Math.hypot(towardsX, towardsY));
+          const newPos = stepTowards(npc.position, target, step, (position) =>
             this.checkCollision(position, npc.canFly)
           );
 
-          // Update facing direction
-          if (Math.abs(dx) > Math.abs(dy)) {
-            npc.direction = dx > 0 ? Direction.Right : Direction.Left;
+          if (Math.abs(towardsX) > Math.abs(towardsY)) {
+            npc.direction = towardsX > 0 ? Direction.Right : Direction.Left;
           } else {
-            npc.direction = dy > 0 ? Direction.Down : Direction.Up;
+            npc.direction = towardsY > 0 ? Direction.Down : Direction.Up;
           }
 
           if (newPos) {

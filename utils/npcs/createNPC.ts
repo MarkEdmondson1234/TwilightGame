@@ -109,13 +109,7 @@ export interface NPCConfig {
   customVisibility?: () => boolean;
   seasonalLocations?: SeasonalLocation;
   entryAnimation?: EntryAnimation;
-  hostileConfig?: {
-    detectionRadius: number;
-    contactRadius: number;
-    pursuitSpeed: number;
-    combatMiniGameId: string;
-    combatCooldownMs: number;
-  };
+  hostileConfig?: NPC['hostileConfig'];
   glow?: {
     color: number;
     radius: number;

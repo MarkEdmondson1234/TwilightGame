@@ -36,6 +36,7 @@ export function createUmbraWolfNPC(
     interactionRadius: 2.0,
     initialState: 'standing',
     hostileConfig: {
+      tracksByScent: true,
       detectionRadius: 6,
       contactRadius: 1.2,
       pursuitSpeed: 1.5,
