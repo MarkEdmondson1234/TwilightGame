@@ -87,7 +87,6 @@ import HomeScreenCard from './components/HomeScreenCard';
 import { useSaveReminder } from './hooks/useSaveReminder';
 import SaveReminder from './components/SaveReminder';
 import SaveConflict from './components/SaveConflict';
-import { startPlayTracking } from './utils/playActivity';
 import { shouldAutoResume } from './utils/homeScreen';
 import { getSplashResume } from './utils/splashResume';
 import { DEFAULT_CHARACTER } from './utils/characterSprites';
@@ -150,8 +149,12 @@ import { snowAngelManager } from './utils/SnowAngelManager';
 import { snowmanManager } from './utils/SnowmanManager';
 import FarmActionAnimation from './components/FarmActionAnimation';
 import SplashEffect from './components/SplashEffect';
-import { ALL_CUTSCENES, getCutsceneById } from './data/cutscenes';
-import { markTitleExit, recordSessionFrame, setDiagnosticView } from './utils/sessionDiagnostics';
+import {
+  initialiseCutscenes,
+  useCutsceneController,
+  useEnterWorldWhenReady,
+} from './hooks/useCutsceneController';
+import { recordSessionFrame, setDiagnosticView } from './utils/sessionDiagnostics';
 import { performanceMonitor } from './utils/PerformanceMonitor';
 import AmbientClouds from './components/AmbientClouds';
 import BrewingInterface from './components/BrewingInterface';
@@ -186,16 +189,11 @@ import HarvestFeastModal from './components/HarvestFeastModal';
 import GlamourModal from './components/GlamourModal';
 import { applyPotionEffect, type MagicEffectCallbacks, type SizeTier } from './utils/MagicEffects';
 import {
-  onFirstMeetingComplete as onFairyQueenFirstMeeting,
-  grantFairyFormPotion,
-} from './data/questHandlers/fairyQueenHandler';
-import {
   startWizardTrialsStrength,
   resetWizardTrialsStrengthIfActive,
   restartWizardTrialsStrength,
 } from './data/questHandlers/wizardTrialsStrengthHandler';
 import { startWizardTrialsPatience } from './data/questHandlers/wizardTrialsPatienceHandler';
-import { spawnWizardTrialsMordecaiIfAbsent } from './utils/npcs/mine';
 import { getItem, ItemCategory } from './data/items';
 import { DEFAULT_OUTFIT } from './utils/characterOutfits';
 import { type WeatherType } from './data/weatherConfig';
@@ -234,6 +232,7 @@ const DevTools = lazyDevPanel(() => import('./components/DevTools'));
 //    movement / pathfinding / animation ......... hooks/useMovementController.ts
 //    clicks / NPC dialogue / radial menu / farm . hooks/useInteractionController.ts
 //    weather / time-of-day / ambient audio ...... hooks/useEnvironmentController.ts
+//    cutscenes / loading curtain / Play entry ... hooks/useCutsceneController.ts
 //    keyboard / touch / mouse input ............. hooks/use{Keyboard,Touch,Mouse}Controls.ts
 //    manager → React re-render plumbing ......... hooks/useGameEvents.ts
 //    PixiJS layers / rendering .................. hooks/usePixiRenderer.ts, utils/pixi/*
@@ -293,7 +292,26 @@ const App: React.FC = () => {
   const [isMapInitialized, setIsMapInitialized] = useState(false);
   const [mapErrors, setMapErrors] = useState<MapValidationError[]>([]); // Map validation errors to display
   const [characterVersion, setCharacterVersion] = useState(0); // Track character changes
-  const [isCutscenePlaying, setIsCutscenePlaying] = useState(false); // Track cutscene state
+  const {
+    isCutscenePlaying,
+    isLoadingCutscene,
+    handlePlay,
+    handleCutsceneComplete,
+    handleLoadingCutsceneComplete,
+    finishLoadingCutscene,
+  } = useCutsceneController({
+    autoResume,
+    setShowSplashScreen,
+    openUI,
+    onDismissWorldUI: () => {
+      closeAllUI();
+      setActiveNPC(null);
+      setRadialMenuVisible(false);
+    },
+    onMapTransition: (mapId, pos) => {
+      handleMapTransition(mapId, pos);
+    },
+  });
 
   // Which furniture the player is resting on, for the drifting "z"s and the stamina bar.
   // The game loop recomputes this every frame; the ref lets it skip the setState unless
@@ -301,15 +319,6 @@ const App: React.FC = () => {
   const [restingEffect, setRestingEffect] = useState<RestEffect | null>(null);
   const restingEffectRef = useRef<RestEffect | null>(null);
 
-  // Loading-screen cutscene state
-  // Defaults to true (not false!) so the black loading overlay covers the very
-  // first paint, before the mount effect below has decided whether a season
-  // cutscene is actually due — otherwise interaction prompts near the player's
-  // spawn point can render and be clickable for a frame before that effect
-  // resolves (issue #17). The effect flips this back to false immediately when
-  // no cutscene is due this session.
-  const [isLoadingCutscene, setIsLoadingCutscene] = useState(true); // Overall loading-cutscene mode
-  const loadingCutsceneDoneRef = useRef(false); // Cutscene animation has ended
   const [loadingProgress, setLoadingProgress] = useState(0); // 0-1 combined loading progress
 
   // Load player location from saved state
@@ -1115,179 +1124,6 @@ const App: React.FC = () => {
     // Events are now emitted by FarmManager via EventBus
   }, []);
 
-  // Cutscene completion handler
-  const handleCutsceneComplete = (action: {
-    action: string;
-    cutsceneId?: string;
-    mapId?: string;
-    position?: { x: number; y: number };
-  }) => {
-    // Resolve the real completion action — if the subscriber fell back to { action: 'return' }
-    // (because endCutscene() clears currentCutscene before notifying), look up the cutscene
-    // definition to find what it actually wanted to do.
-    let resolvedAction = action;
-    if (action.action === 'return' && action.cutsceneId) {
-      const cutscene = getCutsceneById(action.cutsceneId);
-      if (cutscene && cutscene.onComplete.action !== 'return') {
-        resolvedAction = {
-          ...(cutscene.onComplete as typeof action),
-          cutsceneId: action.cutsceneId,
-        };
-      }
-    }
-
-    if (resolvedAction.action === 'transition' && resolvedAction.mapId && resolvedAction.position) {
-      handleMapTransition(resolvedAction.mapId, resolvedAction.position);
-    }
-
-    // Handle fairy queen cutscene completions
-    if (action.cutsceneId === 'fairy_oak_midnight') {
-      // First meeting with Queen Celestia — advance fairy_queen quest
-      onFairyQueenFirstMeeting();
-    } else if (action.cutsceneId === 'fairy_oak_midnight_return') {
-      // Return visit — grant fairy form potion
-      grantFairyFormPotion();
-    } else if (action.cutsceneId === 'build_snowman') {
-      // Place the new snowman at a random free village tile and bring the
-      // player there — the destination is computed at runtime, so this
-      // can't be expressed as a static onComplete.transition position.
-      const pos = snowmanManager.placeRandom('village');
-      if (pos) handleMapTransition('village', pos);
-    }
-
-    // Wizard Trials: these two cutscenes precede a mini-game rather than a map
-    // transition (their onComplete is 'none') — launch the mini-game directly here,
-    // the same way mapLocationProvider would have without the cutscene in between.
-    if (action.cutsceneId === 'wizard_trials_wits_intro') {
-      miniGameManager.consumeStartRequirements('sliding-crate-puzzle');
-      openUI('miniGame', {
-        activeMiniGameId: 'sliding-crate-puzzle',
-        miniGameTriggerData: {
-          triggerType: 'mapLocation',
-          position: { x: 12, y: 7 },
-          extra: { mapId: 'wizard_trials', x: 12, y: 7 },
-        },
-      });
-    } else if (action.cutsceneId === 'wizard_trials_agility_intro') {
-      miniGameManager.consumeStartRequirements('test-of-agility');
-      openUI('miniGame', {
-        activeMiniGameId: 'test-of-agility',
-        miniGameTriggerData: {
-          triggerType: 'mapLocation',
-          position: { x: 7, y: 4 },
-          extra: { mapId: 'strength_trial', x: 7, y: 4 },
-        },
-      });
-    } else if (action.cutsceneId === 'wizard_trials_apprentice_pass') {
-      // The time bubble containing the trapped Mordecai emerges in the antechamber
-      // the moment the player passes the trials — this runs after handleMapTransition
-      // above has already moved the player back into wizard_trials.
-      spawnWizardTrialsMordecaiIfAbsent();
-    }
-
-    setIsCutscenePlaying(false);
-  };
-
-  // Loading-screen cutscene completion handler (no quest logic, just end loading mode)
-  const handleLoadingCutsceneComplete = useCallback(
-    (_action: {
-      action: string;
-      cutsceneId?: string;
-      mapId?: string;
-      position?: { x: number; y: number };
-    }) => {
-      debugLog('App', 'Loading cutscene animation finished');
-      loadingCutsceneDoneRef.current = true;
-      setIsCutscenePlaying(false);
-
-      // Record the completion ourselves. The cutscene subscriber below is the
-      // usual route from CutsceneManager into gameState, but it early-returns
-      // for the entire loading phase — which is exactly when this cutscene
-      // runs, whether it played out or was skipped with Escape.
-      if (_action.cutsceneId) {
-        gameState.markCutsceneCompleted(_action.cutsceneId);
-      }
-      // isLoadingCutscene stays true until PixiJS is also ready — checked in effect below
-    },
-    []
-  );
-
-  // Title screen "Play" or "Continue" — the point where the game actually begins.
-  //
-  // This is where the season cutscene starts, not the mount effect below: the
-  // splash is what covers loading now, so a cutscene started on mount would
-  // play to an empty room behind it and mark itself completed without anyone
-  // seeing it. Started here, it plays as the curtain between the title screen
-  // and the world (and is skippable with Escape, as ever).
-  //
-  // Whatever is still loading keeps loading underneath it, exactly as when the
-  // cutscene was the loading screen. If none is due this session, nothing
-  // starts and the effect further down enters the world as soon as it's ready.
-  const handlePlay = useCallback(() => {
-    setShowSplashScreen(false);
-
-    markTitleExit(gameState.hasSelectedCharacter() ? 'continue' : 'new', autoResume);
-    startPlayTracking();
-
-    // Continue goes straight back in, except the first time in each new season (#205).
-    const playerLocation = gameState.getPlayerLocation();
-    const startedId = cutsceneManager.startSeasonCutsceneIfDue({
-      mapId: playerLocation.mapId,
-      position: playerLocation.position,
-    });
-
-    if (!startedId) {
-      loadingCutsceneDoneRef.current = true;
-      return;
-    }
-
-    debugLog('App', `Season cutscene started: ${startedId}`);
-    loadingCutsceneDoneRef.current = false;
-    setIsCutscenePlaying(true);
-
-    // Persist "this season's cutscene has run" NOW, at the start, not when it
-    // ends. The subscriber that normally mirrors CutsceneManager state into
-    // gameState deliberately sits out the whole loading phase (see below), so
-    // nothing else writes this — and recording it up front also means closing
-    // the tab midway through doesn't hand the player the same cutscene again on
-    // their next visit.
-    const lastSeason = cutsceneManager.getState().lastSeasonTriggered;
-    if (lastSeason) {
-      gameState.setLastSeasonTriggered(lastSeason);
-    }
-  }, [autoResume]);
-
-  // Subscribe to cutscene state changes (registration moved to init effect)
-  useEffect(() => {
-    const unsubscribe = cutsceneManager.subscribe((state) => {
-      // Don't let gameplay cutscene subscriber interfere with loading cutscene
-      if (isLoadingCutscene) return;
-
-      setIsCutscenePlaying(state.isPlaying);
-
-      // Close all UI overlays and dismiss dialogue when cutscene starts
-      if (state.isPlaying) {
-        closeAllUI();
-        setActiveNPC(null);
-        setRadialMenuVisible(false);
-      }
-
-      // Sync completed cutscenes to game state
-      if (state.completedCutscenes.length > 0) {
-        state.completedCutscenes.forEach((id) => {
-          gameState.markCutsceneCompleted(id);
-        });
-      }
-
-      // Sync last season triggered to game state
-      if (state.lastSeasonTriggered) {
-        gameState.setLastSeasonTriggered(state.lastSeasonTriggered);
-      }
-    });
-
-    return unsubscribe;
-  }, [isLoadingCutscene, closeAllUI, setRadialMenuVisible]);
-
   // Subscribe to EventBus for inventory updates (only triggers when inventory actually changes)
   useEffect(() => {
     return eventBus.on(GameEvent.INVENTORY_CHANGED, () => {
@@ -1839,11 +1675,8 @@ const App: React.FC = () => {
       console.error('[App] Core init failed:', err);
     }
 
-    // Register cutscenes immediately (was previously a separate useEffect)
-    cutsceneManager.registerCutscenes(ALL_CUTSCENES);
-    const completedCutscenes = gameState.getCompletedCutscenes();
-    const lastSeasonTriggered = gameState.getLastSeasonTriggered();
-    cutsceneManager.loadState(completedCutscenes, lastSeasonTriggered);
+    // Register cutscenes and restore saved completion/season state immediately
+    initialiseCutscenes();
 
     // handlePlay starts any due scene after this state has been restored.
     // isLoadingCutscene covers the world and blocks prompts until then.
@@ -1889,19 +1722,6 @@ const App: React.FC = () => {
     initAssets();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- mount-only by design: initAssets reads currentMapId once to load/regenerate the saved map; the effect must not re-run when the player changes maps
   }, []); // Only run once on mount
-
-  // Use the ordinary Continue path after cutscene registration. Cancel the
-  // first scheduled start when StrictMode replays the mount effects.
-  useEffect(() => {
-    if (!autoResume) return;
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) handlePlay();
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [autoResume, handlePlay]);
 
   // Debug logging for DevTools state
   useEffect(() => {
@@ -2403,21 +2223,13 @@ const App: React.FC = () => {
 
   useNeighbourDownloads(loadedMapId === currentMapId ? currentMapId : null, seasonKey);
 
-  // Game is fully ready when: loading mode active + cutscene animation done + PixiJS textures loaded
-  const isGameReady = isLoadingCutscene && !isCutscenePlaying && isPixiInitialized;
-
-  // Enter the world the moment it's ready, with no second click. Pressing Play
-  // on the title screen is the player's "start" gesture; there used to be an
-  // "Enter Game" button behind it, which meant clicking twice to begin because
-  // loading now happens underneath the splash rather than after it. If the game
-  // is already loaded when Play is pressed this fires immediately; if not, the
-  // progress bar shows until it is.
-  useEffect(() => {
-    if (!showSplashScreen && isGameReady) {
-      debugLog('App', 'Entering the game');
-      setIsLoadingCutscene(false);
-    }
-  }, [showSplashScreen, isGameReady]);
+  useEnterWorldWhenReady({
+    showSplashScreen,
+    isLoadingCutscene,
+    isCutscenePlaying,
+    isPixiInitialized,
+    finishLoadingCutscene,
+  });
 
   useMiniGamePreload(!showSplashScreen && !isLoadingCutscene);
 
