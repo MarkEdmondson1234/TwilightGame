@@ -110,7 +110,6 @@ export function createMushraNPC(id: string, position: Position, name: string = '
           {
             text: 'Could you teach me to paint?',
             nextId: 'offer_easel',
-            hiddenIfHasEasel: true,
           },
           NEVARRE_ENQUIRY_RESPONSE,
         ],
@@ -142,7 +141,6 @@ export function createMushraNPC(id: string, position: Position, name: string = '
           {
             text: 'Could you teach me to paint?',
             nextId: 'offer_easel',
-            hiddenIfHasEasel: true,
           },
           NEVARRE_ENQUIRY_RESPONSE,
         ],
@@ -345,14 +343,8 @@ export function createMushraNPC(id: string, position: Position, name: string = '
       {
         id: 'offer_easel',
         expression: 'smile',
-        text: '"You want to learn to paint?" *Her face lights up.* "Oh, that\'s wonderful! I have a spare easel in my studio — here, take it. You can set it up anywhere indoors and start creating. I\'ll teach you everything I know!"',
-        responses: [
-          {
-            text: 'Thank you, Mushra!',
-            givesItems: [{ itemId: 'easel', quantity: 1 }],
-            grantsEasel: true,
-          },
-        ],
+        text: '“You want to learn to paint?” *Her face lights up.* “I sell easels in my forest shop. Look for the entrance between the large mushrooms. Set yours up at home and choose Draw. Try a wash of sky blue first!”',
+        responses: [{ text: 'Thank you, Mushra!' }],
       },
     ],
     friendshipConfig: {

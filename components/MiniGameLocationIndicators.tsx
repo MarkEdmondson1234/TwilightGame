@@ -1,5 +1,4 @@
 import { tinyPrompt } from '../utils/touchLayout';
-import { COMMUNAL_EASEL } from '../data/communalEasel';
 import React from 'react';
 import { type Position } from '../types';
 import { TILE_SIZE } from '../constants';
@@ -162,11 +161,6 @@ const MiniGameLocationIndicators: React.FC<MiniGameLocationIndicatorsProps> = ({
   return (
     <>
       {locations.map(({ def, x, y }) => {
-        // Draw and Craft share one physical easel and one visual signpost. The
-        // easel itself is a room prop (mumsKitchen.ts) drawn by PixiJS so it
-        // depth-sorts with the player; this component only draws the prompts,
-        // which float above everything by design.
-        if (currentMapId === COMMUNAL_EASEL.mapId && def.id === 'decoration-crafting') return null;
         // Don't advertise a mini-game the player couldn't actually start
         // right now (season/time/friendship/item requirements not met).
         if (!miniGameManager.checkRequirements(def.id).canPlay) return null;
@@ -180,7 +174,7 @@ const MiniGameLocationIndicators: React.FC<MiniGameLocationIndicatorsProps> = ({
         const isVeryClose = distance <= TOOLTIP_DISTANCE;
 
         const screenX = (x + 0.5) * tileSize + offsetX;
-        // Float above the scenery on this tile (the easel), not across it
+        // Float above the scenery on this tile, not across it
         const topY = Math.min(y, roomPropTopAt(map, x, y) ?? y);
         const screenY = topY * tileSize + offsetY;
 

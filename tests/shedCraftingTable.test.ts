@@ -1,23 +1,18 @@
 /** @vitest-environment node */
-import { COMMUNAL_EASEL } from '../data/communalEasel';
 import { describe, it, expect, vi } from 'vitest';
 import { seedShed } from '../maps/definitions/seedShed';
 import { farmArea } from '../maps/definitions/farmArea';
 import { TILE_LEGEND } from '../data/tiles';
 import { CollisionType } from '../types';
 import { getItem } from '../data/items';
-import {
-  getMiniGameLocationsForMap,
-  getMiniGamesForMapLocation,
-  getMiniGamesForPlacedItem,
-} from '../minigames/registry';
+import { getMiniGameLocationsForMap, getMiniGamesForPlacedItem } from '../minigames/registry';
 import { placedItemProvider } from '../utils/interactions/providers/placedItems';
 import type { InteractionContext, PlacedItem } from '../utils/interactions/types';
 import { SHED_CRAFTING_TABLE } from '../utils/tinyWreathLesson';
 
 /**
- * The Tiny Wreath lesson uses Mushra's crafting table in the seed shed, not the
- * communal easel. These pin down where the table sits and that it is the only
+ * The Tiny Wreath lesson uses Mushra's crafting table in the seed shed, not an
+ * easel. These pin down where the table sits and that it is the only
  * route the lesson points at.
  */
 
@@ -87,13 +82,9 @@ describe('crafting table in the seed shed', () => {
     expect(getMiniGamesForPlacedItem('crafting_table').map((m) => m.id)).toContain('wreath-making');
   });
 
-  it('does not hang the wreath workshop on the communal easel', () => {
-    expect(
-      getMiniGamesForMapLocation(COMMUNAL_EASEL.mapId, COMMUNAL_EASEL.x, COMMUNAL_EASEL.y).map(
-        (m) => m.id
-      )
-    ).not.toContain('wreath-making');
-    expect(getMiniGameLocationsForMap(COMMUNAL_EASEL.mapId).map((l) => l.def.id)).not.toContain(
+  it('keeps wreath making off easels and out of fixed bedroom locations', () => {
+    expect(getMiniGamesForPlacedItem('easel').map((m) => m.id)).not.toContain('wreath-making');
+    expect(getMiniGameLocationsForMap('home_upstairs').map((l) => l.def.id)).not.toContain(
       'wreath-making'
     );
   });

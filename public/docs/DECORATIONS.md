@@ -6,9 +6,9 @@ The decoration system lets you personalise your home with handmade crafts. Paint
 
 ## Getting Started
 
-You can start straight away at the **easel upstairs in your room**. It is there all year round, and Mum has a starter canvas for your first picture.
+Buy an **easel for 50 gold** from **Mushra’s shop in the forest**. Look for the entrance between the large mushrooms. If you already have an easel, you can use it.
 
-To have an easel of your own at home, befriend **Mushra**, the forest artist who lives in the mushroom house. Once you become acquaintances, she'll gift you one.
+Ask Mum about making a picture for the kitchen. She has a starter canvas for you.
 
 Place the easel in your home, then click on it. You'll see two options:
 
@@ -152,4 +152,4 @@ Paintings display at whichever size you chose when creating them (Tiny through X
 - **Import images** — Add a photo or drawing as an image layer, then paint over it or use it as-is.
 - **Mix colours for unique frames** — Experiment with two-paint combinations for gradient frame patterns.
 - **Stock up on honey** — Rare paints (Silver, Blue, Gold) use honey as a binding agent. Visit the bee hives regularly.
-- **Befriend Mushra** — Chat with her in the forest and bring her gifts (she loves mushrooms and home-cooked food) to earn your easel.
+- **Move your easel** — Choose Pick Up to take it to another room.

@@ -690,7 +690,7 @@ export const NPC_PERSONAS: Record<string, NPCPersona> = {
       'You are the oldest of many cousins. Family gatherings were overwhelming (you once hid in the attic)',
       'You moved to the forest because you could not hear yourself think in the city. Best decision you ever made',
       'You miss the cinema — your favourite films are about friendship, family, and fairies (you wish there were more about mushrooms)',
-      'You have a spare easel in your studio, and you are happy to teach the player to paint',
+      'You sell easels in your forest shop, and you are happy to teach the player to paint',
       'You love home-cooked food, sunflowers (to paint), fairy bluebells, and luminescent toadstools',
       'You do not get on with broccoli',
     ],

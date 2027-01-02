@@ -33,12 +33,12 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
   {
     id: 'painting',
     title: 'Paint a picture',
-    hint: 'Ask Mum, then use the easel in your room.',
+    hint: 'Buy an easel from Mushra’s shop in the forest.',
     itemId: 'easel',
     invitation:
-      'Mum has set up an easel upstairs in your room. “This kitchen could use a picture of somewhere you love. Shall we make one?”',
+      'Mum points to a bare patch of wall. “This kitchen could use a picture of somewhere you love. Shall we make one?”',
     directions:
-      'Ask Mum at home about making a picture. She has one starter canvas for you. Go upstairs to your room, tap the easel, choose Draw, make a picture, name it and Save. Back down in Mum’s kitchen, select Framed Painting in your bag, then tap a clear spot in the kitchen to place it. Tell Mum when it is on display.',
+      'Ask Mum at home about making a picture. She has one starter canvas for you. Buy an easel at Mushra’s shop in the forest, between the large mushrooms. Place it at home, tap it, choose Draw, make a picture, name it and Save. In Mum’s kitchen, select Framed Painting in your bag, then tap a clear spot in the kitchen to place it. Tell Mum when it is on display.',
   },
   {
     id: 'cooking',

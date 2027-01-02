@@ -78,9 +78,24 @@ export function readPaintingNextStep(): QuestNextStep | undefined {
         'Keep doors and the stairs clear. Once your picture is displayed, talk to Mum about it.',
       ],
     };
+  // Older saves may already have a gift from Mushra, in the bag or placed at home.
+  const easel = gameState.getAllPlacedItems().find((item) => item.itemId === 'easel');
+  if (!easel) {
+    if (inventoryManager.hasItem('easel', 1))
+      return {
+        action: 'Place your easel',
+        where: 'At home',
+        details: ['Select Easel in your bag, close the bag and tap a clear spot to place it.'],
+      };
+    return {
+      action: 'Buy an easel',
+      where: 'Mushra’s shop in the forest',
+      details: ['Look for the entrance between the large mushrooms. An easel costs 50 gold.'],
+    };
+  }
   return {
     action: 'Draw and save a kitchen picture',
-    where: 'The easel upstairs in your room',
+    where: 'At your easel',
     details: [
       'Tap the easel and choose Draw. Pick a colour, draw something you like, give it a name and Save. Frame paints are optional.',
       inventoryManager.hasItem('blank_canvas', 1)

@@ -1,10 +1,6 @@
-import { mapLocationProvider } from '../utils/interactions/providers/mapLocation';
 /** @vitest-environment node */
-import { TILE_LEGEND } from '../constants';
-import { CollisionType } from '../types';
 import { homeUpstairs } from '../maps/definitions/homeUpstairs';
 import { getMiniGameLocationsForMap } from '../minigames/registry';
-import { COMMUNAL_EASEL } from '../data/communalEasel';
 import { describe, it, expect, vi } from 'vitest';
 import { placedItemProvider } from '../utils/interactions/providers/placedItems';
 import { getMiniGamesForPlacedItem } from '../minigames/registry';
@@ -79,47 +75,12 @@ describe('placed easel', () => {
   });
 });
 
-describe('communal easel upstairs', () => {
-  it('stands on an open floor tile, not on an exit, and the artwork is drawn there', () => {
-    expect(COMMUNAL_EASEL.mapId).toBe(homeUpstairs.id);
-    expect(TILE_LEGEND[homeUpstairs.grid[COMMUNAL_EASEL.y][COMMUNAL_EASEL.x]].collisionType).toBe(
-      CollisionType.WALKABLE
-    );
-    expect(
-      homeUpstairs.transitions.some(
-        (exit) =>
-          exit.fromPosition.x === COMMUNAL_EASEL.x && exit.fromPosition.y === COMMUNAL_EASEL.y
-      )
-    ).toBe(false);
-    const prop = homeUpstairs.props?.find((p) => p.id === 'bedroom_easel');
-    expect(prop?.anchor).toEqual({ x: COMMUNAL_EASEL.x + 0.5, y: COMMUNAL_EASEL.y + 1 });
-  });
+it.each(['home_upstairs', 'mums_kitchen'])('has no fixed painting station in %s', (mapId) => {
+  const games = getMiniGameLocationsForMap(mapId).map(({ def }) => def.id);
+  expect(games).not.toContain('painting-easel');
+  expect(games).not.toContain('decoration-crafting');
+});
 
-  it('has left Mum’s kitchen, which is for cooking', () => {
-    const kitchen = getMiniGameLocationsForMap('mums_kitchen').map((l) => l.def.id);
-    expect(kitchen).not.toContain('painting-easel');
-    expect(kitchen).not.toContain('decoration-crafting');
-  });
-
-  it('opens drawing and crafting without owning an easel; cannot be picked up', () => {
-    const open = vi.fn();
-    const options = mapLocationProvider({
-      currentMapId: COMMUNAL_EASEL.mapId,
-      position: { x: COMMUNAL_EASEL.x, y: COMMUNAL_EASEL.y },
-      onOpenMiniGame: open,
-    } as unknown as InteractionContext);
-    expect(options.map((o) => o.label).sort()).toEqual(['Craft Workshop', 'Draw']);
-    options.find((o) => o.label === 'Draw')!.execute();
-    expect(open).toHaveBeenCalledWith(
-      'painting-easel',
-      expect.objectContaining({ triggerType: 'mapLocation' })
-    );
-    expect(
-      mapLocationProvider({
-        currentMapId: 'village',
-        position: { x: 10, y: 5 },
-        onOpenMiniGame: open,
-      } as unknown as InteractionContext)
-    ).toEqual([]);
-  });
+it('leaves the bedroom free for player furniture', () => {
+  expect(homeUpstairs.props?.some((prop) => prop.id === 'bedroom_easel')).toBeFalsy();
 });
