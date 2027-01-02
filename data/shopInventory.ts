@@ -474,6 +474,12 @@ export const MUSHRAS_SHOP_INVENTORY: ShopItem[] = [
     stock: 'unlimited',
   },
   {
+    itemId: 'portable_crafting_table',
+    buyPrice: 80,
+    sellPrice: ITEMS.portable_crafting_table.sellPrice ?? 0,
+    stock: 'unlimited',
+  },
+  {
     itemId: 'easel',
     buyPrice: 540,
     sellPrice: 80,

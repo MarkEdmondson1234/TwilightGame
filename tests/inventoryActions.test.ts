@@ -75,6 +75,12 @@ describe('buildInventoryActions', () => {
     expect(onDrink).toHaveBeenCalledWith('potion_healing');
   });
 
+  it('starts placement from the bag slot holding Mushra’s portable table', () => {
+    const bag = ctx({ item: item('portable_crafting_table') });
+    buildInventoryActions(bag).find((option) => option.id === 'place')?.onSelect();
+    expect(bag.onBeginPlacement).toHaveBeenCalledWith(bag.slotIndex);
+  });
+
   it('offers Apply to Tree for Verdant Surge, between Drink and Select', () => {
     const ids = idsOf(ctx({ item: item('potion_verdant_surge') }));
     expect(ids).toEqual(['drink', 'apply_to_tree', 'select']);

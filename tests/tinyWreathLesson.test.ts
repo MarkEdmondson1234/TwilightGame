@@ -95,7 +95,7 @@ describe('tiny wreath starter lesson', () => {
     expect(step.where).toMatch(/seed shed/i);
     expect(`${step.where} ${step.details.join(' ')}`).not.toMatch(/easel|upstairs/i);
   });
-  it('leaves one table in the shed and none in the bedroom, whatever the save had', () => {
+  it('removes old fixed tables but keeps a player’s portable bedroom table', () => {
     const at = (id: string, itemId: string, mapId: string, x: number, y: number) => ({
       id,
       itemId,
@@ -105,6 +105,7 @@ describe('tiny wreath starter lesson', () => {
     state.placed = [
       at('tiny_wreath_crafting_table', 'crafting_table', 'home_upstairs', 2, 4),
       at('my_bed', 'furniture_bed', 'home_upstairs', 2, 5),
+      at('my_table', 'portable_crafting_table', 'home_upstairs', 4, 5),
       at('decoration_old', 'crafting_table', 'seed_shed', 3, 5),
       at(SHED_CRAFTING_TABLE.id, 'crafting_table', 'seed_shed', 3, 7),
       at('quest_crafting_table', 'crafting_table', 'village', 15, 24),
@@ -114,6 +115,7 @@ describe('tiny wreath starter lesson', () => {
     startTinyWreathLesson();
     expect(state.placed.map((item) => item.id)).toEqual([
       'my_bed',
+      'my_table',
       'quest_crafting_table',
       SHED_CRAFTING_TABLE.id,
     ]);

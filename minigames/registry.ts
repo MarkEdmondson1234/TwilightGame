@@ -74,10 +74,10 @@ function buildIndices(): void {
   for (const def of MINI_GAME_DEFINITIONS) {
     byId.set(def.id, def);
 
-    if (def.triggers.placedItemId) {
-      const list = byPlacedItem.get(def.triggers.placedItemId) ?? [];
+    for (const itemId of [def.triggers.placedItemId ?? []].flat()) {
+      const list = byPlacedItem.get(itemId) ?? [];
       list.push(def);
-      byPlacedItem.set(def.triggers.placedItemId, list);
+      byPlacedItem.set(itemId, list);
     }
     if (def.triggers.npcId) {
       const list = byNpc.get(def.triggers.npcId) ?? [];

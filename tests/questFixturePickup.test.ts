@@ -1,6 +1,8 @@
 /** @vitest-environment node */
 import { describe, it, expect, vi } from 'vitest';
-import { getItem } from '../data/items';
+import { getMushrasShopInventory, getSellPrice } from '../data/shopInventory';
+import { shopManager } from '../utils/ShopManager';
+import { getItem, ItemCategory } from '../data/items';
 import { placedItemProvider } from '../utils/interactions/providers/placedItems';
 import type { InteractionContext, PlacedItem } from '../utils/interactions/types';
 
@@ -43,5 +45,33 @@ describe('fixed quest fixtures are never pickable', () => {
   it('ordinary furniture still offers Pick Up (fixed must not over-block)', () => {
     const interactions = placedItemProvider(ctxFor(placed('furniture_bed')));
     expect(interactions.find((i) => i.type === 'pickup_item')).toBeDefined();
+  });
+});
+
+describe('Mushra’s portable crafting table', () => {
+  const itemId = 'portable_crafting_table';
+
+  it('can be bought in every season without starting the autumn workshop', () => {
+    for (const season of ['spring', 'summer', 'autumn', 'winter'] as const) {
+      const offer = getMushrasShopInventory(season).find((item) => item.itemId === itemId);
+      expect(offer?.buyPrice).toBeGreaterThan(0);
+      expect(offer?.requiresFlag).toBeUndefined();
+      expect(getSellPrice(itemId)).toBe(offer?.sellPrice);
+      expect(
+        shopManager.validateBuyTransaction(itemId, 1, offer!.buyPrice, [], 'mushras_shop')
+      ).toMatchObject({ success: true, goldChange: -offer!.buyPrice });
+    }
+  });
+
+  it('can be placed to make wreaths and picked up again', () => {
+    expect(getItem(itemId)).toMatchObject({
+      category: ItemCategory.DECORATION,
+      image: getItem('crafting_table')?.image,
+    });
+    const table = { ...placed(itemId), mapId: 'home_upstairs' };
+    const actions = placedItemProvider({ ...ctxFor(table), onOpenMiniGame: vi.fn() });
+    expect(actions.map((action) => action.label)).toEqual(
+      expect.arrayContaining(['Pick Up', 'Make a Wreath'])
+    );
   });
 });
