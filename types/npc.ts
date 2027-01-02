@@ -256,6 +256,7 @@ export interface NPC {
   entryAnimation?: EntryAnimation; // Optional: walk-in animation when player enters the map
   hostileConfig?: {
     // Optional: hostile NPC pursuit & auto-combat
+    tracksByScent?: boolean; // Can follow a short route beyond line of sight
     detectionRadius: number; // tiles — NPC starts pursuing player
     contactRadius: number; // tiles — combat mini-game triggers
     pursuitSpeed: number; // speed multiplier (1.0 = normal NPC speed)
