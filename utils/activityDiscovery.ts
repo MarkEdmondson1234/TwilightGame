@@ -1,6 +1,5 @@
 /** Small, authored leads. These record knowledge, never quest completion. */
 export type ActivityLeadId =
-  | 'tiny-wreath'
   | 'crate-trail'
   | 'painting'
   | 'skiing'
@@ -22,16 +21,6 @@ export interface ActivityLead {
 }
 
 export const ACTIVITY_LEADS: ActivityLead[] = [
-  {
-    id: 'tiny-wreath',
-    title: 'Make a little wreath',
-    hint: 'Ask Mum, then use the crafting table in the seed shed.',
-    itemId: 'crop_lavender',
-    invitation:
-      'Mum smiles. “Mushra left you a basket of dried flowers, and there’s a crafting table in the seed shed to try them on!”',
-    directions:
-      'Ask Mum in the kitchen about making a little wreath for four starter flowers. Go to the seed shed on the farm, tap the crafting table and choose Make a Wreath. Select a flower, tap the ring, and repeat until you have at least four. Create Wreath puts your decoration in your bag and uses the arranged materials. No gold fee; available all year.',
-  },
   {
     id: 'crate-trail',
     title: 'Play the Crate Trail',
@@ -101,11 +90,11 @@ export const ACTIVITY_LEADS: ActivityLead[] = [
     id: 'wreath-making',
     title: 'Make a wreath',
     hint: 'Talk to Mushra in the mushroom forest.',
-    itemId: 'lavender',
+    itemId: 'crop_lavender',
     invitation:
-      'Mushra knows how to turn gathered flowers into beautiful wreaths. You could make a decoration of your own.',
+      'Mushra opens her basket. “Would you like four flowers for your first wreath?”',
     directions:
-      'Interact with Mushra in the mushroom forest and choose Make a Wreath, or use a crafting table. Bring flowers and try arranging them. Wreath-making is available all year; the autumn village workshop is a separate project.',
+      'Look for the entrance between the large mushrooms in the forest. Ask Mushra about making a wreath and she’ll give you four starter flowers. Close the chat and choose Make a Wreath with her in the mushroom forest or at the crafting table in the seed shed. Tap a flower, then the ring. Arrange at least four and choose Create Wreath. You can do this all year.',
   },
   {
     id: 'lava-leap',
@@ -141,7 +130,6 @@ export function getActivityCandidates(
     if (ctx.mapId === 'mums_kitchen' && npc.id === 'mum_kitchen') {
       candidates.push({ id: 'cooking', npcId: npc.id });
       candidates.push({ id: 'painting', npcId: npc.id });
-      candidates.push({ id: 'tiny-wreath', npcId: npc.id });
     }
     if (npc.name === 'Cinder the Guide') candidates.push({ id: 'lava-leap', npcId: npc.id });
     if (npc.id === 'mushra') candidates.push({ id: 'wreath-making', npcId: npc.id });

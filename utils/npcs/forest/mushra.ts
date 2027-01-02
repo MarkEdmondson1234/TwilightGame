@@ -3,6 +3,7 @@
  */
 
 import { type NPC, Direction, NPCBehavior, type Position, type DialogueNode } from '../../../types';
+import { wreathLessonNodes } from './wreathLesson';
 import { npcAssets, dialogueSpriteAssets } from '../../../assets';
 import { createWanderingNPC, createStaticNPC } from '../createNPC';
 import {
@@ -147,11 +148,7 @@ export function createMushraNPC(id: string, position: Position, name: string = '
         ],
       },
       ...NEVARRE_ENQUIRY_NODES,
-      {
-        id: 'wreath_invitation',
-        text: '*Mushra curls her fingers into a circle, imagining the flowers.* "A little piece of the forest for your door! Bring some flowers, then close our chat, interact with me and choose Make a Wreath. You can arrange them just as you like. We can make wreaths all year — you need not wait for the autumn workshop."',
-        responses: [{ text: 'That sounds lovely.' }],
-      },
+      ...wreathLessonNodes,
       {
         id: 'who_are_you',
         text: '"I\'m Mushra. I used to live in the village, but..." *She shrugs.* "I didn\'t fit in. Too many people with too many opinions, and too much to say about what to do, and who to be. To be creative, I need solitude. To be alone. So I moved out here, built my home into one of the giant mushrooms. Best decision I ever made."',

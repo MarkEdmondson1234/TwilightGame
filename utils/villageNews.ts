@@ -18,8 +18,8 @@ export const NEWS_MILESTONES: Record<string, NewsMilestone> = {
     title: 'A little wreath of their own',
     headline: 'made a little wreath',
     story:
-      'A neighbour has made a starter wreath. Ask Mum about Mushra’s flower basket, then try the crafting table in the seed shed on the farm.',
-    lead: 'tiny-wreath',
+      'A neighbour has made a starter wreath. Ask Mushra in the mushroom forest for four flowers to make your own. Look for the entrance between the large mushrooms.',
+    lead: 'wreath-making',
     itemId: 'crop_lavender',
   },
   'crate-trail': {

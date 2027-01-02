@@ -75,7 +75,7 @@ export function startTinyWreathLesson(): void {
       gameState.setQuestData(TINY_WREATH_LESSON, itemId, true);
     }
   }
-  rememberActivityLead('tiny-wreath');
+  rememberActivityLead('wreath-making');
 }
 
 /** Called only after the workshop has added the finished wreath to the bag. */
@@ -101,10 +101,10 @@ export function readTinyWreathNextStep(): QuestNextStep | undefined {
       count >= MIN_FLOWERS
         ? 'Arrange four flowers into a wreath'
         : 'Gather materials for your wreath',
-    where: 'The crafting table in the seed shed on the farm',
+    where: 'With Mushra in the mushroom forest or at the crafting table in the seed shed',
     details: [
-      `You have ${count} usable wreath materials; you need at least ${MIN_FLOWERS}. Mum’s starter basket has two lavender and two heather sprigs.`,
-      'Go to the farm and into the seed shed, tap the crafting table and choose Make a Wreath. Select a flower, then tap the ring to place it. Repeat four times, then choose Create Wreath. Only the materials you use are spent; there is no gold fee.',
+      `You have ${count} usable wreath materials; you need at least ${MIN_FLOWERS}. Mushra’s starter basket has two lavender and two heather sprigs.`,
+      'Choose Make a Wreath with Mushra in the mushroom forest or at the crafting table in the seed shed on the farm. Select a flower, then tap the ring to place it. Repeat four times, then choose Create Wreath. Only the materials you use are spent; there is no gold fee.',
       'If you used the starter flowers elsewhere, the workshop accepts other materials too, including straw and berries. Forage or grow replacements, then return whenever you like.',
     ],
   };
