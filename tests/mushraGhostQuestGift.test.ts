@@ -4,7 +4,12 @@ import { handleDialogueAction } from '../utils/dialogueHandlers';
 import { inventoryManager } from '../utils/inventoryManager';
 import { eventChainManager } from '../utils/EventChainManager';
 import { getDialogue } from '../services/dialogueService';
-import { createMushraNPC } from '../utils/npcs/forest/mushra';
+import {
+  createMushraNPC,
+  createMushraShopNPC,
+  createVillageMushraNPC,
+  createSeedShedMushraNPC,
+} from '../utils/npcs/forest/mushra';
 import {
   GHOST_QUEEN_QUEST_ID,
   isGhostQuestActive,
@@ -12,14 +17,11 @@ import {
 } from '../data/questHandlers/ghostQueenHandler';
 
 /**
- * Regression: Mushra's "Do you know anything about a place called Nevarre?" dialogue
- * option was only gated by requiredQuest/hiddenIfQuestCompleted, so it stayed visible
- * for the ENTIRE ghost_queen quest (not just the 'searching' stage, before the book is
- * obtained) — unlike Queen Avaricia's equivalent node, which correctly uses
- * requiredQuestStage/maxQuestStage. A player could revisit Mushra and re-select it
- * after already receiving the book, stacking duplicate (non-stackable) history_book
- * items. handleMushraGhostQuestActions() also granted the item unconditionally, with
- * no "already have it" guard (unlike every other one-shot quest grant in the same file).
+ * Issue #240: Mushra must deliver `history_book` and advance `ghost_queen` to
+ * `has_book` on the `nevarre_enquiry` node itself (the moment she says "Here,
+ * take this…"), not on clicking "Thank you, Mushra!", so closing the dialogue
+ * early never leaves the quest stuck in `searching`. Every Mushra copy —
+ * including `harvest_feast_mushra` and `festival_mushra` — must be recognised.
  */
 
 function clearHistoryBook(): void {
@@ -38,26 +40,53 @@ describe('Mushra ghost_queen book delivery', () => {
 
   afterAll(() => {
     clearHistoryBook();
+    eventChainManager.resetChain(GHOST_QUEEN_QUEST_ID);
   });
 
-  it('grants exactly one history_book even if the delivery node fires twice', () => {
-    handleDialogueAction('mushra', 'mushra_nevarre_book_given');
-    handleDialogueAction('mushra', 'mushra_nevarre_book_given');
+  it('delivers history_book and advances to has_book as soon as nevarre_enquiry opens', () => {
+    const redirect = handleDialogueAction('mushra', 'nevarre_enquiry');
 
+    expect(redirect).toBeUndefined();
     expect(inventoryManager.getQuantity('history_book')).toBe(1);
-  });
-
-  it('advances the quest to has_book on first delivery, and stays there on a repeat', () => {
-    handleDialogueAction('mushra', 'mushra_nevarre_book_given');
-    expect(getGhostQuestStage()).toBe('has_book');
-
-    handleDialogueAction('mushra', 'mushra_nevarre_book_given');
     expect(getGhostQuestStage()).toBe('has_book');
     expect(isGhostQuestActive()).toBe(true);
   });
 
-  it('hides the Nevarre dialogue option once the book has been delivered (stage advanced past searching)', async () => {
-    handleDialogueAction('mushra', 'mushra_nevarre_book_given');
+  it('still renders nevarre_enquiry with bag confirmation after advancing to has_book, and follows up on Thank you', async () => {
+    const npcs = [
+      createMushraNPC('mushra', { x: 0, y: 0 }),
+      createMushraShopNPC('mushra_shop', { x: 0, y: 0 }),
+      createVillageMushraNPC('village_mushra', { x: 0, y: 0 }),
+      createSeedShedMushraNPC('seed_shed_mushra', { x: 0, y: 0 }),
+    ];
+
+    handleDialogueAction('mushra', 'nevarre_enquiry');
+    expect(getGhostQuestStage()).toBe('has_book');
+
+    for (const npc of npcs) {
+      const enquiryNode = await getDialogue(npc, 'nevarre_enquiry');
+      expect(enquiryNode?.id).toBe('nevarre_enquiry');
+      expect(enquiryNode?.text).toContain('You tuck the book away in your bag.');
+
+      const thankYou = enquiryNode?.responses?.find((r) => r.text === 'Thank you, Mushra!');
+      expect(thankYou?.nextId).toBe('mushra_nevarre_book_accepted');
+
+      const acceptedNode = await getDialogue(npc, 'mushra_nevarre_book_accepted');
+      expect(acceptedNode?.id).toBe('mushra_nevarre_book_accepted');
+      expect(acceptedNode?.text).toContain('Good luck!');
+    }
+  });
+
+  it('grants exactly one history_book even if nevarre_enquiry fires twice', () => {
+    handleDialogueAction('mushra', 'nevarre_enquiry');
+    handleDialogueAction('mushra', 'nevarre_enquiry');
+
+    expect(inventoryManager.getQuantity('history_book')).toBe(1);
+    expect(getGhostQuestStage()).toBe('has_book');
+  });
+
+  it('hides the Nevarre dialogue option once nevarre_enquiry has delivered the book', async () => {
+    handleDialogueAction('mushra', 'nevarre_enquiry');
     expect(getGhostQuestStage()).toBe('has_book');
 
     const npc = createMushraNPC('mushra_test', { x: 0, y: 0 });
@@ -68,25 +97,27 @@ describe('Mushra ghost_queen book delivery', () => {
   });
 
   it('advances the quest even if the player already holds the book (e.g. after a DevTools chain reset)', () => {
-    // Simulate a chain reset that clears progress back to 'searching' without
-    // touching inventory — the item can outlive the reset that a tester used
-    // to re-run the quest.
     inventoryManager.addItem('history_book', 1);
     expect(getGhostQuestStage()).toBe('searching');
 
-    handleDialogueAction('mushra', 'mushra_nevarre_book_given');
+    handleDialogueAction('mushra', 'nevarre_enquiry');
 
     expect(getGhostQuestStage()).toBe('has_book');
     expect(inventoryManager.getQuantity('history_book')).toBe(1);
   });
 
-  it.each(['village_mushra', 'seed_shed_mushra'])(
-    'the %s instance also delivers the book (autumn workshop / seed shed relocation)',
-    (npcId) => {
-      handleDialogueAction(npcId, 'mushra_nevarre_book_given');
+  it.each([
+    'mushra',
+    'mushra_shop',
+    'village_mushra',
+    'seed_shed_mushra',
+    'harvest_feast_mushra',
+    'festival_mushra',
+    'debug_mushra',
+  ])('the %s instance delivers the book on nevarre_enquiry', (npcId) => {
+    handleDialogueAction(npcId, 'nevarre_enquiry');
 
-      expect(getGhostQuestStage()).toBe('has_book');
-      expect(inventoryManager.getQuantity('history_book')).toBe(1);
-    }
-  );
+    expect(getGhostQuestStage()).toBe('has_book');
+    expect(inventoryManager.getQuantity('history_book')).toBe(1);
+  });
 });

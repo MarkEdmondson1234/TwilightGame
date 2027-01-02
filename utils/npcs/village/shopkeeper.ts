@@ -8,6 +8,7 @@ import { type NPC, type Position, type EntryAnimation } from '../../../types';
 import { npcAssets } from '../../../assets';
 
 import { createStaticNPC } from '../createNPC';
+import { NEVARRE_ENQUIRY_RESPONSE } from '../../../data/questHandlers/ghostQueenHandler';
 
 /**
  * Create a Shopkeeper NPC with friendly animation
@@ -188,12 +189,7 @@ export function createShopkeeperNPC(
             requiredQuest: 'mr_fox_picnic',
             requiredQuestStage: 9,
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
         ],
       },
 

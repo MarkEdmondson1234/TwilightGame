@@ -9,6 +9,7 @@
  * dialogueHandlers.ts to avoid circular imports.
  */
 
+import type { DialogueResponse } from '../../types';
 import { eventChainManager } from '../../utils/EventChainManager';
 import { inventoryManager } from '../../utils/inventoryManager';
 import { friendshipManager } from '../../utils/FriendshipManager';
@@ -21,6 +22,19 @@ import { writeProgress } from '../../utils/localProgress';
 
 export const GHOST_QUEEN_QUEST_ID = 'ghost_queen';
 export const GHOST_QUEEN_NPC_ID = 'ghost_queen';
+
+/**
+ * Shared "Do you know anything about a place called Nevarre?" dialogue option
+ * offered by villagers and every Mushra instance only while searching (stage 1).
+ */
+export const NEVARRE_ENQUIRY_RESPONSE: DialogueResponse = {
+  text: 'Do you know anything about a place called Nevarre?',
+  nextId: 'nevarre_enquiry',
+  requiredQuest: GHOST_QUEEN_QUEST_ID,
+  requiredQuestStage: 1,
+  maxQuestStage: 1,
+  hiddenIfQuestCompleted: GHOST_QUEEN_QUEST_ID,
+};
 
 const HAS_MET_GHOST_KEY = 'gq_has_met';
 

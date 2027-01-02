@@ -80,6 +80,7 @@ import {
   getGhostQuestStage,
 } from '../data/questHandlers/ghostQueenHandler';
 import { createQueenAvericiaaNPC } from './npcs/village/queenAvaricia';
+import { isMushraNpc } from './npcs/forest/mushra';
 import { createMordecaiWizardNPC } from './npcs/mine/mordecai';
 import {
   WIZARD_TRIALS_MORDECAI_ID,
@@ -188,14 +189,9 @@ export function handleDialogueAction(npcId: string, nodeId: string): string | vo
   }
 
   // Handle Mushra book delivery for ghost queen quest — every Mushra instance
-  // (forest, her shop, the autumn village workshop, and its seed-shed relocation)
-  // offers the same "Do you know anything about Nevarre?" question.
-  if (
-    npcId === 'mushra' ||
-    npcId.startsWith('mushra_') ||
-    npcId === 'village_mushra' ||
-    npcId === 'seed_shed_mushra'
-  ) {
+  // (forest, her shop, the autumn village workshop, its seed-shed relocation,
+  // and festival copies) offers the same "Do you know anything about Nevarre?" question.
+  if (isMushraNpc(npcId)) {
     const redirect = handleMushraGhostQuestActions(nodeId);
     if (redirect) return redirect;
   }
@@ -886,10 +882,12 @@ function handleMushraWreathActions(nodeId: string): string | void {
 
 /**
  * Handle Mushra's history book delivery for the ghost queen quest.
- * Uses the same pattern as Althea chores: empty pass-through node → handler gives item + advances quest.
+ * Delivered immediately on `nevarre_enquiry` (when Mushra says "Here, take this…"),
+ * so closing the dialogue without clicking "Thank you, Mushra!" cannot leave the
+ * quest stuck in `searching`.
  */
 function handleMushraGhostQuestActions(nodeId: string): string | void {
-  if (nodeId === 'mushra_nevarre_book_given') {
+  if (nodeId === 'nevarre_enquiry') {
     // Gate the stage advance on quest stage, not item possession — a DevTools event
     // chain reset clears currentStageId back to 'searching' without touching
     // inventory, so a player who already held the book (from before the reset)
@@ -903,7 +901,6 @@ function handleMushraGhostQuestActions(nodeId: string): string | void {
       advanceGhostQuestToHasBook();
       debugLog('dialogueHandlers', '📖 History book given by Mushra');
     }
-    return 'mushra_nevarre_book_accepted';
   }
 }
 

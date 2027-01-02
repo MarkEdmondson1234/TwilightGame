@@ -9,6 +9,7 @@ import { npcAssets } from '../../../assets';
 import { createStaticNPC } from '../createNPC';
 import { GARDENING_QUEST_ID, GARDENING_QUEST_STAGES } from '../../../data/questHandlers/gardeningQuestHandler';
 import { FAIRY_BLUEBELLS_QUEST_ID } from '../../../data/questHandlers/fairyBluebellsHandler';
+import { NEVARRE_ENQUIRY_RESPONSE } from '../../../data/questHandlers/ghostQueenHandler';
 import { WREATH_WORKSHOP_QUEST_ID } from '../../../data/questHandlers';
 import { gardenRequestNodes } from '../../../data/npcGardeners';
 
@@ -85,12 +86,7 @@ export function createVillageElderNPC(
             text: 'Dost thou have any wisdom about foraging or farming?',
             nextId: 'elias_knowledge_hub',
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
           {
             text: 'Might I trouble thee for a few more sunflower seeds?',
             nextId: 'sunflower_seed_request',

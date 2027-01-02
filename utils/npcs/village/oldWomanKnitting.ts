@@ -8,6 +8,7 @@ import { type NPC, Direction, type Position } from '../../../types';
 import { npcAssets } from '../../../assets';
 import { createStaticNPC } from '../createNPC';
 import { gardenRequestNodes } from '../../../data/npcGardeners';
+import { NEVARRE_ENQUIRY_RESPONSE } from '../../../data/questHandlers/ghostQueenHandler';
 
 /**
  * Create an old woman knitting NPC with gentle animation
@@ -124,12 +125,7 @@ export function createOldWomanKnittingNPC(
             requiredQuest: 'estranged_sisters',
             requiredQuestStage: 4,
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
           {
             text: "I've heard your apple cobbler is the best in the village. Would you teach me the recipe?",
             nextId: 'apple_cobbler_offer',
