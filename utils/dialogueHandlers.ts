@@ -132,7 +132,6 @@ export function handleDialogueAction(npcId: string, nodeId: string): string | vo
   }
 
   if (npcId === 'mum_kitchen') {
-    if (nodeId === 'tiny_wreath_accept') startTinyWreathLesson();
     if (nodeId === 'picture_accept') startPaintingLesson();
     if (nodeId === 'picture_check' && finishPaintingLesson()) return 'picture_finished';
   }
@@ -192,6 +191,7 @@ export function handleDialogueAction(npcId: string, nodeId: string): string | vo
   // (forest, her shop, the autumn village workshop, its seed-shed relocation,
   // and festival copies) offers the same "Do you know anything about Nevarre?" question.
   if (isMushraNpc(npcId)) {
+    if (nodeId === 'tiny_wreath_accept') startTinyWreathLesson();
     const redirect = handleMushraGhostQuestActions(nodeId);
     if (redirect) return redirect;
   }

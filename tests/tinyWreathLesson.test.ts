@@ -61,6 +61,15 @@ beforeEach(() => {
   state.placed = [];
 });
 describe('tiny wreath starter lesson', () => {
+  it('keeps a lesson started with Mum playable without collecting the basket again', () => {
+    state.started = true;
+    state.data = { crop_lavender: true, heather_sprig: true };
+    state.items = { crop_lavender: 2, heather_sprig: 2 };
+    const step = readTinyWreathNextStep()!;
+    expect(step.details.join(' ')).not.toContain('Mum');
+    finishTinyWreathLesson();
+    expect(state.done).toBe(true);
+  });
   it('supplies exactly four valid materials once, including after save restoration', () => {
     startTinyWreathLesson();
     state.data = JSON.parse(JSON.stringify(state.data));
