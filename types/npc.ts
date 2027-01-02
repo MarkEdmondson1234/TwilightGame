@@ -113,6 +113,7 @@ export interface DialogueNode {
 }
 
 export interface DialogueResponse {
+  topic?: 'food' | 'tutorial'; // Mum prioritises food and offers one tutorial at a time
   text: string;
   nextId?: string;
   // Cooking requirements for this response option

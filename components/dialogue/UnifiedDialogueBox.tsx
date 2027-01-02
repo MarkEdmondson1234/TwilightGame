@@ -668,6 +668,7 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
           }}
         >
           <ScriptedControls
+            npcId={npc.id}
             dialogue={currentDialogue}
             canUseAI={!!canUseAI}
             onResponse={handleScriptedResponse}

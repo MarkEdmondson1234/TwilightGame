@@ -13,6 +13,7 @@ import { decorationManager } from '../../utils/DecorationManager';
 import { uiAssets } from '../../assets';
 
 interface ScriptedControlsProps {
+  npcId?: string;
   dialogue: DialogueNode;
   canUseAI: boolean;
   onResponse: (response: DialogueResponse | string) => void;
@@ -71,6 +72,35 @@ function filterResponses(responses: DialogueResponse[] | undefined): DialogueRes
   });
 }
 
+const MUM_IDS = new Set([
+  'mum_kitchen',
+  'mum_home',
+  'debug_mum',
+  'festival_mum',
+  'harvest_feast_mum',
+]);
+const MAX_REPLIES = 4;
+const nextVisit = new Map<string, number>();
+
+function mumGreeting(replies: DialogueResponse[], visit: number, limit: number) {
+  // At most two food choices can coincide (more recipes and the autumn lesson).
+  const chosen = replies.filter((reply) => reply.topic === 'food');
+  const others = replies.filter((reply) => reply.topic !== 'food');
+  const crowded =
+    replies.length > limit || others.filter((reply) => reply.topic === 'tutorial').length > 1;
+  const start = crowded ? visit : 0;
+  let hasTutorial = false;
+  for (let i = 0; i < others.length && chosen.length < limit; i++) {
+    const reply = others[(start + i) % others.length];
+    if (reply.topic === 'tutorial') {
+      if (hasTutorial) continue;
+      hasTutorial = true;
+    }
+    chosen.push(reply);
+  }
+  return chosen;
+}
+
 const ContinueButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
   <button onClick={onClick} className="dialogue-continue">
     Click to continue <img src={uiAssets.panel_arrow} alt="" />
@@ -78,14 +108,29 @@ const ContinueButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
 );
 
 const ScriptedControls: React.FC<ScriptedControlsProps> = ({
+  npcId,
   dialogue,
   canUseAI,
   onResponse,
   onClose,
 }) => {
-  const filtered = filterResponses(dialogue.responses);
+  const isMum = npcId !== undefined && MUM_IDS.has(npcId);
+  const greeting = isMum && dialogue.id === 'greeting';
+  // Snapshot once per conversation. Re-rendering the typewriter or replaying
+  // effects in StrictMode must not advance the session's rotation.
+  const [visit] = React.useState(() => (npcId && nextVisit.get(npcId)) || 0);
+  React.useEffect(() => {
+    if (greeting && npcId) nextVisit.set(npcId, visit + 1);
+  }, [greeting, npcId, visit]);
 
-  if (filtered.length === 0 && !canUseAI) {
+  const eligible = filterResponses(dialogue.responses);
+  const filtered = greeting
+    ? mumGreeting(eligible, visit, MAX_REPLIES - Number(canUseAI))
+    : eligible;
+  // A full lesson menu needs all four slots. Free chat remains on the greeting.
+  const showChat = canUseAI && (!isMum || filtered.length < MAX_REPLIES);
+
+  if (filtered.length === 0 && !showChat) {
     return <ContinueButton onClick={onClose} />;
   }
 
@@ -99,7 +144,7 @@ const ScriptedControls: React.FC<ScriptedControlsProps> = ({
           {response.text}
         </button>
       ))}
-      {canUseAI && (
+      {showChat && (
         <button
           onClick={() => onResponse('__AI_CHAT__')}
           className="dialogue-reply dialogue-reply-soft"
