@@ -141,11 +141,13 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
                 {
                   text: 'Could I make a picture?',
                   nextId: 'picture_offer',
+                  topic: 'tutorial' as const,
                   hiddenIfQuestStarted: 'picture_for_kitchen',
                 },
                 {
                   text: 'About my kitchen picture…',
                   nextId: 'picture_check',
+                  topic: 'tutorial' as const,
                   requiredQuest: 'picture_for_kitchen',
                 },
               ]
@@ -154,16 +156,19 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
           {
             text: 'Can you teach me to cook?',
             nextId: 'teach_cooking',
+            topic: 'food',
             hiddenIfCookingCourseComplete: true,
           },
           {
             text: 'How can I learn more recipes?',
             nextId: 'learn_more_recipes',
+            topic: 'food',
             requiredCookingCourseComplete: true,
           },
           {
             text: 'Do you have any harvest time recipes?',
             nextId: 'learn_harvest',
+            topic: 'food',
             requiredCookingCourseComplete: true,
             requiredSeason: 'autumn',
           },
