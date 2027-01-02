@@ -37,6 +37,7 @@ const debugLogMigrated = [
   'utils/AudioManager.ts',
   'App.tsx',
   'hooks/useCharacterSprites.ts',
+  'hooks/useCutsceneController.ts',
   'hooks/useEnvironmentController.ts',
   'hooks/useInteractionController.ts',
   'hooks/useKeyboardControls.ts',
