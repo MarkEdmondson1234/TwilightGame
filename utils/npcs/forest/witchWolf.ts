@@ -5,6 +5,7 @@
 import { type NPC, Direction, type Position } from '../../../types';
 import { npcAssets } from '../../../assets';
 import { createStaticNPC } from '../createNPC';
+import { NEVARRE_ENQUIRY_RESPONSE } from '../../../data/questHandlers/ghostQueenHandler';
 
 /**
  * Create a Witch Wolf NPC - a rare, mystical forest creature
@@ -137,12 +138,7 @@ export function createWitchWolfNPC(
             requiredQuest: 'estranged_sisters',
             requiredQuestStage: 4,
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
           { text: 'Just passing through.' },
         ],
       },

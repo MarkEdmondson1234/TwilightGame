@@ -2,7 +2,7 @@
  * Mushra NPC Factory Function
  */
 
-import { type NPC, Direction, NPCBehavior, type Position, type DialogueNode, type DialogueResponse } from '../../../types';
+import { type NPC, Direction, NPCBehavior, type Position, type DialogueNode } from '../../../types';
 import { npcAssets, dialogueSpriteAssets } from '../../../assets';
 import { createWanderingNPC, createStaticNPC } from '../createNPC';
 import {
@@ -10,30 +10,30 @@ import {
   isWreathWorkshopComplete,
   shouldSeedShedMushraAppear,
 } from '../../../data/questHandlers/mushraWreathHandler';
-import { GHOST_QUEEN_QUEST_ID } from '../../../data/questHandlers/ghostQueenHandler';
+import {
+  GHOST_QUEEN_QUEST_ID,
+  NEVARRE_ENQUIRY_RESPONSE,
+} from '../../../data/questHandlers/ghostQueenHandler';
 
-/** Shared response option offered by every Mushra instance during the ghost_queen quest. */
-const NEVARRE_ENQUIRY_RESPONSE: DialogueResponse = {
-  text: 'Do you know anything about a place called Nevarre?',
-  nextId: 'nevarre_enquiry',
-  requiredQuest: GHOST_QUEEN_QUEST_ID,
-  requiredQuestStage: 1,
-  maxQuestStage: 1,
-  hiddenIfQuestCompleted: GHOST_QUEEN_QUEST_ID,
-};
+/**
+ * Matches every Mushra NPC instance — forest (`mushra`), her shop (`mushra_shop`),
+ * the autumn village workshop (`village_mushra`), its seed-shed relocation
+ * (`seed_shed_mushra`), festival copies (`harvest_feast_mushra`, `festival_mushra`),
+ * and `debug_mushra`.
+ */
+export function isMushraNpc(npcId: string): boolean {
+  return npcId === 'mushra' || npcId.startsWith('mushra_') || npcId.endsWith('_mushra');
+}
 
 /** Shared nodes answering NEVARRE_ENQUIRY_RESPONSE — append to any Mushra instance's dialogue array. */
 const NEVARRE_ENQUIRY_NODES: DialogueNode[] = [
   {
     id: 'nevarre_enquiry',
-    text: '"Nevarre! Oh, *yes* — I have been reading about the medieval kingdoms of this region! Such a fascinating period." *She rummages through a stack of books beside her.* "Here, take this — there is an entry on Nevarre somewhere in the middle, if I remember rightly."',
+    text: '"Nevarre! Oh, *yes* — I have been reading about the medieval kingdoms of this region! Such a fascinating period." *She rummages through a stack of books beside her.* "Here, take this — there is an entry on Nevarre somewhere in the middle, if I remember rightly." *You tuck the book away in your bag.*',
     requiredQuest: GHOST_QUEEN_QUEST_ID,
-    requiredQuestStage: 1,
-    maxQuestStage: 1,
     hiddenIfQuestCompleted: GHOST_QUEEN_QUEST_ID,
-    responses: [{ text: 'Thank you, Mushra!', nextId: 'mushra_nevarre_book_given' }],
+    responses: [{ text: 'Thank you, Mushra!', nextId: 'mushra_nevarre_book_accepted' }],
   },
-  { id: 'mushra_nevarre_book_given', text: '' }, // intercepted by dialogueHandlers
   {
     id: 'mushra_nevarre_book_accepted',
     text: '"Good luck! I do hope it is useful."',
@@ -111,14 +111,7 @@ export function createMushraNPC(id: string, position: Position, name: string = '
             nextId: 'offer_easel',
             hiddenIfHasEasel: true,
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            requiredQuestStage: 1,
-            maxQuestStage: 1,
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
         ],
       },
       // Stranger/Acquaintance greeting - used before reaching Good Friends
@@ -150,32 +143,10 @@ export function createMushraNPC(id: string, position: Position, name: string = '
             nextId: 'offer_easel',
             hiddenIfHasEasel: true,
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            requiredQuestStage: 1,
-            maxQuestStage: 1,
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
         ],
       },
-      {
-        id: 'nevarre_enquiry',
-        text: '"Nevarre! Oh, *yes* — I have been reading about the medieval kingdoms of this region! Such a fascinating period." *She rummages through a stack of books beside her.* "Here, take this — there is an entry on Nevarre somewhere in the middle, if I remember rightly."',
-        requiredQuest: 'ghost_queen',
-        requiredQuestStage: 1,
-        maxQuestStage: 1,
-        hiddenIfQuestCompleted: 'ghost_queen',
-        responses: [{ text: 'Thank you, Mushra!', nextId: 'mushra_nevarre_book_given' }],
-      },
-      { id: 'mushra_nevarre_book_given', text: '' }, // intercepted by dialogueHandlers
-      {
-        id: 'mushra_nevarre_book_accepted',
-        text: '"Good luck! I do hope it is useful."',
-        requiredQuest: 'ghost_queen',
-        hiddenIfQuestCompleted: 'ghost_queen',
-      },
+      ...NEVARRE_ENQUIRY_NODES,
       {
         id: 'wreath_invitation',
         text: '*Mushra curls her fingers into a circle, imagining the flowers.* "A little piece of the forest for your door! Bring some flowers, then close our chat, interact with me and choose Make a Wreath. You can arrange them just as you like. We can make wreaths all year — you need not wait for the autumn workshop."',

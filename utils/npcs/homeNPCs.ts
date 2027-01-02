@@ -7,6 +7,7 @@
 import { type DialogueResponse, type NPC, type Position } from '../../types';
 import { npcAssets, dialogueSpriteAssets } from '../../assets';
 import { RECIPES } from '../../data/recipes';
+import { NEVARRE_ENQUIRY_RESPONSE } from '../../data/questHandlers/ghostQueenHandler';
 import { createStaticNPC } from './createNPC';
 
 // Use the same prerequisites as CookingManager. Older saves can have learnt
@@ -218,12 +219,7 @@ export function createMumNPC(id: string, position: Position, name: string = 'Mum
             requiredQuestStage: 9,
             hiddenIfQuestStageDaysElapsed: { questId: 'mr_fox_picnic', days: 7 },
           },
-          {
-            text: 'Do you know anything about a place called Nevarre?',
-            nextId: 'nevarre_enquiry',
-            requiredQuest: 'ghost_queen',
-            hiddenIfQuestCompleted: 'ghost_queen',
-          },
+          NEVARRE_ENQUIRY_RESPONSE,
         ],
       },
       {
