@@ -36,7 +36,6 @@ import { friendshipManager } from '../../utils/FriendshipManager';
 import { globalEventManager } from '../../utils/GlobalEventManager';
 import { eventChainManager } from '../../utils/EventChainManager';
 import { inventoryManager } from '../../utils/inventoryManager';
-import { decorationManager } from '../../utils/DecorationManager';
 
 import DialogueFrame from './DialogueFrame';
 import DialogueChatHistory from './DialogueChatHistory';
@@ -379,7 +378,6 @@ const UnifiedDialogueBox: React.FC<UnifiedDialogueBoxProps> = ({
           inventoryManager.addItem(gift.itemId, gift.quantity);
         }
       }
-      if (response.grantsEasel) decorationManager.grantEasel();
       if (response.addsFriendshipPoints && npc?.id) {
         friendshipManager.addPoints(npc.id, response.addsFriendshipPoints, 'dialogue_choice');
       }

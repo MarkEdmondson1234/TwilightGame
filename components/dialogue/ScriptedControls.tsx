@@ -9,7 +9,6 @@ import React from 'react';
 import { type DialogueNode, type DialogueResponse } from '../../types';
 import { cookingManager } from '../../utils/CookingManager';
 import { TimeManager } from '../../utils/TimeManager';
-import { decorationManager } from '../../utils/DecorationManager';
 import { uiAssets } from '../../assets';
 
 interface ScriptedControlsProps {
@@ -63,9 +62,6 @@ function filterResponses(responses: DialogueResponse[] | undefined): DialogueRes
     if (response.requiredSeason) {
       if (TimeManager.getCurrentTime().season.toLowerCase() !== response.requiredSeason)
         return false;
-    }
-    if (response.hiddenIfHasEasel) {
-      if (decorationManager.getHasEasel()) return false;
     }
     return true;
   });

@@ -33,7 +33,7 @@ export const NEWS_MILESTONES: Record<string, NewsMilestone> = {
     title: 'A new picture at home',
     headline: 'painted a picture',
     story:
-      'A neighbour has made and displayed a kitchen picture. Mum has a starter canvas and an easel for you, upstairs at home.',
+      'A neighbour has made and displayed a kitchen picture. Mum has a starter canvas for you. Mushra sells easels in her forest shop between the large mushrooms.',
     lead: 'painting',
     itemId: 'easel',
   },

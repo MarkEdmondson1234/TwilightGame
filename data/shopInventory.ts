@@ -481,8 +481,8 @@ export const MUSHRAS_SHOP_INVENTORY: ShopItem[] = [
   },
   {
     itemId: 'easel',
-    buyPrice: 540,
-    sellPrice: 80,
+    buyPrice: 50,
+    sellPrice: ITEMS.easel.sellPrice ?? 0,
     stock: 'unlimited',
   },
   {

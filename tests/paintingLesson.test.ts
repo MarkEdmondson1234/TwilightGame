@@ -4,7 +4,7 @@ const state = vi.hoisted(() => ({
   completed: false,
   data: {} as Record<string, unknown>,
   inventory: {} as Record<string, number>,
-  placed: [] as { mapId: string; paintingId: string }[],
+  placed: [] as { mapId: string; paintingId?: string; itemId?: string }[],
 }));
 vi.mock('../GameState', () => ({
   gameState: {
@@ -53,8 +53,18 @@ describe('kitchen painting lesson', () => {
     state.data = JSON.parse(JSON.stringify(state.data));
     startPaintingLesson();
     expect(state.inventory.blank_canvas).toBe(1);
-    expect(readPaintingNextStep()?.action).toContain('Draw');
+    expect(readPaintingNextStep()?.action).toContain('Buy an easel');
+    expect(readPaintingNextStep()?.where).toContain('Mushra');
     expect(finishPaintingLesson()).toBe(false);
+  });
+  it('recognises a previously gifted easel in the bag or already placed', () => {
+    state.started = true;
+    state.data.canvasGiven = true;
+    state.inventory.easel = 1;
+    expect(readPaintingNextStep()?.action).toContain('Place');
+    state.inventory.easel = 0;
+    state.placed = [{ mapId: 'home_upstairs', itemId: 'easel' }];
+    expect(readPaintingNextStep()?.action).toContain('Draw');
   });
   it('requires an accepted lesson, a saved drawing, and its actual kitchen placement', () => {
     recordLessonPainting('before');
@@ -84,6 +94,7 @@ describe('kitchen painting lesson', () => {
   it('gives recovery directions after the canvas or picture is lost, without more free supplies', () => {
     startPaintingLesson();
     state.inventory.blank_canvas = 0;
+    state.placed = [{ mapId: 'home_upstairs', itemId: 'easel' }];
     recordLessonPainting('lost');
     startPaintingLesson();
     expect(state.inventory.blank_canvas).toBe(0);

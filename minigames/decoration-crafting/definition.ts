@@ -5,7 +5,6 @@
  * Triggered by interacting with a placed easel.
  */
 
-import { COMMUNAL_EASEL } from '../../data/communalEasel';
 import type { MiniGameDefinition } from '../types';
 import { lazyMiniGame } from '../lazyMiniGame';
 
@@ -22,7 +21,6 @@ export const decorationCraftingDefinition: MiniGameDefinition = {
   component: DecorationCraftingGame,
   triggers: {
     placedItemId: 'easel',
-    mapLocation: COMMUNAL_EASEL,
   },
   customBackdrop: true,
 };

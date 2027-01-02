@@ -5,7 +5,6 @@
  * Triggered by interacting with a placed easel.
  */
 
-import { COMMUNAL_EASEL } from '../../data/communalEasel';
 import type { MiniGameDefinition } from '../types';
 import { lazyMiniGame } from '../lazyMiniGame';
 
@@ -20,7 +19,6 @@ export const paintingEaselDefinition: MiniGameDefinition = {
   component: PaintingEaselGame,
   triggers: {
     placedItemId: 'easel',
-    mapLocation: COMMUNAL_EASEL,
   },
   // Canvas requirement is checked inside the component's save flow
   // rather than at entry, since you can draw without saving

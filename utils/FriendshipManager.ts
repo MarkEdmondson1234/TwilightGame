@@ -52,7 +52,6 @@ import {
   QUEST_ITEMS as ALTHEA_QUEST_ITEMS,
 } from '../data/questHandlers/altheaChoresHandler';
 import { magicManager } from './MagicManager';
-import { decorationManager } from './DecorationManager';
 import {
   getEstrangedSistersStage,
   deliverLetterToJuniper,
@@ -94,13 +93,6 @@ const TIER_REWARDS: Record<
   fairy_attracted_stella_0: {
     stranger: [],
     acquaintance: [],
-    good_friend: [],
-  },
-
-  // Mushra (forest artist) gives an easel when you become acquaintances
-  mushra: {
-    stranger: [],
-    acquaintance: [{ itemId: 'easel', quantity: 1 }],
     good_friend: [],
   },
 };
@@ -334,11 +326,6 @@ class FriendshipManagerClass {
         'FriendshipManager',
         `🎁 Received ${reward.quantity}x ${reward.itemId} from ${npcId}!`
       );
-
-      // Special handling for Easel - track in DecorationManager
-      if (reward.itemId === 'easel') {
-        decorationManager.grantEasel();
-      }
     }
 
     // Track that reward was received

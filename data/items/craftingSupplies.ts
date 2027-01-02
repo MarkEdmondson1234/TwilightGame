@@ -134,6 +134,7 @@ export const CRAFTING_SUPPLY_ITEMS: Record<string, ItemDefinition> = {
     description: 'A sturdy wooden easel for painting. Place it in your home to start creating art!',
     stackable: false,
     image: itemAssets.easel,
+    sellPrice: 30,
     icon: '🎨',
     placedScale: 3.0,
   },
