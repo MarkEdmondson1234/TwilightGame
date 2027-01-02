@@ -20,7 +20,7 @@ import type { GameEvent, EventPayloads } from '../utils/EventBus';
  */
 export interface MiniGameTrigger {
   /** Triggered by interacting with a placed item (e.g. 'easel', 'carving_table') */
-  placedItemId?: string;
+  placedItemId?: string | string[];
   /** Triggered by talking to a specific NPC */
   npcId?: string;
   /** Triggered by talking to any NPC whose name matches (for dynamic NPC IDs) */

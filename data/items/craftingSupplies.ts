@@ -140,6 +140,20 @@ export const CRAFTING_SUPPLY_ITEMS: Record<string, ItemDefinition> = {
 
   // ===== CRAFTING TABLE =====
 
+  // The lesson removes old fixed tables on load. A player's table must survive that sweep.
+  portable_crafting_table: {
+    id: 'portable_crafting_table',
+    name: 'portable_crafting_table',
+    displayName: 'Portable Crafting Table',
+    category: ItemCategory.DECORATION,
+    description: 'Place this table to make wreaths wherever you like. Pick it up to move it.',
+    stackable: false,
+    image: itemAssets.crafting_table,
+    icon: '🌿',
+    placedScale: 1.7,
+    sellPrice: 20,
+  },
+
   crafting_table: {
     id: 'crafting_table',
     name: 'crafting_table',

@@ -49,7 +49,7 @@ const REQUIRED_STRING_FIELDS: Array<keyof MiniGameDefinition> = [
   'colour',
 ];
 
-/** Trigger keys that hold a bare item ID which must exist in ITEMS. */
+/** Trigger keys that hold item IDs which must exist in ITEMS. */
 const ITEM_TRIGGER_KEYS = ['placedItemId', 'inventoryItemId'] as const;
 
 describe('Mini-Game Registry - Structure', () => {
@@ -163,13 +163,14 @@ describe('Mini-Game Registry - Item SSoT', () => {
 
     ALL.forEach((def) => {
       ITEM_TRIGGER_KEYS.forEach((key) => {
-        const itemId = def.triggers?.[key];
-        if (itemId && !ITEMS[itemId]) {
-          missing.push(
-            `Mini-game "${def.id}" triggers.${key} = "${itemId}" but no such item exists in ITEMS. ` +
-              `The trigger is matched against real inventory item IDs, so this mini-game can never open. ` +
-              `Fix the typo or add the item to data/items/.`
-          );
+        for (const itemId of [def.triggers[key] ?? []].flat()) {
+          if (itemId && !ITEMS[itemId]) {
+            missing.push(
+              `Mini-game "${def.id}" triggers.${key} = "${itemId}" but no such item exists in ITEMS. ` +
+                `The trigger is matched against real inventory item IDs, so this mini-game can never open. ` +
+                `Fix the typo or add the item to data/items/.`
+            );
+          }
         }
       });
     });
@@ -250,9 +251,9 @@ describe('Mini-Game Registry - Lookup Helpers', () => {
 
     ALL.forEach((def) => {
       const t = def.triggers ?? {};
-      if (t.placedItemId) {
-        const results = getMiniGamesForPlacedItem(t.placedItemId);
-        check('getMiniGamesForPlacedItem', results, t.placedItemId);
+      for (const itemId of [t.placedItemId ?? []].flat()) {
+        const results = getMiniGamesForPlacedItem(itemId);
+        check('getMiniGamesForPlacedItem', results, itemId);
         expect(results).toContain(def);
       }
       if (t.npcId) {
